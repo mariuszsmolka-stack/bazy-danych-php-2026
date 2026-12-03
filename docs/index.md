@@ -51,10 +51,10 @@ Materiały przygotowują do egzaminu INF.03.
 
 [Wypełniamy bazę uczniowie_ZS5 - INSERT krok po kroku]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}) - słowniki, uczniowie, spotkania i dwa warianty importu danych.
 
-- [Ograniczenia: jak baza pilnuje poprawności danych?]({{ '/10-projekt-bazy/03-ograniczenia.html' | relative_url }}).
-- [ALTER TABLE: jak dodać relację do istniejącej tabeli?]({{ '/10-projekt-bazy/04-alter-table-relacja.html' | relative_url }}).
-- [INSERT czy UPDATE? Dodanie spotkania a zmiana planu]({{ '/10-projekt-bazy/05-insert-czy-update.html' | relative_url }}).
-- [Konta MariaDB: kto może czytać, a kto zmieniać?]({{ '/10-projekt-bazy/06-konta-mariadb.html' | relative_url }}).
+- [Jak baza pilnuje poprawnych danych?]({{ '/10-projekt-bazy/03-ograniczenia.html' | relative_url }}).
+- [Łączymy ucznia z klasą w phpMyAdmin]({{ '/10-projekt-bazy/04-alter-table-relacja.html' | relative_url }}).
+- [Zmieniamy salę jednych zajęć - UPDATE krok po kroku]({{ '/10-projekt-bazy/05-insert-czy-update.html' | relative_url }}).
+- [Kto może czytać plan, a kto go zmieniać?]({{ '/10-projekt-bazy/06-konta-mariadb.html' | relative_url }}).
 
 ### 01 - Podstawy PHP
 

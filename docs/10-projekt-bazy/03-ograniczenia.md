@@ -1,278 +1,250 @@
 ---
-title: "Ograniczenia: jak baza pilnuje poprawności danych?"
+title: "Jak baza pilnuje poprawnych danych?"
+mermaid: true
 ---
 
-# Ograniczenia: jak baza pilnuje poprawności danych?
+# Jak baza pilnuje poprawnych danych?
 
-## Gdy zapis nie pasuje do rzeczywistości
+## Czy sala 205 może być na liście dwa razy?
 
-Sala `205` jest już w słowniku. Co się stanie, gdy ktoś dopisze ją drugi raz? Co z klasą bez oznaczenia albo zajęciami wskazującymi salę, której nie ma?
+W fikcyjnej szkole przy ulicy Ogrodowej w Wałbrzychu jest sala `205`.
 
-Baza może odrzucić taki zapis. Nie musi polegać wyłącznie na ostrożności osoby wpisującej dane. Najpierw zobaczysz te sytuacje, a potem powiążesz je z regułami w definicjach tabel.
+W tabeli `sale` zapisaliśmy ją już podczas [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
+
+Co powinno się stać, gdy spróbujesz dopisać ją drugi raz?
+
+
+<figure class="lesson-diagram">
+<pre class="mermaid-source" hidden>
+flowchart TB
+    S["Na liście jest już sala 205"] --> P["Próba dopisania sali 205"]
+    P --> N["Odmowa - ta sala już istnieje"]
+    S --> L["Dopisanie nowej sali LAB1"]
+    L --> T["Zapis przyjęty"]
+    classDef tak fill:#e7f6ec,stroke:#27844a,color:#163d24
+    classDef nie fill:#fdebed,stroke:#b73949,color:#681c27
+    class T tak
+    class N nie
+</pre>
+<p class="diagram-fallback">Sala 205 już istnieje => drugi wpis 205 zostanie odrzucony.<br>
+Nowa sala LAB1 => zapis zostanie przyjęty.</p>
+<figcaption>Baza porównuje nowy wpis z tym, co już zapisano.</figcaption>
+</figure>
 
 ## Przygotuj osobne laboratorium
 
-Najpierw wykonaj [tworzenie tabel]({{ '/10-projekt-bazy/01-uczniowie-zs5.html' | relative_url }}) i poznaj [dodawanie danych przez INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}). W kolejnych lekcjach korzystamy z tego samego zestawu, bez powtarzania kursu `INSERT`.
+Wszystkie próby wykonamy w kopii o nazwie **`uczniowie_ZS5_lab`**.
 
-**Słowniki => uczniowie => zajęcia.** Uczeń wymaga istniejącej klasy, a zajęcia istniejącej klasy, sali i przedmiotu. Same zajęcia nie wymagają wcześniejszego dodania uczniów. Trzy słowniki można zasilać w dowolnej kolejności między sobą. To zależności naszego modelu, nie uniwersalna kolejność tabel w SQL.
+W phpMyAdmin wybierz **Nowa => wpisz `uczniowie_ZS5_lab` => wybierz `utf8mb4_polish_ci` => Utwórz**.
 
-W phpMyAdmin kliknij **Nowa => `uczniowie_ZS5_lab` => `utf8mb4_polish_ci` => Utwórz**. `utf8mb4` odpowiada za zapis znaków, a reguła `utf8mb4_polish_ci` za porównywanie i sortowanie po polsku.
+`utf8mb4` pozwala poprawnie zapisywać znaki, a `utf8mb4_polish_ci` ustala porównywanie i sortowanie po polsku.
 
-Jeśli taka baza już istnieje, sprawdź jej zawartość. Nie usuwaj jej, żeby zacząć jeszcze raz. Import wykonujemy tylko do pustej bazy bez tabel. Przy gotowym zestawie przejdź do kontroli poniżej. Jeśli istniejąca baza zawiera inne dane, zatrzymaj się i ustal osobne środowisko ćwiczeń.
+Pobierz [uczniowie_ZS5-komplet.sql]({{ '/assets/downloads/uczniowie_ZS5-komplet.sql' | relative_url }}).
 
-Pobierz [uczniowie_ZS5-komplet.sql]({{ '/assets/downloads/uczniowie_ZS5-komplet.sql' | relative_url }}). Plik zawiera pięć tabel i zestaw danych. **Nie ma w nim `CREATE DATABASE` ani `USE` wymuszającego nazwę bazy**; nazwa w komentarzu jest tylko opisem. Dlatego import trafi do bazy wybranej w panelu.
+Plik nie przełącza bazy, więc dane trafią do bazy wybranej w panelu.
 
-Sprawdź nazwę nad listą tabel, potem wybierz: **`uczniowie_ZS5_lab` => Import => plik `uczniowie_ZS5-komplet.sql` => UTF-8 (`utf-8`) => wykonaj**. Nie importuj potem dodatkowo pliku z samymi danymi.
+Kliknij **pustą bazę `uczniowie_ZS5_lab` => Import => wybierz plik => UTF-8 => Wykonaj**.
 
-W **SQL** wybranej bazy sprawdź przygotowanie:
+Jeżeli masz już tę bazę z danymi, nie importuj pliku ponownie i nie kasuj bazy.
+
+Otwórz **Przeglądaj** dla każdej tabeli i porównaj zawartość z zestawem początkowym:
+
+| Tabela | Liczba wierszy bezpośrednio po imporcie |
+| --- | --- |
+| `klasy` | 3 |
+| `sale` | 3 |
+| `przedmioty` | 4 |
+| `uczniowie` | 8 |
+| `zajecia` | 6 |
+
+Jeśli wcześniej wykonałeś ćwiczenia, mogą istnieć dodatkowe wiersze lub tabele.
+
+W takim przypadku sprawdź wykonane kroki zamiast odtwarzać całą bazę.
+
+Przy dodawaniu danych zachowujemy znaną kolejność: **słowniki => uczniowie => zajęcia**.
+
+Uczeń potrzebuje istniejącej klasy, a zajęcia istniejącej klasy, sali i przedmiotu.
+
+Same zajęcia nie wymagają wcześniejszego dodania uczniów.
+
+## 1. Dodaj nową salę i sprawdź wynik
+
+W lewym panelu wybierz `uczniowie_ZS5_lab`, a następnie zakładkę **SQL**.
+
+Najpierw odczytaj listę sal:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SHOW CREATE DATABASE uczniowie_ZS5_lab;
-SELECT COUNT(*) AS klasy FROM klasy;
-SELECT COUNT(*) AS sale FROM sale;
-SELECT COUNT(*) AS przedmioty FROM przedmioty;
-SELECT COUNT(*) AS uczniowie FROM uczniowie;
-SELECT COUNT(*) AS zajecia FROM zajecia;
+SELECT id_sali, numer_sali FROM sale;
 ```
-Wynik `baza` ma wynosić `uczniowie_ZS5_lab`, ustawienia zawierać `utf8mb4` i `utf8mb4_polish_ci`, a liczby bezpośrednio po imporcie kolejno **3, 3, 4, 8, 6**. Po wykonaniu ćwiczeń pojawią się dodatkowe wiersze i tabele. Przy powtórce porównaj je z wykonanymi krokami; nie importuj zestawu ponownie, żeby wyrównać liczby. Sprawdź też polskie litery w `uczniowie`, np. Łukasz Lis i Zofia Łoś.
+Jeśli nie ma `LAB1`, dodaj tę fikcyjną salę:
 
-Na zajęciach zatrzymuj się po próbach na porównanie wyniku. Samodzielnie przewiduj wynik przed wykonaniem, a potem korzystaj z osobnych podpowiedzi i rozwiązań.
-
-Przed każdym blokiem zapisującym dane lub strukturę jest wybór bazy i odczyt jej nazwy. W phpMyAdmin sprawdź też nazwę w panelu **przed kliknięciem Wykonaj**. Jeśli jest inna, zatrzymaj się. Nie uruchamiaj wszystkich przykładów naraz: celowo błędne polecenia wykonujemy osobno.
-
-## Jeden przykład: nowa sala i jej powtórzenie
-
-W laboratorium dodaj fikcyjną salę `LAB03`. To dodatkowy wiersz ćwiczeniowy, nie zmiana schematu:
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO sale (numer_sali) VALUES ('LAB03');
+INSERT INTO sale (numer_sali) VALUES ('LAB1');
 ```
-Oczekujesz dodania jednego wiersza. Teraz osobno spróbuj dodać tę samą etykietę:
+Otwórz **sale => Przeglądaj**.
+
+Na liście ma być jeden nowy wiersz `LAB1` z identyfikatorem nadanym przez bazę.
+
+Przy powtórce pomiń dodawanie, jeśli `LAB1` już istnieje.
+
+## 2. Spróbuj powtórzyć salę 205
+
+Przed wykonaniem zapisz, czy oczekujesz nowego wiersza, czy odmowy.
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO sale (numer_sali) VALUES ('LAB03');
+INSERT INTO sale (numer_sali) VALUES ('205');
 ```
-Baza odrzuci powtórzenie, zwykle jako błąd `1062`. Przyczyną jest `UNIQUE` w `sale.numer_sali`. Nie poprawiaj tego przez usunięcie ograniczenia. Sprawdź istniejący wpis:
+Baza odrzuci zapis, ponieważ sala `205` już istnieje.
+
+Sprawdź ponownie **sale => Przeglądaj**.
+
+Wciąż ma być tylko jeden wpis `205`.
+
+Reguła **`UNIQUE`** oznacza tutaj: numer sali nie może się powtórzyć.
+
+Ta reguła jest już ustawiona w tabeli, więc nie musisz jej teraz dodawać.
+
+## 3. Spróbuj zapisać klasę bez oznaczenia
+
+`NULL` oznacza brak wartości.
+
+Sprawdź, czy baza przyjmie taki wpis:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-SELECT id_sali, numer_sali FROM uczniowie_ZS5_lab.sale WHERE numer_sali = 'LAB03';
-```
-Ma istnieć **jeden**, a nie dwa wiersze `LAB03`. Jeśli sala istniała przed rozpoczęciem przykładu, nie dodawaj jej ponownie; przejdź do odczytu. Odrzucony zapis może zużyć numer autonumeru. Luka w numeracji nie oznacza brakującej sali.
-
-## Nazwij reguły, które właśnie poznałeś
-
-| Zapis | Jaką regułę ustala? | Przykład w naszym modelu |
-| --- | --- | --- |
-| `PRIMARY KEY` | Identyfikator wiersza jest unikalny i nie jest `NULL`. Tabela ma jeden klucz główny. | `sale.id_sali`. |
-| `NOT NULL` | Wartość nie może być `NULL`, czyli brakiem wartości. | `klasy.oznaczenie`. |
-| `UNIQUE` | Nie pozwala powtórzyć wartości według reguły porównywania. | `sale.numer_sali`. |
-| `FOREIGN KEY ... REFERENCES ...` | Niepuste wskazanie musi prowadzić do istniejącego wiersza. | `zajecia.id_sali` wskazuje `sale.id_sali`. |
-
-Skrócona składnia znana z projektu to `kolumna typ NOT NULL UNIQUE` oraz `FOREIGN KEY (kolumna) REFERENCES tabela(klucz)`. Pełne przykłady sprawdzisz przez:
-
-```sql
-SHOW CREATE TABLE uczniowie_ZS5_lab.klasy;
-SHOW CREATE TABLE uczniowie_ZS5_lab.sale;
-SHOW CREATE TABLE uczniowie_ZS5_lab.zajecia;
-```
-Nie ustawiamy `UNIQUE` na nazwisku ucznia. Różne osoby mogą mieć to samo nazwisko, a nawet to samo imię i nazwisko. Odróżnia je klucz główny.
-
-### Klucz główny: identyfikator nie może wskazywać dwóch sal
-
-Odczytaj rzeczywisty identyfikator sali `205` do zmiennej SQL. Zmienna z `@` przechowuje wynik w bieżącym połączeniu. Wykonuj cały blok razem, aby nie zgubić zmiennej między sesjami:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @sala_205 = (SELECT id_sali FROM sale WHERE numer_sali = '205');
-SELECT @sala_205 AS istniejacy_id;
-INSERT INTO sale (id_sali, numer_sali) VALUES (@sala_205, 'PK03');
-```
-Odczyt ma pokazać jedną istniejącą wartość. `INSERT` zostanie odrzucony: identyfikator jest już zajęty. Etykieta `PK03` jest inna, więc w tej próbie problemem jest klucz główny. Poprawny sposób dodania nowej sali pokazał przykład `LAB03`: pomijasz identyfikator i pozwalasz nadać go bazie.
-
-### NOT NULL: brak wartości a pusty napis
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
 INSERT INTO klasy (oznaczenie) VALUES (NULL);
 ```
-Zapis zostanie odrzucony, zwykle błędem `1048`. Kolumna wymaga wartości innej niż `NULL`. Poprawne oznaczenia, np. `3TI`, masz już w danych z lekcji `INSERT`.
+Baza odmówi, ponieważ oznaczenie klasy ma regułę **`NOT NULL`**.
 
-**Pusty napis `''` nie jest `NULL`.** Samo `NOT NULL` go nie zabrania. Jeśli aplikacja wymaga niepustej etykiety, potrzebuje dodatkowej walidacji lub odpowiedniego ograniczenia. Nie zmieniamy teraz reguł tabel wzorcowych.
+W **klasy => Przeglądaj** nie pojawi się nowa klasa.
 
-### FOREIGN KEY: liczba nie wystarczy, wskazywany wiersz musi istnieć
+Pusty napis `''` to inna wartość niż `NULL`, więc samo `NOT NULL` go nie zabrania.
 
-Znajdź bezpiecznie nieistniejący identyfikator sali i spróbuj użyć go w spotkaniu. `MAX` odczytuje największą wartość; w naszej wypełnionej tabeli następna jest wolna. W czasie ćwiczenia nikt inny nie dodaje sal.
+## 4. Rozpoznaj reguły w naszym projekcie
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @brak_sali = (SELECT MAX(id_sali) + 1 FROM sale);
-SET @klasa = (SELECT id_klasy FROM klasy WHERE oznaczenie = '3TI');
-SET @przedmiot = (SELECT id_przedmiotu FROM przedmioty WHERE nazwa = 'Bazy danych');
-SELECT id_sali FROM sale WHERE id_sali = @brak_sali;
-INSERT INTO zajecia (id_klasy, id_sali, id_przedmiotu, data_zajec, godzina_rozpoczecia)
-VALUES (@klasa, @brak_sali, @przedmiot, '2026-12-07', '08:00:00');
-```
-Odczyt sali nie zwróci wierszy. `INSERT` zostanie odrzucony, zwykle błędem `1452`. Sprawdź literówkę, wybraną bazę i istniejące sale. Nie wyłączaj kontroli kluczy obcych. Poprawny zapis powinien wskazywać identyfikator odczytany dla istniejącej sali, co przećwiczysz poniżej.
+Otwórz **sale => Struktura** i znajdź `id_sali` oraz `numer_sali`.
 
-## Typ, ograniczenie, DEFAULT i autonumer to różne rzeczy
-
-| Element | Jego rola |
+| Co widzisz? | Co to znaczy na naszym przykładzie? |
 | --- | --- |
-| `INT`, `VARCHAR(10)` | Typ określa rodzaj wartości i jej zakres lub długość. |
-| `NOT NULL`, `UNIQUE`, `CHECK`, klucze | Ograniczenia ustalają, jakie zapisy są dozwolone. |
-| `DEFAULT 20` | Dostarcza wartość, gdy pominiesz kolumnę. Nie zabrania innej dozwolonej wartości. |
-| `AUTO_INCREMENT` | Pomaga nadawać kolejne identyfikatory. Sam nie zastępuje reguły unikalności. |
+| `id_sali` jako klucz główny | Ten numer identyfikuje konkretny wiersz sali |
+| Autonumer przy `id_sali` | Baza pomaga nadać nowy identyfikator |
+| `NOT NULL` przy wymaganej kolumnie | Nie wolno zapisać braku wartości |
+| `UNIQUE` przy `numer_sali` | Nie wolno drugi raz dodać tej samej etykiety |
+| Relacja `zajecia.id_sali => sale.id_sali` | Zajęcia mają wskazywać istniejącą salę |
 
-### CHECK: liczba miejsc musi być dodatnia
+`INT` i `VARCHAR` określają rodzaj danych, a powyższe reguły określają, jakie zapisy są dozwolone.
 
-Sprawdź serwer, na którym pracujesz:
+Nie dodajemy kolejnych ograniczeń ani nowych tabel do tego ćwiczenia.
 
-```sql
-SELECT VERSION() AS wersja, @@check_constraint_checks AS kontrola_check;
-```
-Przykład sprawdzono w MariaDB **10.4.32**, przy `kontrola_check = 1`. Starsze wydania sprzed 10.2.1 przyjmowały składnię `CHECK`, ale jej nie egzekwowały. Jeśli twoja próba zapisze zero zamiast je odrzucić, zatrzymaj się i sprawdź wersję oraz ustawienie z osobą prowadzącą. Nie traktuj samej obecności zapisu w definicji jako dowodu działania.
+## Ćwiczenie 1 - czy klasy też mogą się powtarzać?
 
-Utwórz dodatkową tabelę tylko w laboratorium. Jeżeli już istnieje, odczytaj jej definicję zamiast tworzyć ją ponownie:
+Sprawdź w tabeli `klasy`, czy istnieje `3TI`.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-CREATE TABLE cw_sale_miejsca (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    etykieta VARCHAR(10) NOT NULL UNIQUE,
-    liczba_miejsc INT NOT NULL DEFAULT 20,
-    CONSTRAINT ck_cw_miejsca_dodatnie CHECK (liczba_miejsc > 0)
-) ENGINE=InnoDB;
-```
-Najpierw poprawny zapis, bez podawania liczby miejsc:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO cw_sale_miejsca (etykieta) VALUES ('A');
-```
-
-```sql
-SELECT etykieta, liczba_miejsc FROM uczniowie_ZS5_lab.cw_sale_miejsca;
-```
-Zobaczysz `A` i `20`. `DEFAULT` uzupełnił pominiętą kolumnę. Teraz wykonaj osobno:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO cw_sale_miejsca (etykieta, liczba_miejsc) VALUES ('B', 0);
-```
-Zero ma poprawny typ `INT`, lecz łamie `CHECK`. Baza odrzuci wiersz, zwykle błędem `4025`. Odczyt tabeli nadal pokaże tylko `A`. Wpisanie dodatniej liczby, np. `12`, spełni regułę.
-
-## Ćwiczenie 1 - dobierz regułę do problemu
-
-Do tabeli `cw_sale_miejsca` spróbuj dodać drugi wpis `A`, ale z liczbą miejsc `12`. Przed wykonaniem nazwij regułę, która rozstrzygnie wynik. Czy poprawna liczba miejsc wystarczy?
+Przewidź wynik próby ponownego dodania tej klasy, a potem wykonaj próbę.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 1</summary>
 
-Porównaj nową etykietę z istniejącym wierszem. Każde ograniczenie jest sprawdzane niezależnie.
+Porównaj regułę oznaczenia klasy z regułą numeru sali.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - ćwiczenie 1</summary>
 
-W **SQL** bazy laboratoryjnej wykonaj osobno:
+```sql
+SELECT id_klasy, oznaczenie FROM klasy WHERE oznaczenie = '3TI';
+```
+Odczyt pokaże jeden wiersz.
+
+Teraz wykonaj:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO cw_sale_miejsca (etykieta, liczba_miejsc) VALUES ('A', 12);
+INSERT INTO klasy (oznaczenie) VALUES ('3TI');
 ```
-Wiersz zostanie odrzucony przez `UNIQUE` na etykiecie. `12` spełnia `CHECK`, ale to nie znosi innych reguł. Odczyt tabeli nadal ma pokazywać jeden wiersz `A`, z wartością `20`.
+Baza odrzuci powtórzenie dzięki `UNIQUE` na oznaczeniu klasy.
+
+Ponowny odczyt nadal pokaże jedną `3TI`.
 
 </details>
-## Ćwiczenie 2 - popraw wskazanie, nie wyłączaj relacji
 
-Dodaj w laboratorium jedno nowe spotkanie: `3TI`, Bazy danych, sala `32A`, `2026-12-07`, `08:00:00`. Wykorzystaj odczyty do zmiennych z przykładu. Uzasadnij, skąd bierzesz każde wskazanie. To celowo nowy termin; wykonaj zapis raz.
+## Ćwiczenie 2 - numer z drzwi czy identyfikator?
+
+Poniższy wynik jest przykładowy, więc twoje identyfikatory mogą być inne.
+
+| id_sali | numer_sali |
+| --- | --- |
+| 12 | 205 |
+| 13 | 32 |
+
+Którą wartość z tej tabelki zapiszesz w `zajecia.id_sali`, aby wskazać salę `32`?
+
+Potem odczytaj rzeczywisty identyfikator tej sali w swojej bazie.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 2</summary>
 
-Odczytaj klasę, salę i przedmiot po unikalnych etykietach. Każdy odczyt musi wskazać jeden wiersz. Nie używaj numeru z drzwi jako identyfikatora.
+Numer z drzwi jest etykietą, a zajęcia wskazują wiersz sali.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - ćwiczenie 2</summary>
 
-Wykonaj odczyty kontrolne:
+W przykładowej tabelce właściwym wskazaniem jest `13`.
+
+W swojej bazie sprawdź:
 
 ```sql
-SELECT id_klasy FROM uczniowie_ZS5_lab.klasy WHERE oznaczenie = '3TI';
-SELECT id_sali FROM uczniowie_ZS5_lab.sale WHERE numer_sali = '32A';
-SELECT id_przedmiotu FROM uczniowie_ZS5_lab.przedmioty WHERE nazwa = 'Bazy danych';
+SELECT id_sali, numer_sali FROM sale WHERE numer_sali = '32';
 ```
-Każdy wynik musi zawierać jeden wiersz. Dopiero wtedy wykonaj cały blok:
+Użyjesz identyfikatora zwróconego przez ten odczyt, nawet jeśli jest inny niż `13`.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @klasa = (SELECT id_klasy FROM klasy WHERE oznaczenie = '3TI');
-SET @sala = (SELECT id_sali FROM sale WHERE numer_sali = '32A');
-SET @przedmiot = (SELECT id_przedmiotu FROM przedmioty WHERE nazwa = 'Bazy danych');
-INSERT INTO zajecia (id_klasy, id_sali, id_przedmiotu, data_zajec, godzina_rozpoczecia)
-VALUES (@klasa, @sala, @przedmiot, '2026-12-07', '08:00:00');
-```
-
-```sql
-SELECT COUNT(*) AS nowe_spotkania FROM uczniowie_ZS5_lab.zajecia WHERE data_zajec = '2026-12-07' AND godzina_rozpoczecia = '08:00:00';
-```
-Wynik wynosi `1`, a wszystkich spotkań jest `7`. Trzy wskazania prowadzą do rzeczywistych wierszy. `INSERT` jest tu potrzebny, bo dodajesz spotkanie, zamiast zmieniać wtorkowe.
+Relacja nie pozwoli wskazać sali, której nie ma w tabeli `sale`.
 
 </details>
-## Zadanie samodzielne - NULL, pusty napis i liczba dodatnia
 
-W tabeli `cw_sale_miejsca` przewidź wynik dwóch prób: etykieta `NULL` z 12 miejscami oraz etykieta będąca pustym napisem `''` z 12 miejscami. Potem wykonaj próby osobno. Którą dodatkową potrzebę powinieneś zgłosić projektantowi, jeżeli pusta etykieta też jest niedopuszczalna?
+## Zadanie samodzielne - co wolno powtórzyć?
+
+Dwóch uczniów z `3TI` ma to samo imię i nazwisko.
+
+Wybierz, co może być wspólne: imię i nazwisko, `id_klasy` czy `id_ucznia`.
+
+Wyjaśnij odpowiedź na przykładzie tych dwóch osób.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - zadanie samodzielne</summary>
 
-`NULL` oznacza brak wartości. Pusty napis jest wartością tekstową długości zero. Sprawdź, czy w definicji jest reguła zabraniająca właśnie takiego tekstu.
+Odróżnij identyfikator osoby od wskazania jej klasy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - zadanie samodzielne</summary>
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO cw_sale_miejsca (etykieta, liczba_miejsc) VALUES (NULL, 12);
-```
-Ta próba zostanie odrzucona przez `NOT NULL`. Osobno wykonaj:
+Imię i nazwisko mogą się powtarzać, bo różne osoby mogą nazywać się tak samo.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO cw_sale_miejsca (etykieta, liczba_miejsc) VALUES ('', 12);
-```
+Wspólne `id_klasy` oznacza, że obie osoby należą do jednej klasy.
 
-```sql
-SELECT etykieta, CHAR_LENGTH(etykieta) AS znaki, liczba_miejsc FROM uczniowie_ZS5_lab.cw_sale_miejsca ORDER BY id;
-```
-Druga próba przejdzie: zobaczysz dodatkowy wiersz z długością etykiety `0` i liczbą miejsc `12`. Nie było wcześniej pustej etykiety, więc `UNIQUE` jej nie blokuje. Zgłoś wymaganie „etykieta nie może być pusta ani składać się ze spacji”. Potrzebuje osobnej reguły; nie zmieniaj przy tej okazji tabel wzorcowych.
+`id_ucznia` musi być różne, ponieważ identyfikuje konkretną osobę.
+
+Dlatego nazwisko nie ma reguły `UNIQUE`.
 
 </details>
-## Co zapisać we własnej notatce?
 
-Opisz jeden zapis odrzucony mimo poprawnego typu. Dopisz, gdzie znalazłeś dowód, że wiersz nie powstał. Przy ponownym przejściu odczytaj istniejące wiersze ćwiczeniowe; nie kasuj bazy i nie powtarzaj poprawnych zapisów.
+## Gdy widzisz odmowę zapisu
 
-Kolejny krok: [dodanie relacji przez ALTER TABLE]({{ '/10-projekt-bazy/04-alter-table-relacja.html' | relative_url }}).
+Sprawdź, czy nie powtarzasz istniejącej etykiety albo nie pomijasz wymaganej wartości.
 
-Źródło: [ograniczenia w dokumentacji MariaDB](https://mariadb.com/docs/server/reference/sql-statements/data-definition/constraint).
+Odmowa jest w tych próbach oczekiwanym wynikiem, a nie powodem do usuwania reguł.
+
+Zapisz jeden własny przykład: **co próbuję dodać => dlaczego baza to przyjmie lub odrzuci**.
+
+Dalej: [połącz ucznia z klasą w phpMyAdmin]({{ '/10-projekt-bazy/04-alter-table-relacja.html' | relative_url }}).

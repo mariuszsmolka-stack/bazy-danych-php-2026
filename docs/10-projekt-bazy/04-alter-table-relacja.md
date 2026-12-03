@@ -1,193 +1,178 @@
 ---
-title: "ALTER TABLE: jak dodać relację do istniejącej tabeli?"
+title: "Łączymy ucznia z klasą w phpMyAdmin"
 mermaid: true
 ---
 
-# ALTER TABLE: jak dodać relację do istniejącej tabeli?
+# Łączymy ucznia z klasą w phpMyAdmin
 
-## Uczeń wskazuje klasę, której nie ma
+## Ada należy do 3TI
 
-Ktoś utworzył tabelę uczniów i zapisał numery klas jako zwykłe liczby. Bez relacji baza przyjmie również wskazanie, które nie prowadzi do żadnej klasy. Jak dołożyć kontrolę do istniejącej tabeli?
+Ada jest uczennicą `3TI`, a Olek uczniem `4TI`.
 
-`ALTER TABLE` zmienia **strukturę tabeli**. Nie zmienia sali ani nazwiska w jednym wierszu. Do zmiany wartości służy `UPDATE`, które poznasz w następnej lekcji.
+W tabeli uczniów zapiszemy identyfikator klasy, a nie jej oznaczenie.
 
-Pracujesz na fikcyjnym planie zajęć ZS5 przy ul. Ogrodowej w Wałbrzychu. Korzystasz z danych z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}): 3 klasy, 3 sale, 4 przedmioty, 8 uczniów i 6 spotkań. Nie dodawaj tego zestawu drugi raz.
+Spójrz na przykład z umownymi identyfikatorami:
 
-Wszystkie zmiany z tej lekcji wykonuj w **`uczniowie_ZS5_lab`**, przygotowanej [według instrukcji laboratorium]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}). Baza wzorcowa `uczniowie_ZS5` pozostaje bez zmian. W phpMyAdmin wybierz bazę laboratoryjną i zakładkę **SQL**. Wykonuj bloki osobno, w podanej kolejności. Rozwiązanie uruchamiaj tylko wtedy, gdy nie wykonałeś już danego kroku.
-W bazie wzorcowej relacja `uczniowie => klasy` już istnieje. Nie dodawaj jej drugi raz. Tutaj użyjesz osobnych tabel ćwiczeniowych. Jeśli któraś już istnieje po poprzednim przejściu, sprawdź `SHOW CREATE TABLE` i dane; nie uruchamiaj ponownie jej tworzenia ani wstawiania tych samych osób.
-
-## Jedna relacja, dwa momenty jej dodania
-
-Po lewej stronie wskazania jest kolumna ucznia `id_klasy`. Po prawej klucz główny `klasy.id_klasy`. Obie wartości oznaczają ten sam identyfikator klasy.
 
 <figure class="lesson-diagram">
 <pre class="mermaid-source" hidden>
-flowchart LR
-    U["cw_uczniowie_alter.id_klasy"] -->|wskazuje| K["klasy.id_klasy - klucz główny"]
+flowchart TB
+    A["Ada: id_klasy = 7"] --> K["Klasa 7: 3TI"]
+    O["Olek: id_klasy = 8"] --> L["Klasa 8: 4TI"]
+    classDef uczen fill:#eaf1ff,stroke:#446aab,color:#152b51
+    classDef klasa fill:#e7f6ec,stroke:#27844a,color:#163d24
+    class A,O uczen
+    class K,L klasa
 </pre>
-<p class="diagram-fallback">cw_uczniowie_alter.id_klasy => klasy.id_klasy. Wskazanie prowadzi od ucznia do istniejącej klasy. Wielu uczniów może wskazywać tę samą klasę.</p>
-<figcaption>Strzałka pokazuje kierunek wskazania. Uczeń przechowuje identyfikator klasy, a nie jej oznaczenie.</figcaption>
+<p class="diagram-fallback">Ada wskazuje klasę 7, czyli 3TI.<br>
+Olek wskazuje klasę 8, czyli 4TI.</p>
+<figcaption>Strzałka prowadzi od ucznia do wiersza jego klasy.</figcaption>
 </figure>
 
-### Reguła od razu przy CREATE TABLE
+## Gdzie pracujesz?
 
-Utwórz małą tabelę porównawczą, od razu z relacją:
+W lewym panelu phpMyAdmin kliknij **`uczniowie_ZS5_lab`**.
+
+Sprawdź, czy ta sama nazwa jest widoczna nad otwartą tabelą.
+
+Korzystasz z [laboratorium przygotowanego w poprzedniej lekcji]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}).
+
+Zestaw pochodzi z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
+
+Nie importuj go drugi raz i nie wykonuj tych prób w bazie wzorcowej `uczniowie_ZS5`.
+
+Każdy blok wykonuj osobno w zakładce **SQL** wybranej bazy.
+
+## 1. Odczytaj klasy
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-CREATE TABLE cw_uczniowie_create (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    imie VARCHAR(50) NOT NULL,
-    id_klasy INT NOT NULL,
-    CONSTRAINT fk_cw_create_klasy
-        FOREIGN KEY (id_klasy) REFERENCES klasy(id_klasy)
-) ENGINE=InnoDB;
+SELECT id_klasy, oznaczenie FROM klasy;
 ```
-Po powodzeniu tabela istnieje, jest pusta i od początku pilnuje klasy. Nazwa po `CONSTRAINT` nazywa ograniczenie. `FOREIGN KEY` wybiera kolumnę ucznia, a `REFERENCES` wskazuje tabelę i jej klucz.
+Zanotuj identyfikatory `3TI` i `4TI` ze swojej bazy.
 
-### Ta sama reguła później przez ALTER TABLE
+W przykładzie przyjmujemy `3TI => 7` i `4TI => 8`.
 
-Krótka składnia to `ALTER TABLE tabela ADD CONSTRAINT nazwa FOREIGN KEY (kolumna) REFERENCES tabela_docelowa(klucz);`. Poniżej wykonasz ją dopiero po sprawdzeniu danych.
+W dalszych poleceniach zastąp te dwie liczby własnymi wynikami.
 
-## 1. Przygotuj tabelę, która jeszcze nie pilnuje wskazania
+## 2. Utwórz małą tabelę ćwiczeniową
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-CREATE TABLE cw_uczniowie_alter (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    imie VARCHAR(50) NOT NULL,
-    id_klasy INT NOT NULL
-) ENGINE=InnoDB;
-```
-Oczekujesz nowej, pustej tabeli. Celowo nie ma tu `FOREIGN KEY`. Samo nazwanie kolumny `id_klasy` nie tworzy relacji.
+Zapis przypomina tworzenie tabel z pierwszej lekcji projektu.
 
-## 2. Sprawdź oba końce relacji
+Tabela ma na razie zwykłą kolumnę `id_klasy`, bez relacji.
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SHOW TABLE STATUS WHERE Name IN ('klasy', 'cw_uczniowie_alter');
-SHOW CREATE TABLE klasy;
-SHOW CREATE TABLE cw_uczniowie_alter;
-```
-Oczekujesz dwóch istniejących tabel z `Engine = InnoDB`. W definicjach oba `id_klasy` mają typ `INT`, bez `UNSIGNED`. `klasy.id_klasy` jest `PRIMARY KEY`. Wyświetlone `int(11)` nadal oznacza nasz `INT`. `cw_uczniowie_alter` nie ma jeszcze klucza obcego.
-
-Jeśli brakuje tabeli, wybrana jest inna baza albo różnią się typy, zatrzymaj się i porównaj przygotowanie z przykładem. Zgodne liczby w danych nie naprawią niezgodnej struktury.
-
-## 3. Zapisz poprawne i błędne wskazanie
-
-Sprawdź, że `3TI` istnieje dokładnie raz:
-
-```sql
-SELECT id_klasy, oznaczenie FROM uczniowie_ZS5_lab.klasy WHERE oznaczenie = '3TI';
-```
-Wykonaj cały blok razem. `@poprawna` i `@brak` przechowują wyniki odczytów w tym połączeniu, bez zgadywania identyfikatorów:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @poprawna = (SELECT id_klasy FROM klasy WHERE oznaczenie = '3TI');
-SET @brak = (SELECT MAX(id_klasy) + 1 FROM klasy);
-INSERT INTO cw_uczniowie_alter (imie, id_klasy) VALUES
-    ('Ada', @poprawna),
-    ('Olek', @brak);
-```
-Oba wiersze zostaną przyjęte, bo nie ma jeszcze relacji. Znajdź wskazanie bez odpowiadającej klasy:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT u.id, u.imie, u.id_klasy
-FROM cw_uczniowie_alter AS u
-LEFT JOIN klasy AS k ON u.id_klasy = k.id_klasy
-WHERE k.id_klasy IS NULL;
-```
-Zobaczysz jeden wiersz: **Olek** i jego nieistniejące wskazanie. `LEFT JOIN` zachowuje ucznia nawet bez pasującej klasy. W takim wierszu kolumny strony `k` są `NULL`. Warunek `IS NULL` zostawia właśnie brakujące dopasowania. Ada nie trafi do tego wyniku.
-
-## 4. Najpierw zobacz odmowę, potem osobny poprawny wariant
-
-Przewidź wynik próby dodania ograniczenia do niespójnej tabeli:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-ALTER TABLE cw_uczniowie_alter
-ADD CONSTRAINT fk_cw_alter_klasy
-FOREIGN KEY (id_klasy) REFERENCES klasy(id_klasy);
-```
-Baza odrzuci zmianę: istniejący wiersz Olka nie spełnia nowej reguły. Komunikat może wskazać błąd klucza obcego i tymczasową nazwę tabeli. Sprawdź dane zapytaniem `LEFT JOIN`, a strukturę przez `SHOW CREATE TABLE`. Po nieudanej próbie oba wiersze pozostają, a klucza obcego nadal nie ma.
-
-Nie usuwaj Olka i nie wymyślaj mu klasy bez wiedzy, do której należy. W rzeczywistej pracy najpierw ustalasz poprawne dane. Do udanej demonstracji przygotuj **osobny wariant** `cw_uczniowie_alter_ok`. Błędna tabela zostaje do porównania:
-
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-CREATE TABLE cw_uczniowie_alter_ok (
-    id INT AUTO_INCREMENT PRIMARY KEY,
+CREATE TABLE cw_uczniowie (
+    id_ucznia INT AUTO_INCREMENT PRIMARY KEY,
     imie VARCHAR(50) NOT NULL,
     id_klasy INT NOT NULL
 ) ENGINE=InnoDB;
-SET @poprawna = (SELECT id_klasy FROM klasy WHERE oznaczenie = '3TI');
-INSERT INTO cw_uczniowie_alter_ok (imie, id_klasy) VALUES ('Ada', @poprawna);
 ```
-Sprawdź dopasowania w nowej tabeli:
+Na liście tabel ma pojawić się pusta `cw_uczniowie`.
+
+Jeśli już istnieje z poprzedniej próby, sprawdź jej zawartość zamiast tworzyć ją ponownie.
+
+Przed wpisaniem celowo błędnej klasy sprawdź tę liczbę:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT u.id, u.imie, u.id_klasy
-FROM cw_uczniowie_alter_ok AS u
-LEFT JOIN klasy AS k ON u.id_klasy = k.id_klasy
-WHERE k.id_klasy IS NULL;
+SELECT id_klasy FROM klasy WHERE id_klasy = 999999;
 ```
-Wynik ma być pusty. W tabeli jest jedna Ada, wskazująca istniejącą klasę. Teraz dodaj relację:
+Oczekujesz pustego wyniku.
+
+Jeśli taka klasa istnieje, wybierz inną nieistniejącą liczbę i sprawdź ją tak samo.
+
+Dodaj Adę z poprawnym wskazaniem oraz Olka z celowo błędnym wskazaniem:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-ALTER TABLE cw_uczniowie_alter_ok
-ADD CONSTRAINT fk_cw_alter_ok_klasy
-FOREIGN KEY (id_klasy) REFERENCES klasy(id_klasy);
+INSERT INTO cw_uczniowie (imie, id_klasy) VALUES
+    ('Ada', 7),
+    ('Olek', 999999);
 ```
-Oczekujesz komunikatu o powodzeniu. Nie dodawaj tego samego ograniczenia ponownie.
+Oba wiersze zostaną przyjęte, ponieważ sama nazwa `id_klasy` jeszcze nie tworzy relacji.
 
-## 5. Sprawdź strukturę i nowy błędny zapis
+Otwórz **cw_uczniowie => Przeglądaj** i porównaj te wskazania z odczytaną listą klas.
+
+## 3. Spróbuj dodać relację w formularzu
+
+Otwórz **cw_uczniowie => Struktura => Widok relacji**.
+
+Jeżeli karta jest schowana, poszukaj jej w menu **Więcej**.
+
+Wybierz część dotyczącą **kluczy obcych**, a nie relacji wewnętrznych phpMyAdmin.
+
+Wypełnij połączenie według tabelki:
+
+| Pole w formularzu | Co wybierasz? |
+| --- | --- |
+| Kolumna ucznia | `id_klasy` |
+| Baza docelowa | `uczniowie_ZS5_lab` |
+| Tabela docelowa | `klasy` |
+| Kolumna docelowa | `id_klasy` |
+| Nazwa relacji, jeśli jest wymagana | `fk_cw_uczniowie_klasy` |
+| Działanie przy usuwaniu i zmianie | `RESTRICT` |
+
+Przed kliknięciem **Zapisz** sprawdź nazwę bazy i tabeli.
+
+Baza odmówi dodania relacji, ponieważ wskazanie Olka nie prowadzi do istniejącej klasy.
+
+Nie trzeba odczytywać kodu błędu, żeby zrozumieć problem: na liście klas nie ma `999999`.
+
+## 4. Popraw Olka i zapisz relację
+
+Z opisu sytuacji wiesz, że Olek należy do `4TI`.
+
+Otwórz **cw_uczniowie => Przeglądaj => Edytuj** przy Olku.
+
+Wpisz w `id_klasy` rzeczywisty identyfikator `4TI` i zapisz zmianę w bazie laboratoryjnej.
+
+Nie zmieniaj Ady ani identyfikatora samego ucznia.
+
+Wróć do **Struktura => Widok relacji** i ponownie zapisz opisane połączenie.
+
+Tym razem obaj uczniowie wskazują istniejące klasy, więc relacja zostanie przyjęta.
+
+Po zapisie ponownie otwórz **Widok relacji** i sprawdź, czy połączenie nadal jest na liście.
+
+Ta zmiana struktury jest operacją **`ALTER TABLE`**, którą phpMyAdmin przygotowuje za ciebie.
+
+Nie musisz jeszcze samodzielnie pisać długiego polecenia dodającego ograniczenie.
+
+## 5. Zobacz, czego pilnuje gotowa relacja
+
+W **cw_uczniowie => Wstaw** spróbuj dodać Igę z `id_klasy = 999999`.
+
+Pole `id_ucznia` zostaw do automatycznego nadania przez bazę.
+
+Jeżeli formularz pokazuje listę klas zamiast pola na liczbę, użyj poniższej próby w **SQL**:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-SHOW CREATE TABLE uczniowie_ZS5_lab.cw_uczniowie_alter_ok;
+INSERT INTO cw_uczniowie (imie, id_klasy) VALUES ('Iga', 999999);
 ```
-Znajdź `CONSTRAINT fk_cw_alter_ok_klasy`, `FOREIGN KEY (id_klasy)` i `REFERENCES klasy (id_klasy)`. Samo powodzenie polecenia nie zastępuje tej kontroli.
+Baza odrzuci zapis, bo taka klasa nie istnieje.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @brak = (SELECT MAX(id_klasy) + 1 FROM klasy);
-INSERT INTO cw_uczniowie_alter_ok (imie, id_klasy) VALUES ('Iga', @brak);
-```
-Nowy błędny zapis zostanie odrzucony. W `cw_uczniowie_alter_ok` nadal jest tylko Ada. W pierwszej tabeli nadal są Ada i Olek. Różnicą jest działająca reguła, a nie nazwa kolumny.
+W **Przeglądaj** nadal zobaczysz tylko Adę i Olka.
 
-## Gdy coś się nie zgadza
+Gdyby ktoś próbował usunąć klasę wskazywaną przez uczniów, `RESTRICT` może zablokować usunięcie.
 
-- Błąd tworzenia relacji => sprawdź brakujące dopasowania, istnienie tabel, `InnoDB`, typy i klucz docelowy. Nie wyłączaj kontroli.
-- Ograniczenie już istnieje albo jego nazwa jest zajęta => odczytaj definicję. W MariaDB 10.4 nazwy kluczy obcych muszą być różne w bazie; przykłady mają osobne nazwy.
-- Próba usunięcia klasy jest blokowana => klasa jest wskazywana przez uczniów lub zajęcia. Bez kaskady baza chroni ich wskazania przed pozostawieniem bez celu. Nie usuwaj klasy z zestawu.
+W tej lekcji nie usuwaj klas z zestawu.
 
+## Ćwiczenie 1 - dodaj uczennicę istniejącej klasy
 
-<details markdown="1" class="lesson-hint">
-<summary>Podpowiedź - rozszerzenie o CASCADE</summary>
+Fikcyjna Ewa należy do `4TI`.
 
-`ON DELETE CASCADE` mogłoby spowodować automatyczne usunięcie wierszy zależnych po usunięciu wskazywanej klasy. To może oznaczać utratę wielu uczniów lub spotkań. Nie jest sposobem naprawy błędnego wskazania i nie zmieniamy tak relacji w tym ćwiczeniu ani w bazie wzorcowej.
+Odczytaj identyfikator klasy i dodaj Ewę przez **cw_uczniowie => Wstaw**.
 
-</details>
-
-## Ćwiczenie 1 - znajdź dowód niespójności
-
-W tabeli `cw_uczniowie_alter` wskaż wiersz, który blokuje dodanie relacji. Przygotuj zapytanie pokazujące imię i błędne wskazanie. Wyjaśnij, dlaczego samo `INNER JOIN` nie pokaże problemu.
+Przewidź, czy gotowa relacja przyjmie taki zapis.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 1</summary>
 
-Potrzebujesz zachować uczniów bez dopasowania. Sprawdzaj `IS NULL` po stronie klucza klasy, który sam nie może być `NULL`.
+Relacja nie blokuje wszystkich nowych uczniów, lecz błędne wskazania.
 
 </details>
 
@@ -195,71 +180,76 @@ Potrzebujesz zachować uczniów bez dopasowania. Sprawdzaj `IS NULL` po stronie 
 <summary>Rozwiązanie - ćwiczenie 1</summary>
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT u.id, u.imie, u.id_klasy
-FROM cw_uczniowie_alter AS u
-LEFT JOIN klasy AS k ON u.id_klasy = k.id_klasy
-WHERE k.id_klasy IS NULL;
+SELECT id_klasy FROM klasy WHERE oznaczenie = '4TI';
 ```
-Wynik zawiera Olka. `INNER JOIN` zostawiłoby tylko dopasowania, więc ukryłoby błędny wiersz. To dowód przyczyny odmowy `ALTER TABLE`, a nie polecenie zmiany danych.
+W formularzu wpisz `Ewa` oraz identyfikator z odczytu.
+
+Zapisz w `uczniowie_ZS5_lab`, a potem otwórz **cw_uczniowie => Przeglądaj**.
+
+Ewa ma pojawić się obok Ady i Olka, ponieważ wskazuje istniejącą klasę.
 
 </details>
-## Ćwiczenie 2 - sprawdź regułę poprawnym zapisem
 
-Dodaj do `cw_uczniowie_alter_ok` fikcyjną Ewę należącą do `4TI`. Najpierw odczytaj klasę. Nie zmieniaj struktury i nie dodawaj ponownie ograniczenia. Sprawdź wynik z oznaczeniem klasy.
+## Ćwiczenie 2 - znajdź błąd w połączeniu
+
+Ktoś chce połączyć `cw_uczniowie.id_ucznia` z `klasy.id_klasy`.
+
+Czy to poprawnie opisuje przynależność do klasy?
+
+Wskaż właściwą kolumnę po stronie ucznia.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 2</summary>
 
-Klucz obcy nie blokuje wszystkich nowych uczniów. Sprawdza, czy ich wskazanie jest prawdziwe.
+Identyfikator ucznia odpowiada na inne pytanie niż identyfikator jego klasy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - ćwiczenie 2</summary>
 
-```sql
-SELECT id_klasy FROM uczniowie_ZS5_lab.klasy WHERE oznaczenie = '4TI';
-```
-Gdy wynik zawiera jeden wiersz, wykonaj:
+Poprawne wskazanie to `cw_uczniowie.id_klasy => klasy.id_klasy`.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @klasa = (SELECT id_klasy FROM klasy WHERE oznaczenie = '4TI');
-INSERT INTO cw_uczniowie_alter_ok (imie, id_klasy) VALUES ('Ewa', @klasa);
-```
+`id_ucznia` odróżnia Adę od Olka i nie mówi, do której klasy należą.
 
-```sql
-SELECT u.imie, k.oznaczenie
-FROM uczniowie_ZS5_lab.cw_uczniowie_alter_ok AS u
-INNER JOIN uczniowie_ZS5_lab.klasy AS k ON u.id_klasy = k.id_klasy
-ORDER BY u.id;
-```
-Oczekujesz Ady w `3TI` i Ewy w `4TI`. Dodawanie danych spełniających regułę nadal działa.
+Nie zapisuj błędnego połączenia w formularzu.
 
 </details>
-## Zadanie samodzielne - czy można już dołożyć relację?
 
-Oceń trzy sytuacje: A - są zgodne typy i `InnoDB`, ale jeden uczeń wskazuje brakującą klasę; B - wszystkie wskazania pasują, ale uczeń ma `INT UNSIGNED`, a klasa `INT`; C - zgodna struktura i brak osieroconych wskazań. Dla każdej zapisz najbliższy krok oraz sposób sprawdzenia. Nie zmieniaj danych tylko po to, żeby polecenie przeszło.
+## Zadanie samodzielne - ta sama klasa, różni uczniowie
+
+Do `3TI` dochodzi druga fikcyjna osoba.
+
+Narysuj jej połączenie z klasą obok połączenia Ady.
+
+Zapisz, które wskazanie będzie wspólne, a które identyfikatory muszą być różne.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - zadanie samodzielne</summary>
 
-Oddziel kontrolę struktury od kontroli danych. Jedna nie zastępuje drugiej.
+Dwie strzałki mogą kończyć się w tym samym wierszu klasy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - zadanie samodzielne</summary>
 
-A => znajdź wiersz przez `LEFT JOIN ... IS NULL` i ustal jego rzeczywistą klasę przed poprawą. B => porównaj `SHOW CREATE TABLE` obu tabel i uzgodnij zgodne typy; brak osieroconych wierszy nie wystarczy. C => można dodać `ALTER TABLE ... ADD CONSTRAINT ... FOREIGN KEY ... REFERENCES ...`, potem potwierdzić definicję i odrzucenie błędnego wskazania. Przykład C wykonaliśmy w `cw_uczniowie_alter_ok`; nie dodawaj tam drugi raz tej samej reguły.
+Ada i nowa osoba mają wspólne `id_klasy` wskazujące `3TI`.
+
+Każda z nich ma własne `id_ucznia`.
+
+Relacja pozwala wielu uczniom należeć do jednej klasy.
 
 </details>
-## Własny wniosek
 
-Zapisz, czym różnią się dowody „nie ma błędnych wskazań” i „tabela ma klucz obcy”. Wskaż po jednym zapytaniu dla każdego z nich.
+## Gdy nie możesz zapisać połączenia
 
-Dalej: [dodanie spotkania a zmiana planu]({{ '/10-projekt-bazy/05-insert-czy-update.html' | relative_url }}).
+Porównaj wskazania uczniów z listą klas.
 
-Źródło: [ALTER TABLE w dokumentacji MariaDB](https://mariadb.com/docs/server/reference/sql-statements/data-definition/alter/alter-table).
+W **Struktura** sprawdź też, czy oba `id_klasy` mają typ `INT`, a identyfikator w `klasy` jest kluczem głównym.
+
+Na liście tabel sprawdź silnik `InnoDB`.
+
+Jeśli brakuje widoku kluczy obcych lub potrzebnych uprawnień, zatrzymaj się i pokaż formularz osobie prowadzącej.
+
+Dalej: [zmień salę jednych zajęć]({{ '/10-projekt-bazy/05-insert-czy-update.html' | relative_url }}).

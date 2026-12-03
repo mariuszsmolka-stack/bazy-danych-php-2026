@@ -1,197 +1,200 @@
 ---
-title: "Konta MariaDB: kto może czytać, a kto zmieniać?"
+title: "Kto może czytać plan, a kto go zmieniać?"
+mermaid: true
 ---
 
-# Konta MariaDB: kto może czytać, a kto zmieniać?
+# Kto może czytać plan, a kto go zmieniać?
 
-## Uczeń w tabeli i konto do logowania
+## Jedna osoba czyta, druga zmienia
 
-Łukasz Lis jest wierszem w tabeli `uczniowie`. Nie oznacza to, że może zalogować się do MariaDB. **Wiersz opisuje ucznia, a konto MariaDB służy do logowania i otrzymuje uprawnienia.** Utworzenie konta nie dodaje osoby do tabeli.
+Wiersz w tabeli `uczniowie` opisuje osobę, a konto MariaDB służy do logowania do serwera.
 
-Czytelnik planu ma go zobaczyć. Osoba aktualizująca plan ma zmieniać istniejące spotkania. Czy oboje potrzebują tych samych praw?
+Dodanie ucznia do tabeli nie tworzy mu konta.
 
-Pracujesz na fikcyjnym planie zajęć ZS5 przy ul. Ogrodowej w Wałbrzychu. Korzystasz z danych z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}): 3 klasy, 3 sale, 4 przedmioty, 8 uczniów i 6 spotkań. Nie dodawaj tego zestawu drugi raz.
+Wyobraź sobie dwa konta korzystające z tego samego planu:
 
-Wszystkie zmiany z tej lekcji wykonuj w **`uczniowie_ZS5_lab`**, przygotowanej [według instrukcji laboratorium]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}). Baza wzorcowa `uczniowie_ZS5` pozostaje bez zmian. W phpMyAdmin wybierz bazę laboratoryjną i zakładkę **SQL**. Wykonuj bloki osobno, w podanej kolejności. Rozwiązanie uruchamiaj tylko wtedy, gdy nie wykonałeś już danego kroku.
-W tej lekcji używasz lokalnej instancji MariaDB i dwóch nowych kont ćwiczeniowych. Potrzebne jest konto administratora mogące tworzyć konta, nadawać wskazane prawa i je odbierać. Jeśli bieżące konto tego nie potrafi, poproś o przygotowanie ćwiczenia. Nie obchodź ograniczenia.
 
-## Zanim zaczniesz: sesje i hasła
+<figure class="lesson-diagram">
+<pre class="mermaid-source" hidden>
+flowchart TB
+    C["Czytelnik planu"] -->|może| O["Odczytać zajęcia"]
+    C -.->|nie może| Z["Zmienić godzinę"]
+    P["Planista"] -->|może| O
+    P -->|może| Z
+    classDef konto fill:#eaf1ff,stroke:#446aab,color:#152b51
+    classDef akcja fill:#fff3dc,stroke:#b68324,color:#573b0d
+    class C,P konto
+    class O,Z akcja
+</pre>
+<p class="diagram-fallback">Czytelnik może odczytać zajęcia, ale nie może zmienić godziny.<br>
+Planista może odczytać zajęcia i zmienić godzinę.</p>
+<figcaption>To przyznane prawa rozstrzygają, które działanie jest dozwolone.</figcaption>
+</figure>
 
-Zapis `'zs5_czytelnik_lab'@'localhost'` zawiera nazwę **i host**. Wskazuje konto do połączeń lokalnych. Konto z innym hostem jest innym kontem.
+## Gdzie pracujesz?
 
-Symbole `WPISZ_WLASNE_HASLO_CZYTELNIKA` i `WPISZ_WLASNE_HASLO_EDYTORA` w poniższych poleceniach zastąp lokalnie dwoma własnymi hasłami. To nie są gotowe hasła do użycia. Nie zapisuj swoich haseł w rozwiązaniu oddawanym do sprawdzenia ani w repozytorium.
+W lewym panelu phpMyAdmin kliknij **`uczniowie_ZS5_lab`**.
 
-Utrzymuj osobną sesję administratora. Próby wykonuj w **nowym połączeniu odpowiedniego konta**, nie w drugiej zakładce SQL nadal zalogowanej jako administrator.
+Sprawdź, czy ta sama nazwa jest widoczna nad otwartą tabelą.
 
-W phpMyAdmin nowe logowanie jest możliwe, jeśli lokalna konfiguracja pokazuje formularz logowania. Użyj osobnego okna prywatnego i wpisz konto ćwiczeniowe. Gdy XAMPP automatycznie loguje administratora, nie zmieniaj konfiguracji na potrzeby ćwiczenia: użyj klienta z XAMPP w osobnym terminalu:
+Korzystasz z [laboratorium przygotowanego w poprzedniej lekcji]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}).
 
-```text
-C:\xampp\mysql\bin\mysql.exe --host=localhost --user=zs5_czytelnik_lab --password --default-character-set=utf8mb4
-```
+Zestaw pochodzi z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
 
-Hasło wpisz dopiero na żądanie klienta. Dla drugiego konta zmień nazwę na `zs5_planista_lab`. Polecenia SQL wklejaj do klienta; kończ sesję przez `exit`. Jeśli serwer działa na niestandardowym porcie, dodaj jego rzeczywisty `--port`.
+Nie importuj go drugi raz i nie wykonuj tych prób w bazie wzorcowej `uczniowie_ZS5`.
 
-## Plan uprawnień
+Każdy blok wykonuj osobno w zakładce **SQL** wybranej bazy.
 
-| Konto ćwiczeniowe | Odczyt | Zmiana istniejącego planu | Dodawanie wierszy |
-| --- | --- | --- | --- |
-| Czytelnik | Wszystkie tabele laboratorium | Nie | Nie |
-| Planista | Klasy, sale, przedmioty i zajęcia | `UPDATE` wyłącznie tabeli `zajecia` | Nie |
+## 1. Przygotuj dwa konta w phpMyAdmin
 
-`baza.*` obejmuje wszystkie tabele tej bazy, a `baza.tabela` jedną konkretną tabelę. Planista nie potrzebuje odczytu danych uczniów do przeniesienia zajęć.
+Ten etap wykonaj na lokalnym serwerze z osobą mającą uprawnienia administratora.
 
-W prawach na poziomie bazy znak `_` może działać jak symbol dowolnego znaku. Dlatego w poleceniu dla czytelnika zapisujemy nazwę jako **`uczniowie\_ZS5\_lab`** w znakach backtick. Ukośniki chronią podkreślenia; właściwa nazwa bazy nadal brzmi `uczniowie_ZS5_lab`. Przy prawach do konkretnej tabeli używamy jej zwykłej nazwy.
+Na stronie głównej phpMyAdmin wybierz **Konta użytkowników => Dodaj konto użytkownika**.
 
-## 1. Administrator: utwórz konta
+Przygotuj dwa nowe konta:
 
-Najpierw w sesji administratora sprawdź własne konto i laboratorium:
+| Nazwa | Host | Rola w ćwiczeniu |
+| --- | --- | --- |
+| `zs5_czytelnik_lab` | `localhost` | Odczyt planu |
+| `zs5_planista_lab` | `localhost` | Zmiana istniejącego planu |
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza, CURRENT_USER() AS konto;
-```
-Nazwy ćwiczeniowe mają być wolne. `CREATE USER` nie nadpisze istniejącego konta. Jeśli konto o tej nazwie już istnieje, zatrzymaj się i ustal, czy pochodzi z twojej wcześniejszej próby. Nie usuwaj cudzego konta i nie używaj `CREATE OR REPLACE`.
+W polu hosta wybierz połączenie lokalne, aby otrzymać `localhost`.
 
-Po zastąpieniu symboli hasłami wykonaj:
+Dla każdego konta wpisz własne hasło i potwierdź je w drugim polu.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-CREATE USER 'zs5_czytelnik_lab'@'localhost' IDENTIFIED BY 'WPISZ_WLASNE_HASLO_CZYTELNIKA';
-CREATE USER 'zs5_planista_lab'@'localhost' IDENTIFIED BY 'WPISZ_WLASNE_HASLO_EDYTORA';
-```
-Powstaną dwa konta, jeszcze bez praw do danych. `USE` wybiera kontekst pracy, ale samo nie ogranicza administracyjnego `CREATE USER`. O zakresie dostępu rozstrzygają kolejne polecenia `GRANT`.
+Nie publikuj haseł ani nie dopisuj ich do notatki z lekcji.
 
-## 2. Administrator: nadaj tylko potrzebne prawa
+Przy tworzeniu kont nie zaznaczaj praw globalnych ani opcji automatycznego nadania wszystkich praw do bazy.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-GRANT SELECT ON `uczniowie\_ZS5\_lab`.* TO 'zs5_czytelnik_lab'@'localhost';
-GRANT SELECT ON uczniowie_ZS5_lab.klasy TO 'zs5_planista_lab'@'localhost';
-GRANT SELECT ON uczniowie_ZS5_lab.sale TO 'zs5_planista_lab'@'localhost';
-GRANT SELECT ON uczniowie_ZS5_lab.przedmioty TO 'zs5_planista_lab'@'localhost';
-GRANT SELECT, UPDATE ON uczniowie_ZS5_lab.zajecia TO 'zs5_planista_lab'@'localhost';
-```
-`GRANT prawo ON zakres TO konto` nadaje wskazane prawo w danym zakresie. Nie nadajemy `UPDATE` na całej bazie. `INSERT` jest osobnym uprawnieniem: planista go nie otrzymał, bo ma zmieniać już zapisane spotkania.
+Jeśli któreś konto już istnieje, sprawdź z osobą prowadzącą, czy pochodzi z twojej wcześniejszej próby.
 
-```sql
-SHOW GRANTS FOR 'zs5_czytelnik_lab'@'localhost';
-SHOW GRANTS FOR 'zs5_planista_lab'@'localhost';
-```
-Sprawdź zakresy i listy praw według tabeli. Serwer może pokazać dodatkowy techniczny wpis o samym koncie i uwierzytelnianiu. Nie oznacza on przyznania odczytu wszystkich baz. Nie publikuj całego wyniku, jeśli zawiera dane uwierzytelniania. Po tych poleceniach nie potrzeba ręcznego odświeżania tabel systemowych.
+Nie nadpisuj istniejącego konta.
 
-## 3. Czytelnik: nowe połączenie, odczyt i odmowa zapisu
+## 2. Ustaw prawa formularzem
 
-Zaloguj się jako czytelnik zgodnie z instrukcją sesji. Zawsze najpierw sprawdź:
+Obok czytelnika wybierz **Edytuj uprawnienia**.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza, CURRENT_USER() AS konto;
-SELECT numer_sali FROM sale ORDER BY numer_sali;
-```
-Konto ma być `zs5_czytelnik_lab@localhost`, baza `uczniowie_ZS5_lab`. Widzisz sale `205`, `32`, `32A` i ewentualne sale ćwiczeniowe z poprzednich lekcji. Jeśli widzisz administratora, nie testujesz praw czytelnika.
+W części praw do konkretnej bazy wybierz **z listy** `uczniowie_ZS5_lab` i przejdź do jej uprawnień.
 
-Teraz spróbuj zapisu, który niczego nie zmieni nawet po przypadkowym nadaniu prawa:
+Zaznacz tylko **SELECT** i zapisz.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-UPDATE zajecia SET id_sali = id_sali WHERE id_zajec = 0;
-```
-Oczekujesz odmowy uprawnienia `UPDATE`, zwykle błędu `1142`. Warunek bez pasującego wiersza nie zastępuje prawa do wykonania polecenia. Brak odmowy oznacza, że trzeba sprawdzić konto i jego przyznane prawa. Nie przechodź dalej z niezgodnym wynikiem.
+Czytelnik będzie mógł odczytywać tabele tej jednej bazy.
 
-## 4. Planista: odczyt i zmiana jednego spotkania
+Dla planisty również wybierz bazę laboratoryjną, ale nie zaznaczaj praw do wszystkich jej tabel.
 
-Zamknij połączenie czytelnika. Otwórz nowe jako `zs5_planista_lab`. Sprawdź konto oraz dokładnie to samo wtorkowe spotkanie co w poprzedniej lekcji:
+Przejdź do części praw do konkretnej tabeli i ustaw kolejno:
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza, CURRENT_USER() AS konto;
-SELECT z.id_zajec, k.oznaczenie, p.nazwa,
-       z.data_zajec, z.godzina_rozpoczecia, s.numer_sali
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-  AND z.data_zajec = '2026-12-01'
-  AND z.godzina_rozpoczecia = '08:00:00';
-```
-Oczekujesz konta `zs5_planista_lab@localhost` i jednego spotkania. Po lekcji `UPDATE` jego sala to już `32`; po samym imporcie to `205`. Oba stany są rozpoznawalne. Sprawdź też, że sala docelowa `32` istnieje dokładnie raz:
+| Tabela w `uczniowie_ZS5_lab` | SELECT | UPDATE |
+| --- | --- | --- |
+| `klasy` | tak | nie |
+| `sale` | tak | nie |
+| `przedmioty` | tak | nie |
+| `zajecia` | tak | tak |
+
+Przed każdym zapisem sprawdź nazwę konta, bazy i tabeli widoczną w formularzu.
+
+Pozostałe pola praw pozostaw niezaznaczone.
+
+Prawo do całej bazy obejmuje wszystkie jej tabele, a prawo do `zajecia` obejmuje tylko tę tabelę.
+
+`INSERT` pozwala dodawać nowe wiersze, więc planista zmieniający istniejący plan nie potrzebuje tego prawa.
+
+Do ustawiania i sprawdzania praw używamy formularza, bez dodatkowych poleceń diagnostycznych.
+
+## 3. Zaloguj się jako czytelnik
+
+Otwórz osobne okno prywatne przeglądarki i formularz logowania phpMyAdmin.
+
+Zaloguj się kontem `zs5_czytelnik_lab` z jego własnym hasłem.
+
+Na stronie głównej sprawdź nazwę użytkownika w informacjach o serwerze.
+
+Nowa karta w oknie administratora nie jest osobnym kontem.
+
+Jeżeli twoja instalacja automatycznie loguje administratora, poproś o przygotowanie logowania kontem ćwiczeniowym, zanim wykonasz próby.
+
+Wybierz w panelu **`uczniowie_ZS5_lab` => SQL** i odczytaj zajęcia:
 
 ```sql
-SELECT id_sali, numer_sali FROM uczniowie_ZS5_lab.sale WHERE numer_sali = '32';
+SELECT id_zajec, data_zajec, godzina_rozpoczecia FROM zajecia;
 ```
-Jeżeli podgląd znalazł jeden właściwy wiersz i jedną salę, wykonaj cały blok, ponownie pobierający identyfikatory:
+Odczyt ma się udać.
+
+Znajdź identyfikator wtorkowego spotkania z poprzedniej lekcji.
+
+Dalej używamy przykładowego `40`, które musisz zastąpić swoim wynikiem.
+
+Jako czytelnik spróbuj zmienić godzinę tego jednego spotkania:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @spotkanie = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-01'
-      AND z.godzina_rozpoczecia = '08:00:00'
-);
-SET @nowa_sala = (SELECT id_sali FROM sale WHERE numer_sali = '32');
-SELECT id_zajec, id_sali FROM zajecia WHERE id_zajec = @spotkanie;
-UPDATE zajecia SET id_sali = @nowa_sala WHERE id_zajec = @spotkanie;
-SELECT ROW_COUNT() AS zmienione_wiersze;
+UPDATE zajecia SET godzina_rozpoczecia = '08:15:00' WHERE id_zajec = 40;
 ```
-Polecenie jest dozwolone. Zmieni jeden wiersz, jeśli był w `205`, albo zero, jeśli był już w `32`. W obu przypadkach powtórz odczyt spotkania: sala ma wynosić `32`, a termin i liczba zajęć pozostają te same. Brak faktycznej zmiany wartości nie jest odmową uprawnienia.
+Baza ma odmówić, ponieważ czytelnik nie otrzymał prawa `UPDATE`.
 
-Planista nie otrzymał `INSERT`. Sprawdź to osobno na poleceniu, które nie doda wierszy nawet przy błędnej konfiguracji:
+Gdy zapis mimo to działa, przerwij próbę i sprawdź z osobą prowadzącą konto oraz pola praw w formularzu.
+
+## 4. Zaloguj się jako planista
+
+Zamknij sesję czytelnika i zaloguj się w nowej sesji jako `zs5_planista_lab`.
+
+Sprawdź nazwę użytkownika i wybierz bazę laboratoryjną.
+
+Z własnym identyfikatorem wykonaj podgląd:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-INSERT INTO zajecia (id_klasy, id_sali, id_przedmiotu, data_zajec, godzina_rozpoczecia)
-SELECT id_klasy, id_sali, id_przedmiotu, data_zajec, godzina_rozpoczecia
-FROM zajecia WHERE 1 = 0;
+SELECT * FROM zajecia WHERE id_zajec = 40;
 ```
-Oczekujesz odmowy `INSERT` do `zajecia`. Ten wariant `INSERT ... SELECT` pobiera wartości z odczytu zamiast z `VALUES`. Warunek `1 = 0` jest zawsze fałszywy, więc nie dostarcza żadnych wierszy. Mimo to polecenie wymaga prawa `INSERT`. Dzięki temu test nie dopisze spotkań, nawet gdy omyłkowo przyznano zbyt szerokie prawa.
+Jeśli widzisz dokładnie jedno właściwe spotkanie, wykonaj tę samą zmianę godziny:
 
-## 5. Administrator: cofnij UPDATE i sprawdź nową sesję
-
-Zamknij sesję planisty. W zachowanej sesji administratora wykonaj:
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-REVOKE UPDATE ON uczniowie_ZS5_lab.zajecia FROM 'zs5_planista_lab'@'localhost';
+UPDATE zajecia SET godzina_rozpoczecia = '08:15:00' WHERE id_zajec = 40;
 ```
 
 ```sql
-SHOW GRANTS FOR 'zs5_planista_lab'@'localhost';
+SELECT * FROM zajecia WHERE id_zajec = 40;
 ```
-W zakresie `zajecia` pozostaje `SELECT`, a znika `UPDATE`. `REVOKE` odbiera wskazane prawo; nie usuwa konta i nie cofa wcześniejszej zmiany planu.
+Planista ma otrzymać zgodę, a odczyt ma pokazać godzinę `08:15:00`.
 
-Zaloguj się **ponownie** jako planista. Nowe połączenie eliminuje wątpliwości dotyczące praw zachowanych w starej sesji:
+Jeśli ta godzina była już zapisana, brak nowej zmiany wartości nie oznacza odmowy prawa.
+
+## 5. Odbierz prawo zmiany i sprawdź ponownie
+
+Zamknij sesję planisty.
+
+W sesji administratora otwórz **Konta użytkowników => planista => Edytuj uprawnienia => `uczniowie_ZS5_lab` => `zajecia`**.
+
+Odznacz **UPDATE**, zostaw **SELECT** i zapisz.
+
+Zaloguj się ponownie jako planista w nowej sesji i wybierz bazę laboratoryjną.
+
+Odczyt nadal ma działać:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza, CURRENT_USER() AS konto;
-SELECT COUNT(*) AS spotkania FROM zajecia;
+SELECT * FROM zajecia WHERE id_zajec = 40;
 ```
+Teraz spróbuj zmienić godzinę na `08:30:00`:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-UPDATE zajecia SET id_sali = id_sali WHERE id_zajec = 0;
+UPDATE zajecia SET godzina_rozpoczecia = '08:30:00' WHERE id_zajec = 40;
 ```
-Odczyt nadal działa, zapis zostaje odrzucony. To sprawdzenie wykonujesz jako planista, nie jako administrator.
+Baza ma odmówić, a poprzednia godzina `08:15:00` ma pozostać.
 
-## Ćwiczenie 1 - sprawdź granicę prawa do tabeli
+## Ćwiczenie 1 - czy planista może czytać uczniów?
 
-Przed usunięciem kont otwórz nowe połączenie planisty. Spróbuj odczytać imiona z `uczniowie`. Wyjaśnij wynik i porównaj go z dozwolonym odczytem sal. Czy uprawnienie do jednej tabeli obejmuje sąsiednie tabele?
+W nowej sesji planisty spróbuj odczytać imiona z `uczniowie`.
+
+Najpierw przewidź wynik na podstawie tabelki uprawnień.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 1</summary>
 
-Wróć do listy czterech tabel dostępnych planiście. Dane uczniów nie są potrzebne do zmiany sali całej klasy.
+W tabelce nie przyznaliśmy planiście praw do danych uczniów.
 
 </details>
 
@@ -199,25 +202,26 @@ Wróć do listy czterech tabel dostępnych planiście. Dane uczniów nie są pot
 <summary>Rozwiązanie - ćwiczenie 1</summary>
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT CURRENT_USER() AS konto;
 SELECT imie FROM uczniowie;
 ```
+Oczekujesz odmowy odczytu.
 
-```sql
-SELECT numer_sali FROM uczniowie_ZS5_lab.sale ORDER BY numer_sali;
-```
-Pierwsza próba kończy się odmową `SELECT` do `uczniowie`, druga pokazuje sale. Prawo do `zajecia` nie rozszerza się automatycznie na całą bazę. Nie naprawiaj odmowy przez nadanie praw, których rola nie potrzebuje.
+Prawo do tabeli `zajecia` nie daje automatycznie praw do `uczniowie`.
+
+Nie dodawaj nowego prawa tylko po to, aby oczekiwana odmowa zniknęła.
 
 </details>
-## Ćwiczenie 2 - sprawdź różnicę między odczytem i zmianą
 
-Po cofnięciu `UPDATE` połącz się jeszcze raz jako planista. Wykonaj odczyt jednego istniejącego spotkania, a potem próbę przypisania tej samej sali do niego. Najpierw znajdź jego identyfikator. Czy brak zmiany wartości zwalnia z potrzeby posiadania prawa `UPDATE`?
+## Ćwiczenie 2 - czy odmowa cofnęła poprzednią zmianę?
+
+Po odrzuconej próbie ustawienia `08:30:00` odczytaj to samo spotkanie.
+
+Wyjaśnij, dlaczego jego godzina powinna nadal wynosić `08:15:00`.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 2</summary>
 
-Uprawnienie dotyczy polecenia, a nie tego, czy nowa wartość różni się od starej.
+Odebranie prawa nie cofa zapisu wykonanego wcześniej, gdy konto miało to prawo.
 
 </details>
 
@@ -225,83 +229,50 @@ Uprawnienie dotyczy polecenia, a nie tego, czy nowa wartość różni się od st
 <summary>Rozwiązanie - ćwiczenie 2</summary>
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT CURRENT_USER() AS konto;
-SELECT z.id_zajec, k.oznaczenie, p.nazwa,
-       z.data_zajec, z.godzina_rozpoczecia, s.numer_sali
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-  AND z.data_zajec = '2026-12-01'
-  AND z.godzina_rozpoczecia = '08:00:00';
+SELECT id_zajec, godzina_rozpoczecia FROM zajecia WHERE id_zajec = 40;
 ```
-Po potwierdzeniu jednego wiersza wykonaj cały blok na tym samym koncie:
+Odczyt pokaże `08:15:00`.
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @spotkanie = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-01'
-      AND z.godzina_rozpoczecia = '08:00:00'
-);
-SET @nowa_sala = (SELECT id_sali FROM sale WHERE numer_sali = '32');
-UPDATE zajecia SET id_sali = id_sali WHERE id_zajec = @spotkanie;
-```
-Baza odmówi wykonania `UPDATE`. To inna sytuacja niż „0 zmienionych wierszy” przy dozwolonym poleceniu z poprzedniego etapu. Odczyt nadal pokazuje istniejące spotkanie.
+Ta zmiana wcześniej się udała, natomiast próba ustawienia `08:30:00` została odrzucona.
 
 </details>
-## Zadanie samodzielne - dobierz zakres zamiast mnożyć prawa
 
-Masz przygotować rolę, która tylko zmienia istniejący plan. Oceń trzy propozycje: A - `UPDATE` wszystkich tabel laboratorium; B - odczyt czterech potrzebnych tabel i `UPDATE` tylko `zajecia`; C - sam `INSERT` na `zajecia`. Wybierz właściwą i wskaż dwa testy na osobnym koncie, które potwierdzą zakres. Nie nadawaj dodatkowych praw podczas odpowiedzi.
+## Zadanie samodzielne - dobierz prawo do działania
+
+Osoba ma tylko przenosić istniejące zajęcia do innej sali.
+
+Czy potrzebuje `SELECT`, `UPDATE` i `INSERT`, czy wystarczą dwa z tych praw?
+
+Wskaż tabelę, której dotyczy zmiana.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - zadanie samodzielne</summary>
 
-Oddziel dodawanie wiersza od zmiany istniejącego. Rozważ też, czy trzeba pozwolić zmieniać słowniki i dane uczniów.
+Odczyt pozwala znaleźć spotkanie, a zmiana nie tworzy nowego wiersza.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - zadanie samodzielne</summary>
 
-Właściwa jest B, zgodnie z początkowym zestawem `GRANT` dla planisty. A pozwalałaby zmieniać zbyt wiele tabel. C pozwalałaby dodawać, lecz nie zmieniać zapisanych zajęć. W nowej sesji sprawdź `CURRENT_USER()`, dozwolony odczyt sal oraz odrzucony `INSERT`. Przed cofnięciem prawa sprawdziliśmy też dozwolony `UPDATE`; po `REVOKE` nowa sesja ma już odrzucać ten zapis. Nie nadajemy prawa ponownie tylko po to, żeby powtarzać test.
+Potrzebuje `SELECT` do odczytu potrzebnych danych i `UPDATE` do tabeli `zajecia`.
+
+Nie potrzebuje `INSERT`, ponieważ nie dodaje nowego spotkania.
+
+Nie musi też otrzymać prawa zmiany wszystkich tabel bazy.
 
 </details>
-## 6. Administrator: usuń wyłącznie konta z ćwiczenia
 
-Zamknij wszystkie sesje ćwiczeniowe. W sesji administratora sprawdź, że to nadal twoje dwa konta utworzone na początku lekcji, potem usuń je:
+## 6. Usuń tylko konta ćwiczeniowe
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-DROP USER 'zs5_czytelnik_lab'@'localhost';
-DROP USER 'zs5_planista_lab'@'localhost';
-```
-Po powodzeniu otwórz nowy klient i spróbuj zalogować się każdą z tych nazw z wcześniej wybranym hasłem. Oczekujesz odmowy logowania, np. `1045`. Sprawdzaj **nowe połączenie**: usunięcie konta nie jest niezawodnym sposobem zakończenia sesji, która już była otwarta.
+Zamknij sesje obu kont ćwiczeniowych.
 
-Administrator może nadal odczytać plan:
+Jako administrator otwórz **Konta użytkowników** i zaznacz wyłącznie dwa konta utworzone do tej lekcji.
 
-```sql
-SELECT COUNT(*) AS spotkania FROM uczniowie_ZS5_lab.zajecia;
-```
-Liczba spotkań jest taka sama jak przed ćwiczeniem kont. `DROP USER` usunął konta, nie wiersze planu i nie uczniów.
+Wybierz ich usunięcie bez usuwania baz danych.
 
-## Gdy wynik jest inny niż oczekiwany
+Spróbuj nowego logowania każdą z tych nazw z używanym wcześniej hasłem.
 
-- Odmowa `CREATE USER` lub `GRANT` => bieżące konto nie ma potrzebnych praw administracyjnych. Ustal przygotowanie laboratorium, zamiast obchodzić ograniczenia.
-- Konto już istnieje => zatrzymaj się i ustal jego pochodzenie. Nie usuwaj go automatycznie.
-- Logowanie nie działa przed ćwiczeniem => sprawdź nazwę, host, port i hasło. Błąd połączenia z nieuruchomionym serwerem nie dowodzi usunięcia konta.
-- Zapis działa mimo oczekiwanej odmowy => sprawdź `CURRENT_USER()` i `SHOW GRANTS` tego konta. Test wykonany jako administrator niczego nie mówi o prawach czytelnika.
-- Zapis po `REVOKE` nadal działa => zamknij stare połączenie, połącz się ponownie i sprawdź, czy konto nie otrzymało dodatkowych praw z innego źródła.
+Nowe logowanie ma zostać odrzucone, choć dane planu pozostają w bazie.
 
-## Własny wniosek
-
-Zapisz własny przykład różnicy między kontem a uczniem oraz między `REVOKE` a `DROP USER`. Dołącz nazwy kont i wyniki dozwolonej oraz odrzuconej próby, bez haseł.
-
-Źródła: [GRANT](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/grant), [REVOKE](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/revoke), [DROP USER](https://mariadb.com/docs/server/reference/sql-statements/account-management-sql-statements/drop-user) w dokumentacji MariaDB.
+Konto do logowania i wiersze zajęć to dwie różne rzeczy.

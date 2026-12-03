@@ -1,158 +1,157 @@
 ---
-title: "INSERT czy UPDATE? Dodanie spotkania a zmiana planu"
+title: "Zmieniamy salę jednych zajęć - UPDATE krok po kroku"
+mermaid: true
 ---
 
-# INSERT czy UPDATE? Dodanie spotkania a zmiana planu
+# Zmieniamy salę jednych zajęć - UPDATE krok po kroku
 
-## Dodatkowe zajęcia czy przeniesione spotkanie?
+## Jedno spotkanie zmienia salę
 
-- Dopisz dodatkowe zajęcia => `INSERT INTO`. Powstaje nowy wiersz. Wróć do [gotowego przykładu INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html#etap-3---konkretne-zajęcia' | relative_url }}).
-- Przenieś już zapisane zajęcia => `UPDATE`. Zmieniasz wartość w istniejącym wierszu.
+`3TI` ma Bazy danych **2026-12-01 o 08:00:00** w sali `205`.
 
-Wtorkowe Bazy danych klasy `3TI`, **2026-12-01 o 08:00:00**, mają odbyć się w sali `32` zamiast `205`. Nie dopisujemy drugiego spotkania i nie przenosimy wszystkich zajęć tej klasy.
+Zajęcia przenosimy do `32`, ale nie dodajemy nowego spotkania.
 
-Pracujesz na fikcyjnym planie zajęć ZS5 przy ul. Ogrodowej w Wałbrzychu. Korzystasz z danych z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}): 3 klasy, 3 sale, 4 przedmioty, 8 uczniów i 6 spotkań. Nie dodawaj tego zestawu drugi raz.
 
-Wszystkie zmiany z tej lekcji wykonuj w **`uczniowie_ZS5_lab`**, przygotowanej [według instrukcji laboratorium]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}). Baza wzorcowa `uczniowie_ZS5` pozostaje bez zmian. W phpMyAdmin wybierz bazę laboratoryjną i zakładkę **SQL**. Wykonuj bloki osobno, w podanej kolejności. Rozwiązanie uruchamiaj tylko wtedy, gdy nie wykonałeś już danego kroku.
-Jeśli wykonałeś dodatkowe spotkanie z lekcji o ograniczeniach, masz 7 spotkań zamiast 6. To nie przeszkadza: w tej lekcji liczba przed zmianą i po niej ma być taka sama.
+<figure class="lesson-diagram">
+<pre class="mermaid-source" hidden>
+flowchart TB
+    A["PRZED: sala 205"] --> S["Zmieniamy salę jednego spotkania"]
+    S --> B["PO: sala 32"]
+    B --> C["Ta sama klasa, data i godzina"]
+    classDef przed fill:#fff3dc,stroke:#b68324,color:#573b0d
+    classDef po fill:#e7f6ec,stroke:#27844a,color:#163d24
+    class A przed
+    class B,C po
+</pre>
+<p class="diagram-fallback">Przed zmianą: sala 205.<br>
+Po zmianie: sala 32.<br>
+To nadal jedno i to samo spotkanie.</p>
+<figcaption>Zmienia się sala, a nie tożsamość spotkania.</figcaption>
+</figure>
 
-## Krótka składnia
+## Gdzie pracujesz?
 
-`UPDATE tabela SET kolumna = nowa_wartosc WHERE warunek;`
+W lewym panelu phpMyAdmin kliknij **`uczniowie_ZS5_lab`**.
 
-`SET` wskazuje zmienianą kolumnę i wartość. `WHERE` wybiera wiersz. Klucz obcy nadal obowiązuje: do `id_sali` trafia identyfikator istniejącej sali.
+Sprawdź, czy ta sama nazwa jest widoczna nad otwartą tabelą.
 
-Zmienne `@spotkanie` i `@nowa_sala` poniżej otrzymają wyniki odczytów z twojej bazy. Nie są stałymi numerami. W końcowym bloku ustawisz je ponownie, żeby cały zapis działał także po zmianie połączenia w phpMyAdmin.
+Korzystasz z [laboratorium przygotowanego w poprzedniej lekcji]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}).
 
-## 1. Znajdź dokładnie to spotkanie
+Zestaw pochodzi z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
+
+Nie importuj go drugi raz i nie wykonuj tych prób w bazie wzorcowej `uczniowie_ZS5`.
+
+Każdy blok wykonuj osobno w zakładce **SQL** wybranej bazy.
+
+**Dodatkowe spotkanie => `INSERT`, zmiana istniejącego spotkania => `UPDATE`.**
+
+Dodawanie nowych zajęć przećwiczyłeś już w [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
+
+## 1. Znajdź klasę i przedmiot
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SELECT z.id_zajec, k.oznaczenie, p.nazwa,
-       z.data_zajec, z.godzina_rozpoczecia, s.numer_sali
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-  AND z.data_zajec = '2026-12-01'
-  AND z.godzina_rozpoczecia = '08:00:00';
+SELECT id_klasy FROM klasy WHERE oznaczenie = '3TI';
+SELECT id_przedmiotu FROM przedmioty WHERE nazwa = 'Bazy danych';
 ```
-Oczekujesz dokładnie jednego wiersza: `3TI`, Bazy danych, podany termin i sala `205`. Zapisz rzeczywiste `id_zajec`. Jeśli wierszy jest zero albo więcej niż jeden, **zatrzymaj się** i sprawdź dane. Jeśli jest jeden, lecz sala to już `32`, zmiana została wcześniej wykonana; przejdź do kontroli zamiast dodawać drugi wiersz.
+Każdy odczyt ma zwrócić dokładnie jeden identyfikator.
 
-## 2. Odczytaj identyfikator nowej sali
+Zanotuj oba wyniki.
 
-```sql
-SELECT id_sali, numer_sali FROM uczniowie_ZS5_lab.sale WHERE numer_sali = '32';
-```
-Ma pojawić się dokładnie jeden wiersz. Zapisz `id_sali`. **Numer sali `32` jest etykietą z drzwi. Nie oznacza identyfikatora `32`.** Brak sali to powód do sprawdzenia importu słownika, nie do zgadywania liczby.
+W dalszym przykładzie przyjmujemy `id_klasy = 7` i `id_przedmiotu = 21`, tak jak w przykładowej mapie z lekcji INSERT.
 
-## 3. Sprawdź ten sam WHERE przed zapisem
+W swoich poleceniach zastąp te liczby wynikami ze swojej bazy.
 
-Wykonaj blok odczytowy. Podzapytania wybierają identyfikatory po znanych opisach. Nawiasy pozwalają użyć wyniku jednego zapytania jako wartości:
+## 2. Znajdź dokładnie to spotkanie
 
 ```sql
-USE uczniowie_ZS5_lab;
-SET @spotkanie = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-01'
-      AND z.godzina_rozpoczecia = '08:00:00'
-);
-SET @nowa_sala = (SELECT id_sali FROM sale WHERE numer_sali = '32');
-SELECT @spotkanie AS znalezione_id_zajec, @nowa_sala AS znalezione_id_sali;
 SELECT id_zajec, id_sali, data_zajec, godzina_rozpoczecia
-FROM zajecia WHERE id_zajec = @spotkanie;
+FROM zajecia
+WHERE id_klasy = 7
+  AND id_przedmiotu = 21
+  AND data_zajec = '2026-12-01'
+  AND godzina_rozpoczecia = '08:00:00';
 ```
-Ostatni `SELECT` ma zwrócić dokładnie jeden wiersz. Identyfikatory nie mogą być `NULL`. Warunek `WHERE id_zajec = @spotkanie` będzie taki sam w `UPDATE`. Gdy podzapytanie znajdzie wiele spotkań, dostaniesz błąd zamiast jednego identyfikatora. Nie dopisuj `LIMIT 1`, żeby ukryć niejednoznaczność.
+Oczekujesz jednego wiersza.
 
-## 4. Zmień salę jednego spotkania
+Jeśli wynik jest pusty albo zawiera kilka wierszy, zatrzymaj się i sprawdź dane.
 
-Zrób zdjęcie lub notatkę wyniku „przed”. Po sprawdzeniu warunku wykonaj **cały** blok w SQL bazy laboratoryjnej:
+Załóżmy, że w wyniku odczytałeś `id_zajec = 40`.
+
+To tylko liczba przykładowa, więc dalej zamiast `40` wpisuj swój wynik.
+
+## 3. Odczytaj identyfikator sali 32
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @spotkanie = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-01'
-      AND z.godzina_rozpoczecia = '08:00:00'
-);
-SET @nowa_sala = (SELECT id_sali FROM sale WHERE numer_sali = '32');
-SET @liczba_przed = (SELECT COUNT(*) FROM zajecia);
-SELECT id_zajec, id_sali, data_zajec, godzina_rozpoczecia
-FROM zajecia WHERE id_zajec = @spotkanie;
-UPDATE zajecia SET id_sali = @nowa_sala WHERE id_zajec = @spotkanie;
-SELECT ROW_COUNT() AS zmienione_wiersze;
-SELECT @liczba_przed AS przed, COUNT(*) AS po FROM zajecia;
+SELECT id_sali, numer_sali FROM sale WHERE numer_sali = '32';
 ```
-Przy pierwszym przejściu z `205` do `32` oczekujesz jednej zmiany. Odczyt kontrolny z tym samym `WHERE` jest bezpośrednio przed `UPDATE`, a wartości są pobrane ponownie w tym samym połączeniu. To ćwiczenie wykonujesz sam, bez równoczesnej edycji planu przez inną osobę.
+W przykładzie wynikiem jest `id_sali = 13`.
 
-Jeżeli wcześniejszy podgląd nie zwrócił dokładnie jednego wiersza, nie uruchamiaj bloku zapisu. Nie jest to automatyczny formularz zabezpieczający każdy możliwy błąd operatora.
+Nie wpisujemy numeru `32` do kolumny identyfikatora tylko dlatego, że taki numer wisi na drzwiach.
 
-## 5. Odczytaj wynik po zmianie
+W poniższych poleceniach zastąp `13` rzeczywistym identyfikatorem sali `32`.
+
+## 4. Najpierw podgląd, potem zmiana
+
+Wykonaj odczyt z takim samym warunkiem, jaki za chwilę trafi do zmiany:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT z.id_zajec, k.oznaczenie, p.nazwa,
-       z.data_zajec, z.godzina_rozpoczecia, s.numer_sali
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-  AND z.data_zajec = '2026-12-01'
-  AND z.godzina_rozpoczecia = '08:00:00';
+SELECT * FROM zajecia WHERE id_zajec = 40;
 ```
-Porównaj z notatką:
+Sprawdź, czy to dokładnie jedno właściwe spotkanie.
 
-| Cecha | Przed | Po |
+Zanotuj jego salę, datę i godzinę.
+
+Dopiero po tym sprawdzeniu wykonaj:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
+
+```sql
+UPDATE zajecia SET id_sali = 13 WHERE id_zajec = 40;
+```
+Przeczytaj polecenie od lewej do prawej:
+
+| Fragment | Co robi? |
+| --- | --- |
+| `UPDATE zajecia` | Zmieniamy istniejące zajęcia |
+| `SET id_sali = 13` | Przypisujemy odczytaną salę |
+| `WHERE id_zajec = 40` | Wybieramy jedno odczytane spotkanie |
+
+## 5. Sprawdź wynik
+
+```sql
+SELECT * FROM zajecia WHERE id_zajec = 40;
+```
+Odczytaj też listę sal, aby porównać identyfikator z numerem na drzwiach:
+
+```sql
+SELECT id_sali, numer_sali FROM sale;
+```
+Porównaj wynik z notatką:
+
+| Co sprawdzasz? | Przed | Po |
 | --- | --- | --- |
-| Identyfikator spotkania | Wartość odczytana z twojej bazy | Ta sama wartość |
-| Klasa i przedmiot | 3TI, Bazy danych | 3TI, Bazy danych |
-| Data i godzina | 2026-12-01, 08:00:00 | 2026-12-01, 08:00:00 |
-| Sala | 205 | 32 |
-| Liczba wszystkich spotkań | Zanotowana liczba | Ta sama liczba |
+| Sala spotkania | 205 | 32 |
+| Data | 2026-12-01 | 2026-12-01 |
+| Godzina | 08:00:00 | 08:00:00 |
+| Identyfikator spotkania | Twój wynik | Ten sam wynik |
+| Liczba spotkań | Liczba z widoku Przeglądaj | Taka sama liczba |
 
-Zmieniło się wskazanie sali **jednego spotkania**. Uczniowie, data i pozostałe zajęcia nie zostały zmienione. Nie zmieniałeś też numeru sali w słowniku.
+Jeśli sala była już `32`, polecenie nie zmieni wartości, ale spotkanie nadal istnieje.
 
-## Dwa różne powody wyniku „0 zmian”
+Pusty wynik odczytu oznacza coś innego: nie znaleziono wiersza z podanym identyfikatorem.
 
-Nie opieraj diagnozy wyłącznie na komunikacie klienta, który może rozróżniać wiersze znalezione i rzeczywiście zmienione inaczej.
+## Ćwiczenie 1 - zmień godzinę czwartkowych zajęć
 
-- `SELECT` z tym samym `WHERE` jest pusty => warunek nie znalazł spotkania.
-- `SELECT` zwraca jeden wiersz, a jego sala jest już `32` => wiersz istnieje, lecz przypisujesz obecną wartość.
+Znajdź Bazy danych `3TI` z `2026-12-03`, rozpoczynające się o `09:50:00`.
 
-Sprawdź drugi przypadek, powtarzając blok zmiany tylko wtedy, gdy podgląd nadal wskazuje jeden właściwy wiersz. `ROW_COUNT()` wyniesie `0`, ale spotkanie nadal istnieje. To nie powód do wykonania `INSERT`.
+Zmień godzinę tego jednego spotkania na `10:00:00`, pozostawiając salę bez zmian.
 
-## Typowe błędy
-
-- Zmiana wszystkich sal => zabrakło `WHERE` lub warunek był za szeroki. Najpierw porównaj podgląd; nie próbuj naprawiać tego zgadywaniem kolejnego masowego zapisu.
-- Odmowa klucza obcego => podane `id_sali` nie wskazuje sali. Odczytaj słownik po numerze.
-- Podzapytanie zwraca więcej niż jeden wiersz => opis spotkania nie jest jednoznaczny. Odczytaj wszystkie wyniki i ustal przyczynę.
-- Zmienna jest `NULL` po zmianie sesji => odczytaj identyfikatory ponownie w tym samym bloku, w którym ich używasz.
-
-**Przykład do przeczytania, bez uruchamiania:**
-
-```sql
-UPDATE zajecia SET id_sali = @nowa_sala;
-```
-Brak `WHERE` oznacza próbę przypisania tej sali wszystkim wierszom `zajecia`. To nie jest przeniesienie jednych zajęć. Nie wykonuj tego przykładu nawet w laboratorium.
-
-## Ćwiczenie 1 - zmień godzinę jednego spotkania
-
-Przenieś czwartkowe Bazy danych `3TI` z `2026-12-03`, z `09:50:00` na `10:00:00`. Sala ma zostać `32`. Znajdź rzeczywisty `id_zajec`, sprawdź go przez `SELECT` z warunkiem po kluczu głównym i dopiero wykonaj zapis. Nie zmieniaj wtorku.
+Najpierw odczytaj identyfikator i sprawdź wiersz po tym identyfikatorze.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 1</summary>
 
-Samo oznaczenie klasy pasuje do kilku spotkań. Po znalezieniu właściwego wiersza użyj jego klucza głównego.
+Wyszukaj czwartek zamiast wtorku, a potem zmień tylko kolumnę godziny.
 
 </details>
 
@@ -160,86 +159,90 @@ Samo oznaczenie klasy pasuje do kilku spotkań. Po znalezieniu właściwego wier
 <summary>Rozwiązanie - ćwiczenie 1</summary>
 
 ```sql
-USE uczniowie_ZS5_lab;
-SET @czwartek = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-03' AND z.godzina_rozpoczecia = '09:50:00'
-);
-SELECT * FROM zajecia WHERE id_zajec = @czwartek;
+SELECT id_zajec, id_sali, data_zajec, godzina_rozpoczecia
+FROM zajecia
+WHERE id_klasy = 7
+  AND id_przedmiotu = 21
+  AND data_zajec = '2026-12-03'
+  AND godzina_rozpoczecia = '09:50:00';
 ```
-Jeżeli widzisz dokładnie jeden właściwy wiersz, wykonaj cały blok:
+Podstaw własne identyfikatory klasy i przedmiotu.
+
+Jeżeli odczytany `id_zajec` wyniósł przykładowo `41`, podgląd wygląda tak:
 
 ```sql
-USE uczniowie_ZS5_lab;
-SELECT DATABASE() AS baza;
-SET @czwartek = (
-    SELECT z.id_zajec FROM zajecia AS z
-    INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-    INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-    WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-      AND z.data_zajec = '2026-12-03' AND z.godzina_rozpoczecia = '09:50:00'
-);
-SELECT * FROM zajecia WHERE id_zajec = @czwartek;
-UPDATE zajecia SET godzina_rozpoczecia = '10:00:00' WHERE id_zajec = @czwartek;
-SELECT id_zajec, data_zajec, godzina_rozpoczecia, id_sali
-FROM zajecia WHERE id_zajec = @czwartek;
+SELECT * FROM zajecia WHERE id_zajec = 41;
 ```
-Oczekujesz jednej zmiany i godziny `10:00:00`. Wskazanie sali i data pozostają takie same. Przy ponownym przejściu odczytaj aktualny termin; stary warunek z `09:50:00` nie znajdzie już zmienionego wiersza. Nie twórz drugich zajęć.
+Jeśli widzisz dokładnie jeden właściwy wiersz, wykonaj zmianę z własnym identyfikatorem:
+
+**Baza wybrana w panelu: `uczniowie_ZS5_lab`.**
+
+```sql
+UPDATE zajecia SET godzina_rozpoczecia = '10:00:00' WHERE id_zajec = 41;
+```
+
+```sql
+SELECT * FROM zajecia WHERE id_zajec = 41;
+```
+Godzina ma wynosić `10:00:00`, a data i sala mają pozostać bez zmian.
+
+Przy powtórce stary warunek z godziną `09:50:00` nie znajdzie już zmienionego spotkania.
 
 </details>
-## Ćwiczenie 2 - napraw zbyt szeroki warunek
 
-Ktoś chce zmienić tylko wtorkowe spotkanie, ale proponuje `WHERE id_klasy = ...`. Wyjaśnij problem i przygotuj bezpieczniejszy podgląd. Nie uruchamiaj zapisu z tym szerokim warunkiem.
+## Ćwiczenie 2 - dlaczego sama klasa to za mało?
+
+Ktoś chce zmienić tylko wtorek, ale wybiera wszystkie zajęcia `3TI`.
+
+Sprawdź taki podgląd z własnym identyfikatorem klasy:
+
+```sql
+SELECT id_zajec, data_zajec, godzina_rozpoczecia FROM zajecia WHERE id_klasy = 7;
+```
+Dlaczego nie wolno użyć tego samego szerokiego warunku do zmiany sali jednego spotkania?
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - ćwiczenie 2</summary>
 
-Jedna klasa ma wiele spotkań. Data i przedmiot pomagają znaleźć właściwe, a jego klucz główny wybiera wiersz do zmiany.
+Policz zwrócone spotkania i porównaj ich terminy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - ćwiczenie 2</summary>
 
-```sql
-USE uczniowie_ZS5_lab;
-SELECT z.id_zajec, k.oznaczenie, p.nazwa,
-       z.data_zajec, z.godzina_rozpoczecia, s.numer_sali
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-WHERE k.oznaczenie = '3TI' AND p.nazwa = 'Bazy danych'
-  AND z.data_zajec = '2026-12-01'
-  AND z.godzina_rozpoczecia = '08:00:00';
-```
-Szeroki warunek objąłby także inne zajęcia `3TI`. Odczytaj z wyniku jedno `id_zajec`, a potem sprawdź `SELECT ... WHERE id_zajec = @spotkanie` jak w głównym przykładzie. Dopiero po kontroli ten sam warunek może trafić do `UPDATE`. Nie wykonujemy dodatkowej zmiany sali w tym zadaniu.
+Warunek wybiera kilka różnych spotkań `3TI`.
+
+Zmiana objęłaby je wszystkie, więc musisz najpierw ustalić właściwe `id_zajec`.
+
+Potem sprawdź jeden wiersz przez `SELECT` z warunkiem po tym identyfikatorze.
+
+Nie wykonuj zapisu z szerokim warunkiem ani polecenia `UPDATE` bez `WHERE`.
 
 </details>
-## Zadanie samodzielne - wybierz działanie z opisu
 
-Dobierz polecenie i skutek dla trzech sytuacji: A - dodano dodatkowe spotkanie w piątek; B - przesunięto godzinę istniejących środowych zajęć; C - wiersz ma już salę, którą ponownie wybierasz. Wskaż, czy liczba spotkań wzrośnie i co sprawdzisz przed zapisem.
+## Zadanie samodzielne - dodać czy zmienić?
+
+Dobierz polecenie do dwóch sytuacji: dodatkowe spotkanie w piątek oraz zmiana sali zajęć zapisanych już na środę.
+
+Wskaż też, w której sytuacji liczba spotkań wzrośnie.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź - zadanie samodzielne</summary>
 
-Pytaj, czy pojawia się nowe spotkanie, czy zmienia się opis istniejącego. Ponowne wybranie tej samej wartości nie tworzy nowego spotkania.
+Rozstrzygnij, czy powstaje nowe spotkanie, czy poprawiasz istniejące.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie - zadanie samodzielne</summary>
 
-A => `INSERT`, liczba wzrośnie o jeden; sprawdź słowniki i czy tego spotkania nie zapisano wcześniej. B => `UPDATE`, liczba bez zmian; znajdź dokładnie jedno spotkanie, odczytaj klucz i sprawdź ten sam `WHERE`. C => nie potrzeba nowego zapisu; `SELECT` potwierdza istniejący wiersz i obecną salę. Ewentualny `UPDATE` tą samą wartością da zero rzeczywistych zmian, a liczba spotkań pozostanie taka sama.
+Dodatkowy piątek => `INSERT`, więc liczba spotkań wzrośnie o jeden.
+
+Zmiana sali środy => `UPDATE`, więc liczba spotkań pozostanie taka sama.
+
+Przed zmianą środy musisz znaleźć dokładnie jeden właściwy wiersz.
 
 </details>
-## Własny wniosek
 
-Zapisz, czym różni się numer sali od jej identyfikatora. Dołącz własne „przed / po” dla zmiany godziny. Nie powtarzaj `INSERT`, żeby odtworzyć stan z początku lekcji.
-
-Dalej: [konta MariaDB i zakres uprawnień]({{ '/10-projekt-bazy/06-konta-mariadb.html' | relative_url }}).
-
-Źródło: [UPDATE w dokumentacji MariaDB](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/changing-deleting-data/update).
+Dalej: [sprawdź, kto może odczytywać i zmieniać plan]({{ '/10-projekt-bazy/06-konta-mariadb.html' | relative_url }}).
