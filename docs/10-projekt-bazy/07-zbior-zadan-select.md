@@ -35,7 +35,9 @@ Jeśli baza już zawiera te tabele, sprawdź jej zawartość zamiast importować
 
 Przed odczytami sprawdź w panelu phpMyAdmin, czy nadal wybrana jest `uczniowie_ZS5_cwiczenia`.
 
-W jej zakładce **SQL** wykonaj odczyt kontrolny:
+W jej zakładce **SQL** wykonaj odczyt kontrolny.
+
+`liczba_wierszy` poniżej jest nazwą wyniku liczenia nadaną przez `AS`, a nie kolumną w tabeli:
 
 ```sql
 SELECT COUNT(*) AS liczba_wierszy FROM klasy;
@@ -79,9 +81,35 @@ flowchart TB
 - [Blok 5 - UNION i UNION ALL, zadania 21-25](#blok-union).
 - [Blok 6 - zadania mieszane, zadania 26-30](#blok-mieszane).
 
-Skróty `z`, `k`, `s`, `p` i `u` w rozwiązaniach to krótkie nazwy tabel ustawione po `AS`, a nie zmienne.
+## Nazwy kolumn w zadaniach
 
-Przykładowo `s.numer_sali` oznacza kolumnę `numer_sali` z tabeli nazwanej w zapytaniu `s`.
+Używamy dokładnie tych tabel i kolumn, które znajdują się w pobranym pliku:
+
+| Tabela | Kolumny zapisane w bazie |
+| --- | --- |
+| `klasy` | `id_klasy`, `oznaczenie` |
+| `uczniowie` | `id_ucznia`, `imie`, `nazwisko`, `id_klasy` |
+| `sale` | `id_sali`, `numer_sali` |
+| `przedmioty` | `id_przedmiotu`, `nazwa` |
+| `zajecia` | `id_zajec`, `id_klasy`, `id_sali`, `id_przedmiotu`, `data_zajec`, `godzina_rozpoczecia` |
+
+Zapis `klasy.oznaczenie` oznacza kolumnę `oznaczenie` z tabeli `klasy`.
+
+W rozwiązaniach zapisujemy pełne nazwy tabel, bez skrótów.
+
+Liczniki, etykiety okresu i nagłówki wspólnej listy są tworzone przez zapytanie, więc nie szukaj ich jako dodatkowych kolumn w strukturze.
+
+Na przykład:
+
+```sql
+SELECT COUNT(*) AS liczba_uczniow FROM uczniowie;
+```
+
+`COUNT(*)` liczy wiersze, a `AS liczba_uczniow` nadaje nazwę kolumnie tego wyniku.
+
+Nie dodaje to kolumny do tabeli `uczniowie`.
+
+W każdym zadaniu wskazujemy osobno kolumny z bazy i wartości, które trzeba obliczyć lub dopisać do wyniku.
 
 <a id="blok-where"></a>
 
@@ -95,7 +123,7 @@ Sekretariat przygotowuje plan pierwszego z dwóch okresów.
 
 Wypisz spotkania od **1 do 4 grudnia 2026 włącznie**, z obiema datami granicznymi.
 
-Kolumny: `data_zajec`, `godzina_rozpoczecia`, `klasa`, `przedmiot`, `sala`.
+Kolumny z bazy: `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`, `klasy.oznaczenie`, `przedmioty.nazwa`, `sale.numer_sali`.
 
 Sortuj rosnąco według daty, godziny, klasy, przedmiotu i sali.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -111,21 +139,21 @@ Wybierasz wiersze po dacie, a nazwy odczytujesz z połączonych słowników.
 <summary>Rozwiązanie - zadanie 01</summary>
 
 ```sql
-SELECT z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
-ORDER BY z.data_zajec, z.godzina_rozpoczecia, k.oznaczenie, p.nazwa, s.numer_sali;
+SELECT zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+ORDER BY zajecia.data_zajec, zajecia.godzina_rozpoczecia, klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali;
 ```
 
 **Kontrola: 18 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `data_zajec` | `godzina_rozpoczecia` | `klasa` | `przedmiot` | `sala` |
+| `data_zajec` | `godzina_rozpoczecia` | `oznaczenie` | `nazwa` | `numer_sali` |
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | 08:00:00 | 3TI | Bazy danych | 205 |
 | 2026-12-01 | 08:55:00 | 3TI | Programowanie obiektowe | 32 |
@@ -146,7 +174,7 @@ Chcesz sprawdzić, które spotkania zaczynają się przed poranną odprawą.
 
 W całym planie wybierz zajęcia rozpoczynające się **przed `09:00:00`**, bez zajęć dokładnie o dziewiątej.
 
-Kolumny: `data_zajec`, `godzina_rozpoczecia`, `klasa`, `przedmiot`, `sala`.
+Kolumny z bazy: `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`, `klasy.oznaczenie`, `przedmioty.nazwa`, `sale.numer_sali`.
 
 Sortuj rosnąco według daty, godziny, klasy, przedmiotu i sali.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -162,21 +190,21 @@ Sprawdź różnicę między znakami `<` i `<=`.
 <summary>Rozwiązanie - zadanie 02</summary>
 
 ```sql
-SELECT z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE z.godzina_rozpoczecia < '09:00:00'
-ORDER BY z.data_zajec, z.godzina_rozpoczecia, k.oznaczenie, p.nazwa, s.numer_sali;
+SELECT zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE zajecia.godzina_rozpoczecia < '09:00:00'
+ORDER BY zajecia.data_zajec, zajecia.godzina_rozpoczecia, klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali;
 ```
 
 **Kontrola: 17 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `data_zajec` | `godzina_rozpoczecia` | `klasa` | `przedmiot` | `sala` |
+| `data_zajec` | `godzina_rozpoczecia` | `oznaczenie` | `nazwa` | `numer_sali` |
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | 08:00:00 | 3TI | Bazy danych | 205 |
 | 2026-12-01 | 08:55:00 | 3TI | Programowanie obiektowe | 32 |
@@ -199,7 +227,7 @@ Nie każda etykieta z drzwi jest liczbą.
 
 Znajdź w słowniku sal oznaczenia kończące się literą `A`, również wtedy, gdy sala nie ma zajęć.
 
-Kolumna: `sala`.
+Kolumna z bazy: `sale.numer_sali`.
 
 Sortuj oznaczenia rosnąco jako tekst.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -215,12 +243,12 @@ Wzorzec ma dopuścić dowolny początek, ale wymagać `A` na końcu.
 <summary>Rozwiązanie - zadanie 03</summary>
 
 ```sql
-SELECT numer_sali AS sala FROM sale WHERE numer_sali LIKE '%A' ORDER BY numer_sali;
+SELECT sale.numer_sali FROM sale WHERE sale.numer_sali LIKE '%A' ORDER BY sale.numer_sali;
 ```
 
-**Kontrola: 2 wierszy.**
+**Kontrola: 2 wiersze.**
 
-| `sala` |
+| `numer_sali` |
 | --- |
 | 105A |
 | 32A |
@@ -243,7 +271,7 @@ Wypisz zajęcia z **1 grudnia lub 7 grudnia 2026**, ale w obu dniach tylko te ro
 
 W warunku zastosuj `AND` oraz `OR`, aby pokazać rolę nawiasów.
 
-Kolumny: `data_zajec`, `godzina_rozpoczecia`, `klasa`, `przedmiot`, `sala`.
+Kolumny z bazy: `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`, `klasy.oznaczenie`, `przedmioty.nazwa`, `sale.numer_sali`.
 
 Sortuj rosnąco według daty, godziny, klasy, przedmiotu i sali.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -259,20 +287,20 @@ Najpierw obejmij nawiasem wybór dwóch dni, a potem dołącz wspólne ogranicze
 <summary>Rozwiązanie - zadanie 04</summary>
 
 ```sql
-SELECT z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE (z.data_zajec = '2026-12-01' OR z.data_zajec = '2026-12-07')
-  AND z.godzina_rozpoczecia < '09:00:00'
-ORDER BY z.data_zajec, z.godzina_rozpoczecia, k.oznaczenie, p.nazwa, s.numer_sali;
+SELECT zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE (zajecia.data_zajec = '2026-12-01' OR zajecia.data_zajec = '2026-12-07')
+  AND zajecia.godzina_rozpoczecia < '09:00:00'
+ORDER BY zajecia.data_zajec, zajecia.godzina_rozpoczecia, klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `data_zajec` | `godzina_rozpoczecia` | `klasa` | `przedmiot` | `sala` |
+| `data_zajec` | `godzina_rozpoczecia` | `oznaczenie` | `nazwa` | `numer_sali` |
 | --- | --- | --- | --- | --- |
 | 2026-12-01 | 08:00:00 | 3TI | Bazy danych | 205 |
 | 2026-12-01 | 08:55:00 | 3TI | Programowanie obiektowe | 32 |
@@ -296,7 +324,7 @@ Dwie sale są poza zakresem twojego raportu.
 
 Wypisz spotkania z okresu **B: 7-11 grudnia włącznie**, które nie odbywają się ani w `205`, ani w `32`.
 
-Kolumny: `data_zajec`, `godzina_rozpoczecia`, `klasa`, `przedmiot`, `sala`.
+Kolumny z bazy: `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`, `klasy.oznaczenie`, `przedmioty.nazwa`, `sale.numer_sali`.
 
 Sortuj rosnąco według daty, godziny, klasy, przedmiotu i sali.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -312,22 +340,22 @@ Wyklucz etykiety sal, zamiast wpisywać ich identyfikatory.
 <summary>Rozwiązanie - zadanie 05</summary>
 
 ```sql
-SELECT z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-  AND s.numer_sali NOT IN ('205', '32')
-ORDER BY z.data_zajec, z.godzina_rozpoczecia, k.oznaczenie, p.nazwa, s.numer_sali;
+SELECT zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+  AND sale.numer_sali NOT IN ('205', '32')
+ORDER BY zajecia.data_zajec, zajecia.godzina_rozpoczecia, klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali;
 ```
 
 **Kontrola: 13 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `data_zajec` | `godzina_rozpoczecia` | `klasa` | `przedmiot` | `sala` |
+| `data_zajec` | `godzina_rozpoczecia` | `oznaczenie` | `nazwa` | `numer_sali` |
 | --- | --- | --- | --- | --- |
 | 2026-12-07 | 08:00:00 | 3TP | Aplikacje mobilne | 204 |
 | 2026-12-07 | 09:00:00 | 3TI | Programowanie obiektowe | 204 |
@@ -365,7 +393,9 @@ Przygotowujesz zestawienie klas, do których zapisano uczniów.
 
 Dla każdej klasy mającej uczniów podaj ich liczbę.
 
-Kolumny: `klasa`, `liczba_uczniow`.
+Pokaż `klasy.oznaczenie` i policzoną liczbę uczniów danej klasy.
+
+Wynik liczenia nazwij `liczba_uczniow`, używając `AS`, ponieważ nie jest to kolumna zapisana w tabeli.
 
 Sortuj według oznaczenia klasy rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -381,16 +411,16 @@ Połącz osoby z klasami i zbuduj jedną grupę dla każdej klasy.
 <summary>Rozwiązanie - zadanie 06</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(u.id_ucznia) AS liczba_uczniow
-FROM klasy AS k
-INNER JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-GROUP BY k.oznaczenie
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(uczniowie.id_ucznia) AS liczba_uczniow
+FROM klasy
+INNER JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+GROUP BY klasy.oznaczenie
+ORDER BY klasy.oznaczenie;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `klasa` | `liczba_uczniow` |
+| `oznaczenie` | `liczba_uczniow` |
 | --- | --- |
 | 2TI | 5 |
 | 2TP | 4 |
@@ -412,7 +442,9 @@ Przedmiot może wracać wiele razy do tej samej sali.
 
 Dla każdego przedmiotu mającego zajęcia policz **różne wykorzystywane sale** w całym planie.
 
-Kolumny: `przedmiot`, `liczba_sal`.
+Pokaż `przedmioty.nazwa` i policzoną liczbę różnych sal danego przedmiotu.
+
+Wskazanie sali pochodzi z `zajecia.id_sali`, a wynik liczenia nazwij `liczba_sal`.
 
 Sortuj według nazwy przedmiotu rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -428,16 +460,16 @@ Liczenie wszystkich wierszy zajęć nie jest liczeniem różnych sal.
 <summary>Rozwiązanie - zadanie 07</summary>
 
 ```sql
-SELECT p.nazwa AS przedmiot, COUNT(DISTINCT z.id_sali) AS liczba_sal
-FROM przedmioty AS p
-INNER JOIN zajecia AS z ON p.id_przedmiotu = z.id_przedmiotu
-GROUP BY p.nazwa
-ORDER BY p.nazwa;
+SELECT przedmioty.nazwa, COUNT(DISTINCT zajecia.id_sali) AS liczba_sal
+FROM przedmioty
+INNER JOIN zajecia ON przedmioty.id_przedmiotu = zajecia.id_przedmiotu
+GROUP BY przedmioty.nazwa
+ORDER BY przedmioty.nazwa;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `przedmiot` | `liczba_sal` |
+| `nazwa` | `liczba_sal` |
 | --- | --- |
 | Aplikacje mobilne | 3 |
 | Bazy danych | 4 |
@@ -459,7 +491,9 @@ Szukasz godzin otwierających i zamykających plan każdego dnia.
 
 Dla każdego dnia obecnego w planie podaj najwcześniejszą i najpóźniejszą godzinę rozpoczęcia.
 
-Kolumny: `data_zajec`, `pierwsza_godzina`, `ostatnia_godzina`.
+Pokaż `zajecia.data_zajec` oraz najwcześniejszą i najpóźniejszą wartość `zajecia.godzina_rozpoczecia` dla tej daty.
+
+Wyniki obliczeń nazwij `pierwsza_godzina` i `ostatnia_godzina`.
 
 Sortuj chronologicznie według daty.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -475,11 +509,11 @@ Jedna grupa ma obejmować wszystkie spotkania z tej samej daty.
 <summary>Rozwiązanie - zadanie 08</summary>
 
 ```sql
-SELECT data_zajec, MIN(godzina_rozpoczecia) AS pierwsza_godzina,
-       MAX(godzina_rozpoczecia) AS ostatnia_godzina
+SELECT zajecia.data_zajec, MIN(zajecia.godzina_rozpoczecia) AS pierwsza_godzina,
+       MAX(zajecia.godzina_rozpoczecia) AS ostatnia_godzina
 FROM zajecia
-GROUP BY data_zajec
-ORDER BY data_zajec;
+GROUP BY zajecia.data_zajec
+ORDER BY zajecia.data_zajec;
 ```
 
 **Kontrola: 9 wierszy.**
@@ -510,7 +544,9 @@ Chcesz wiedzieć, jak rozkłada się wykorzystanie sal przez przedmioty.
 
 Policz spotkania dla każdej **użytej pary sala + przedmiot** w całym planie.
 
-Kolumny: `sala`, `przedmiot`, `liczba_spotkan`.
+Kolumny z bazy: `sale.numer_sali`, `przedmioty.nazwa`.
+
+Dodaj liczbę spotkań tej pary, policzoną na podstawie `zajecia.id_zajec`, pod nazwą `liczba_spotkan`.
 
 Sortuj najpierw według sali, potem nazwy przedmiotu, rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -526,19 +562,19 @@ Grupę wyznaczają dwie rzeczy, więc samo grupowanie po sali nie wystarczy.
 <summary>Rozwiązanie - zadanie 09</summary>
 
 ```sql
-SELECT s.numer_sali AS sala, p.nazwa AS przedmiot, COUNT(z.id_zajec) AS liczba_spotkan
-FROM zajecia AS z
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-GROUP BY s.numer_sali, p.nazwa
-ORDER BY s.numer_sali, p.nazwa;
+SELECT sale.numer_sali, przedmioty.nazwa, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM zajecia
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+GROUP BY sale.numer_sali, przedmioty.nazwa
+ORDER BY sale.numer_sali, przedmioty.nazwa;
 ```
 
 **Kontrola: 16 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `sala` | `przedmiot` | `liczba_spotkan` |
+| `numer_sali` | `nazwa` | `liczba_spotkan` |
 | --- | --- | --- |
 | 101 | Sieci komputerowe | 4 |
 | 204 | Aplikacje mobilne | 1 |
@@ -559,7 +595,9 @@ Klasy mają różne proporcje wczesnych i późniejszych spotkań.
 
 Przygotuj dwa krótkie zestawienia klas: pierwsze z liczbą spotkań przed `09:00:00`, a drugie z liczbą spotkań od `09:00:00`, z dziewiątą w drugiej części.
 
-Kolumny każdego zestawienia: `klasa`, `liczba_spotkan`.
+W każdym zestawieniu pokaż `klasy.oznaczenie` oraz liczbę pasujących spotkań, obliczoną na podstawie `zajecia.id_zajec`.
+
+Policzony wynik nazwij `liczba_spotkan`.
 
 W obu wynikach pokazuj klasy mające spotkania w danej części dnia i sortuj je według klasy rosnąco.
 
@@ -579,17 +617,17 @@ Wykonaj dwa odczyty z różnymi warunkami godziny i takim samym sposobem liczeni
 **Wersja Przed 09:00:00:**
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(z.id_zajec) AS liczba_spotkan
-FROM klasy AS k
-INNER JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-WHERE z.godzina_rozpoczecia < '09:00:00'
-GROUP BY k.oznaczenie
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM klasy
+INNER JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+WHERE zajecia.godzina_rozpoczecia < '09:00:00'
+GROUP BY klasy.oznaczenie
+ORDER BY klasy.oznaczenie;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `klasa` | `liczba_spotkan` |
+| `oznaczenie` | `liczba_spotkan` |
 | --- | --- |
 | 2TI | 1 |
 | 3TI | 8 |
@@ -600,17 +638,17 @@ ORDER BY k.oznaczenie;
 **Wersja Od 09:00:00:**
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(z.id_zajec) AS liczba_spotkan
-FROM klasy AS k
-INNER JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-WHERE z.godzina_rozpoczecia >= '09:00:00'
-GROUP BY k.oznaczenie
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM klasy
+INNER JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+WHERE zajecia.godzina_rozpoczecia >= '09:00:00'
+GROUP BY klasy.oznaczenie
+ORDER BY klasy.oznaczenie;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `klasa` | `liczba_spotkan` |
+| `oznaczenie` | `liczba_spotkan` |
 | --- | --- |
 | 2TI | 7 |
 | 3TI | 4 |
@@ -640,7 +678,9 @@ Do raportu trafiają tylko klasy z większą liczbą spotkań.
 
 Pokaż klasy mające **co najmniej 8 spotkań** w całym planie.
 
-Kolumny: `klasa`, `liczba_spotkan`.
+Pokaż `klasy.oznaczenie` oraz liczbę spotkań danej klasy, policzoną na podstawie `zajecia.id_zajec`.
+
+Wynik liczenia nazwij `liczba_spotkan`.
 
 Sortuj liczbę spotkań malejąco, a przy remisie klasę rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -656,17 +696,17 @@ Próg dotyczy liczby wierszy całej grupy, a nie pojedynczych zajęć.
 <summary>Rozwiązanie - zadanie 11</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(z.id_zajec) AS liczba_spotkan
-FROM klasy AS k
-INNER JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-GROUP BY k.oznaczenie
-HAVING COUNT(z.id_zajec) >= 8
-ORDER BY liczba_spotkan DESC, k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM klasy
+INNER JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+GROUP BY klasy.oznaczenie
+HAVING COUNT(zajecia.id_zajec) >= 8
+ORDER BY liczba_spotkan DESC, klasy.oznaczenie;
 ```
 
-**Kontrola: 3 wierszy.**
+**Kontrola: 3 wiersze.**
 
-| `klasa` | `liczba_spotkan` |
+| `oznaczenie` | `liczba_spotkan` |
 | --- | --- |
 | 3TI | 12 |
 | 4TI | 10 |
@@ -686,7 +726,9 @@ Kilka spotkań jednego dnia nie oznacza kilku różnych dni pracy.
 
 Wybierz przedmioty mające zajęcia w **co najmniej 5 różnych dniach** całego planu.
 
-Kolumny: `przedmiot`, `liczba_dni`.
+Pokaż `przedmioty.nazwa` oraz liczbę różnych wartości `zajecia.data_zajec` danego przedmiotu.
+
+Wynik liczenia nazwij `liczba_dni`.
 
 Sortuj według nazwy przedmiotu rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -702,17 +744,17 @@ Najpierw usuń powtarzające się daty wewnątrz licznika danej grupy.
 <summary>Rozwiązanie - zadanie 12</summary>
 
 ```sql
-SELECT p.nazwa AS przedmiot, COUNT(DISTINCT z.data_zajec) AS liczba_dni
-FROM przedmioty AS p
-INNER JOIN zajecia AS z ON p.id_przedmiotu = z.id_przedmiotu
-GROUP BY p.nazwa
-HAVING COUNT(DISTINCT z.data_zajec) >= 5
-ORDER BY p.nazwa;
+SELECT przedmioty.nazwa, COUNT(DISTINCT zajecia.data_zajec) AS liczba_dni
+FROM przedmioty
+INNER JOIN zajecia ON przedmioty.id_przedmiotu = zajecia.id_przedmiotu
+GROUP BY przedmioty.nazwa
+HAVING COUNT(DISTINCT zajecia.data_zajec) >= 5
+ORDER BY przedmioty.nazwa;
 ```
 
-**Kontrola: 4 wierszy.**
+**Kontrola: 4 wiersze.**
 
-| `przedmiot` | `liczba_dni` |
+| `nazwa` | `liczba_dni` |
 | --- | --- |
 | Aplikacje mobilne | 5 |
 | Bazy danych | 8 |
@@ -733,7 +775,9 @@ Szukasz sal wykorzystywanych w odległych porach dnia.
 
 Pokaż użyte sale, których najwcześniejsze zajęcia w całym planie zaczynają się **przed `09:00:00`**, a najpóźniejsze **po `11:00:00`**.
 
-Kolumny: `sala`, `pierwsza_godzina`, `ostatnia_godzina`.
+Pokaż `sale.numer_sali` oraz najwcześniejszą i najpóźniejszą wartość `zajecia.godzina_rozpoczecia` dla danej sali.
+
+Wyniki obliczeń nazwij `pierwsza_godzina` i `ostatnia_godzina`.
 
 Sortuj według sali rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -749,19 +793,19 @@ To dwa warunki dla tej samej grupy, a nie wybór dwóch osobnych spotkań do wyn
 <summary>Rozwiązanie - zadanie 13</summary>
 
 ```sql
-SELECT s.numer_sali AS sala, MIN(z.godzina_rozpoczecia) AS pierwsza_godzina,
-       MAX(z.godzina_rozpoczecia) AS ostatnia_godzina
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-GROUP BY s.numer_sali
-HAVING MIN(z.godzina_rozpoczecia) < '09:00:00'
-   AND MAX(z.godzina_rozpoczecia) > '11:00:00'
-ORDER BY s.numer_sali;
+SELECT sale.numer_sali, MIN(zajecia.godzina_rozpoczecia) AS pierwsza_godzina,
+       MAX(zajecia.godzina_rozpoczecia) AS ostatnia_godzina
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+GROUP BY sale.numer_sali
+HAVING MIN(zajecia.godzina_rozpoczecia) < '09:00:00'
+   AND MAX(zajecia.godzina_rozpoczecia) > '11:00:00'
+ORDER BY sale.numer_sali;
 ```
 
-**Kontrola: 4 wierszy.**
+**Kontrola: 4 wiersze.**
 
-| `sala` | `pierwsza_godzina` | `ostatnia_godzina` |
+| `numer_sali` | `pierwsza_godzina` | `ostatnia_godzina` |
 | --- | --- | --- |
 | 204 | 08:00:00 | 12:00:00 |
 | 205 | 08:00:00 | 12:00:00 |
@@ -784,7 +828,9 @@ Chcesz znaleźć regularną godzinę danego przedmiotu w danej klasie.
 
 Znajdź pary **klasa + przedmiot** z co najmniej dwoma spotkaniami, które wszystkie zaczynają się o tej samej godzinie.
 
-Kolumny: `klasa`, `przedmiot`, `godzina`, `liczba_spotkan`.
+Kolumny z bazy: `klasy.oznaczenie`, `przedmioty.nazwa`.
+
+Dodaj wspólną godzinę z `zajecia.godzina_rozpoczecia` pod nazwą `godzina` oraz policzoną liczbę spotkań pod nazwą `liczba_spotkan`.
 
 Sortuj według klasy i nazwy przedmiotu rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -800,20 +846,20 @@ Grupa musi mieć co najmniej dwa wiersze oraz jedną wspólną godzinę.
 <summary>Rozwiązanie - zadanie 14</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, p.nazwa AS przedmiot,
-       MIN(z.godzina_rozpoczecia) AS godzina, COUNT(z.id_zajec) AS liczba_spotkan
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-GROUP BY k.oznaczenie, p.nazwa
-HAVING COUNT(z.id_zajec) >= 2
-   AND MIN(z.godzina_rozpoczecia) = MAX(z.godzina_rozpoczecia)
-ORDER BY k.oznaczenie, p.nazwa;
+SELECT klasy.oznaczenie, przedmioty.nazwa,
+       MIN(zajecia.godzina_rozpoczecia) AS godzina, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+GROUP BY klasy.oznaczenie, przedmioty.nazwa
+HAVING COUNT(zajecia.id_zajec) >= 2
+   AND MIN(zajecia.godzina_rozpoczecia) = MAX(zajecia.godzina_rozpoczecia)
+ORDER BY klasy.oznaczenie, przedmioty.nazwa;
 ```
 
-**Kontrola: 3 wierszy.**
+**Kontrola: 3 wiersze.**
 
-| `klasa` | `przedmiot` | `godzina` | `liczba_spotkan` |
+| `oznaczenie` | `nazwa` | `godzina` | `liczba_spotkan` |
 | --- | --- | --- | --- |
 | 2TI | Programowanie obiektowe | 10:00:00 | 2 |
 | 3TP | Aplikacje mobilne | 08:00:00 | 3 |
@@ -833,7 +879,7 @@ Niektóre daty w tym fikcyjnym planie należą tylko do jednej klasy.
 
 Znajdź dni z co najmniej dwoma spotkaniami, w których wszystkie spotkania dotyczą jednej klasy.
 
-Kolumny: `data_zajec`, `klasa`, `liczba_spotkan`.
+Pokaż `zajecia.data_zajec`, oznaczenie jedynej klasy z `klasy.oznaczenie` oraz policzoną liczbę spotkań pod nazwą `liczba_spotkan`.
 
 Sortuj chronologicznie.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -849,24 +895,24 @@ Grupuj tylko po dacie i sprawdź liczbę różnych klas w tej grupie.
 <summary>Rozwiązanie - zadanie 15</summary>
 
 ```sql
-SELECT z.data_zajec, MIN(k.oznaczenie) AS klasa, COUNT(z.id_zajec) AS liczba_spotkan
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-GROUP BY z.data_zajec
-HAVING COUNT(z.id_zajec) >= 2 AND COUNT(DISTINCT z.id_klasy) = 1
-ORDER BY z.data_zajec;
+SELECT zajecia.data_zajec, MIN(klasy.oznaczenie) AS oznaczenie, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+GROUP BY zajecia.data_zajec
+HAVING COUNT(zajecia.id_zajec) >= 2 AND COUNT(DISTINCT zajecia.id_klasy) = 1
+ORDER BY zajecia.data_zajec;
 ```
 
-**Kontrola: 2 wierszy.**
+**Kontrola: 2 wiersze.**
 
-| `data_zajec` | `klasa` | `liczba_spotkan` |
+| `data_zajec` | `oznaczenie` | `liczba_spotkan` |
 | --- | --- | --- |
 | 2026-12-01 | 3TI | 4 |
 | 2026-12-11 | 4TP | 2 |
 
-`COUNT(DISTINCT z.id_klasy) = 1` wymaga jednej klasy w całym dniu, a nie jednej grupy dla każdej pary dzień + klasa.
+`COUNT(DISTINCT zajecia.id_klasy) = 1` wymaga jednej klasy w całym dniu, a nie jednej grupy dla każdej pary dzień + klasa.
 
-`MIN(k.oznaczenie)` zwraca nazwę tej jedynej klasy.
+`MIN(klasy.oznaczenie)` zwraca oznaczenie tej jedynej klasy, a `AS oznaczenie` zachowuje czytelny nagłówek wyniku.
 
 </details>
 
@@ -889,7 +935,7 @@ W słowniku są także sale czekające na pierwsze zajęcia.
 
 Znajdź sale bez żadnego spotkania w całym planie.
 
-Kolumna: `sala`.
+Kolumna z bazy: `sale.numer_sali`.
 
 Sortuj rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -905,16 +951,16 @@ Zachowaj wszystkie sale po lewej stronie i znajdź brak dopasowania po stronie z
 <summary>Rozwiązanie - zadanie 16</summary>
 
 ```sql
-SELECT s.numer_sali AS sala
-FROM sale AS s
-LEFT JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.id_zajec IS NULL
-ORDER BY s.numer_sali;
+SELECT sale.numer_sali
+FROM sale
+LEFT JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.id_zajec IS NULL
+ORDER BY sale.numer_sali;
 ```
 
-**Kontrola: 1 wierszy.**
+**Kontrola: 1 wiersz.**
 
-| `sala` |
+| `numer_sali` |
 | --- |
 | 105A |
 
@@ -934,7 +980,7 @@ Wypisz wszystkie klasy wraz z imieniem i nazwiskiem każdego przypisanego ucznia
 
 Klasa bez uczniów ma pozostać jako osobny wiersz, z `NULL` po stronie ucznia.
 
-Kolumny: `klasa`, `imie`, `nazwisko`.
+Kolumny z bazy: `klasy.oznaczenie`, `uczniowie.imie`, `uczniowie.nazwisko`.
 
 Sortuj według klasy, nazwiska i imienia rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -950,17 +996,17 @@ Tabela klas ma wyznaczać, których wierszy nie wolno zgubić.
 <summary>Rozwiązanie - zadanie 17</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, u.imie, u.nazwisko
-FROM klasy AS k
-LEFT JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-ORDER BY k.oznaczenie, u.nazwisko, u.imie;
+SELECT klasy.oznaczenie, uczniowie.imie, uczniowie.nazwisko
+FROM klasy
+LEFT JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+ORDER BY klasy.oznaczenie, uczniowie.nazwisko, uczniowie.imie;
 ```
 
 **Kontrola: 31 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `klasa` | `imie` | `nazwisko` |
+| `oznaczenie` | `imie` | `nazwisko` |
 | --- | --- | --- |
 | 2TI | Nina | Ćma |
 | 2TI | Maja | Dąb |
@@ -987,7 +1033,7 @@ Dla wszystkich przedmiotów pokaż datę i godzinę ich spotkań tylko z okresu 
 
 Przedmiot bez spotkań w B ma pozostać z pustymi dopasowaniami `NULL`.
 
-Kolumny: `przedmiot`, `data_zajec`, `godzina_rozpoczecia`.
+Kolumny z bazy: `przedmioty.nazwa`, `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`.
 
 Sortuj według przedmiotu, daty i godziny rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1003,19 +1049,19 @@ Filtr okresu określa, które zajęcia można dopasować, a nie które przedmiot
 <summary>Rozwiązanie - zadanie 18</summary>
 
 ```sql
-SELECT p.nazwa AS przedmiot, z.data_zajec, z.godzina_rozpoczecia
-FROM przedmioty AS p
-LEFT JOIN zajecia AS z
-  ON p.id_przedmiotu = z.id_przedmiotu
- AND z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-ORDER BY p.nazwa, z.data_zajec, z.godzina_rozpoczecia;
+SELECT przedmioty.nazwa, zajecia.data_zajec, zajecia.godzina_rozpoczecia
+FROM przedmioty
+LEFT JOIN zajecia
+  ON przedmioty.id_przedmiotu = zajecia.id_przedmiotu
+ AND zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+ORDER BY przedmioty.nazwa, zajecia.data_zajec, zajecia.godzina_rozpoczecia;
 ```
 
-**Kontrola: 24 wierszy.**
+**Kontrola: 24 wiersze.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `przedmiot` | `data_zajec` | `godzina_rozpoczecia` |
+| `nazwa` | `data_zajec` | `godzina_rozpoczecia` |
 | --- | --- | --- |
 | Aplikacje mobilne | 2026-12-07 | 08:00:00 |
 | Aplikacje mobilne | 2026-12-07 | 10:00:00 |
@@ -1042,7 +1088,7 @@ Znajdź wszystkie klasy bez zajęć z przedmiotu **Bazy danych** w całym planie
 
 Uwzględnij także klasę, która nie ma żadnych zajęć.
 
-Kolumna: `klasa`.
+Kolumna z bazy: `klasy.oznaczenie`.
 
 Sortuj rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1058,26 +1104,26 @@ Dopasowuj tylko spotkania z baz danych, a dopiero potem szukaj braku takiego dop
 <summary>Rozwiązanie - zadanie 19</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa
-FROM klasy AS k
-LEFT JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-LEFT JOIN przedmioty AS p
-  ON z.id_przedmiotu = p.id_przedmiotu AND p.nazwa = 'Bazy danych'
-GROUP BY k.oznaczenie
-HAVING COUNT(p.id_przedmiotu) = 0
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie
+FROM klasy
+LEFT JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+LEFT JOIN przedmioty
+  ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu AND przedmioty.nazwa = 'Bazy danych'
+GROUP BY klasy.oznaczenie
+HAVING COUNT(przedmioty.id_przedmiotu) = 0
+ORDER BY klasy.oznaczenie;
 ```
 
-**Kontrola: 2 wierszy.**
+**Kontrola: 2 wiersze.**
 
-| `klasa` |
+| `oznaczenie` |
 | --- |
 | 2TP |
 | 3TP |
 
 Po lewej zachowujemy wszystkie klasy, a przy dopasowaniu przedmiotu uwzględniamy tylko Bazy danych.
 
-`COUNT(p.id_przedmiotu)` pomija `NULL`, więc wynik `0` oznacza brak spotkań z tego przedmiotu, nawet gdy klasa ma inne zajęcia.
+`COUNT(przedmioty.id_przedmiotu)` pomija `NULL`, więc wynik `0` oznacza brak spotkań z tego przedmiotu, nawet gdy klasa ma inne zajęcia.
 
 `3TP` ma inne zajęcia, natomiast `2TP` nie ma żadnych, ale obie klasy spełniają warunek.
 
@@ -1095,7 +1141,7 @@ Poniższe zapytanie miało zachować wszystkie klasy, lecz zawiera błąd.
 
 Wskaż dokładnie, który wiersz zniknie na tej bazie i dlaczego, a następnie popraw zapytanie.
 
-Kolumny poprawnego raportu: `klasa`, `imie`, `nazwisko`.
+Kolumny poprawnego raportu: `klasy.oznaczenie`, `uczniowie.imie`, `uczniowie.nazwisko`.
 
 Sortuj według klasy, nazwiska i imienia rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1103,10 +1149,10 @@ Sortuj według klasy, nazwiska i imienia rosnąco.
 **Błędne zapytanie do sprawdzenia:**
 
 ```sql
-SELECT k.oznaczenie AS klasa, u.imie, u.nazwisko
-FROM klasy AS k
-INNER JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-ORDER BY k.oznaczenie, u.nazwisko, u.imie;
+SELECT klasy.oznaczenie, uczniowie.imie, uczniowie.nazwisko
+FROM klasy
+INNER JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+ORDER BY klasy.oznaczenie, uczniowie.nazwisko, uczniowie.imie;
 ```
 
 <details markdown="1" class="lesson-hint">
@@ -1120,17 +1166,17 @@ Sprawdź, czy każda klasa ma dopasowanego ucznia.
 <summary>Rozwiązanie - zadanie 20</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, u.imie, u.nazwisko
-FROM klasy AS k
-LEFT JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-ORDER BY k.oznaczenie, u.nazwisko, u.imie;
+SELECT klasy.oznaczenie, uczniowie.imie, uczniowie.nazwisko
+FROM klasy
+LEFT JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+ORDER BY klasy.oznaczenie, uczniowie.nazwisko, uczniowie.imie;
 ```
 
 **Kontrola: 31 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `klasa` | `imie` | `nazwisko` |
+| `oznaczenie` | `imie` | `nazwisko` |
 | --- | --- | --- |
 | 2TI | Nina | Ćma |
 | 2TI | Maja | Dąb |
@@ -1195,7 +1241,7 @@ Połącz listę sal z okresu A i listę z okresu B w jedną listę bez powtórze
 
 Wystarczy użycie w A **lub** B, więc nie szukasz tylko części wspólnej.
 
-Kolumna: `sala`.
+Kolumna z bazy w obu częściach: `sale.numer_sali`.
 
 Sortuj salę rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1211,21 +1257,21 @@ Dwa odczyty mają zwracać po jednej kolumnie tego samego znaczenia.
 <summary>Rozwiązanie - zadanie 21</summary>
 
 ```sql
-SELECT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+SELECT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
 UNION
-SELECT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-ORDER BY sala;
+SELECT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+ORDER BY numer_sali;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `sala` |
+| `numer_sali` |
 | --- |
 | 101 |
 | 204 |
@@ -1249,7 +1295,7 @@ Połącz oznaczenia klas obecnych na liście uczniów z oznaczeniami klas obecny
 
 Każda klasa ma wystąpić najwyżej raz.
 
-Kolumna: `klasa`.
+Kolumna z bazy w obu częściach: `klasy.oznaczenie`.
 
 Sortuj rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1265,17 +1311,17 @@ Pierwszy odczyt ma opierać się na uczniach, a drugi na zajęciach.
 <summary>Rozwiązanie - zadanie 22</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa
-FROM klasy AS k INNER JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
+SELECT klasy.oznaczenie
+FROM klasy INNER JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
 UNION
-SELECT k.oznaczenie AS klasa
-FROM klasy AS k INNER JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-ORDER BY klasa;
+SELECT klasy.oznaczenie
+FROM klasy INNER JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+ORDER BY oznaczenie;
 ```
 
 **Kontrola: 6 wierszy.**
 
-| `klasa` |
+| `oznaczenie` |
 | --- |
 | 2TI |
 | 2TP |
@@ -1298,9 +1344,13 @@ ORDER BY klasa;
 
 Przygotowujesz wspólny wykaz zasobów opisanych tekstem.
 
-Połącz wszystkie sale i wszystkie przedmioty w raport `rodzaj, nazwa`.
+Połącz wszystkie sale i wszystkie przedmioty w jeden raport.
 
-Sale oznacz etykietą `Sala`, a przedmioty etykietą `Przedmiot`.
+Kolumny wyniku: `rodzaj`, `nazwa`.
+
+`rodzaj` jest dodaną w zapytaniu etykietą `Sala` lub `Przedmiot`, a nie kolumną tabeli.
+
+Pod wspólnym nagłówkiem `nazwa` umieść `sale.numer_sali` dla sal i `przedmioty.nazwa` dla przedmiotów.
 
 Zachowaj wszystkie pozycje, również niewykorzystane w planie.
 
@@ -1318,9 +1368,9 @@ Stały napis w pierwszej kolumnie może określać źródło danego wiersza.
 <summary>Rozwiązanie - zadanie 23</summary>
 
 ```sql
-SELECT 'Sala' AS rodzaj, numer_sali AS nazwa FROM sale
+SELECT 'Sala' AS rodzaj, sale.numer_sali AS nazwa FROM sale
 UNION ALL
-SELECT 'Przedmiot' AS rodzaj, nazwa FROM przedmioty
+SELECT 'Przedmiot' AS rodzaj, przedmioty.nazwa FROM przedmioty
 ORDER BY rodzaj, nazwa;
 ```
 
@@ -1359,7 +1409,7 @@ Połącz je raz przez `UNION`, a raz przez `UNION ALL`.
 
 Porównaj liczby wierszy i wskaż konkretną salę, której drugi wpis znika tylko w pierwszej wersji.
 
-Kolumna obu wyników: `sala`.
+Kolumna obu wyników pochodzi z `sale.numer_sali`.
 
 Sortuj oba wyniki według sali rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1377,21 +1427,21 @@ Usunięcie powtórzeń w każdej części nie usuwa wspólnych wartości pomięd
 **Wersja UNION:**
 
 ```sql
-SELECT DISTINCT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+SELECT DISTINCT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
 UNION
-SELECT DISTINCT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-ORDER BY sala;
+SELECT DISTINCT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+ORDER BY numer_sali;
 ```
 
 **Kontrola: 5 wierszy.**
 
-| `sala` |
+| `numer_sali` |
 | --- |
 | 101 |
 | 204 |
@@ -1402,21 +1452,21 @@ ORDER BY sala;
 **Wersja UNION ALL:**
 
 ```sql
-SELECT DISTINCT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+SELECT DISTINCT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
 UNION ALL
-SELECT DISTINCT s.numer_sali AS sala
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-ORDER BY sala;
+SELECT DISTINCT sale.numer_sali
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+ORDER BY numer_sali;
 ```
 
 **Kontrola: 8 wierszy.**
 
-| `sala` |
+| `numer_sali` |
 | --- |
 | 101 |
 | 204 |
@@ -1443,7 +1493,9 @@ Odbiorca potrzebuje całego planu z informacją, z którego okresu pochodzi każ
 
 Scal spotkania z A i B, dodając etykietę okresu i zachowując wszystkie wiersze.
 
-Kolumny: `okres`, `data_zajec`, `godzina_rozpoczecia`, `klasa`, `przedmiot`, `sala`.
+Kolumny z bazy: `zajecia.data_zajec`, `zajecia.godzina_rozpoczecia`, `klasy.oznaczenie`, `przedmioty.nazwa`, `sale.numer_sali`.
+
+Przed nimi dodaj kolumnę wyniku `okres`, wpisując w odpowiedniej części zapytania stałą etykietę `A` lub `B`, a nie odczytując jej z tabeli.
 
 Posortuj dopiero cały końcowy raport według daty, godziny, klasy, przedmiotu i sali rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1459,29 +1511,29 @@ Każda część dodaje inną etykietę, a jedno końcowe sortowanie dotyczy obu 
 <summary>Rozwiązanie - zadanie 25</summary>
 
 ```sql
-SELECT 'A' AS okres, z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+SELECT 'A' AS okres, zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
 UNION ALL
-SELECT 'B' AS okres, z.data_zajec, z.godzina_rozpoczecia,
-       k.oznaczenie AS klasa, p.nazwa AS przedmiot, s.numer_sali AS sala
-FROM zajecia AS z
-INNER JOIN klasy AS k ON z.id_klasy = k.id_klasy
-INNER JOIN sale AS s ON z.id_sali = s.id_sali
-INNER JOIN przedmioty AS p ON z.id_przedmiotu = p.id_przedmiotu
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-ORDER BY data_zajec, godzina_rozpoczecia, klasa, przedmiot, sala;
+SELECT 'B' AS okres, zajecia.data_zajec, zajecia.godzina_rozpoczecia,
+       klasy.oznaczenie, przedmioty.nazwa, sale.numer_sali
+FROM zajecia
+INNER JOIN klasy ON zajecia.id_klasy = klasy.id_klasy
+INNER JOIN sale ON zajecia.id_sali = sale.id_sali
+INNER JOIN przedmioty ON zajecia.id_przedmiotu = przedmioty.id_przedmiotu
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+ORDER BY data_zajec, godzina_rozpoczecia, oznaczenie, nazwa, numer_sali;
 ```
 
 **Kontrola: 40 wierszy.**
 
 Poniżej pierwsze trzy i ostatni wiersz uporządkowanego wyniku, czyli fragment do porównania.
 
-| `okres` | `data_zajec` | `godzina_rozpoczecia` | `klasa` | `przedmiot` | `sala` |
+| `okres` | `data_zajec` | `godzina_rozpoczecia` | `oznaczenie` | `nazwa` | `numer_sali` |
 | --- | --- | --- | --- | --- | --- |
 | A | 2026-12-01 | 08:00:00 | 3TI | Bazy danych | 205 |
 | A | 2026-12-01 | 08:55:00 | 3TI | Programowanie obiektowe | 32 |
@@ -1510,7 +1562,7 @@ Przygotowujesz krótką listę częściej wykorzystywanych sal drugiego okresu.
 
 Pokaż sale mające **co najmniej 5 spotkań w okresie B**, od 7 do 11 grudnia włącznie.
 
-Kolumny: `sala`, `liczba_spotkan`.
+Pokaż `sale.numer_sali` oraz policzoną liczbę spotkań tej sali w okresie B pod nazwą `liczba_spotkan`.
 
 Sortuj liczbę spotkań malejąco, a przy remisie salę rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1526,18 +1578,18 @@ Najpierw rozstrzygnij, które spotkania należą do okresu, a potem które sale 
 <summary>Rozwiązanie - zadanie 26</summary>
 
 ```sql
-SELECT s.numer_sali AS sala, COUNT(z.id_zajec) AS liczba_spotkan
-FROM sale AS s
-INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-GROUP BY s.numer_sali
-HAVING COUNT(z.id_zajec) >= 5
-ORDER BY liczba_spotkan DESC, s.numer_sali;
+SELECT sale.numer_sali, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM sale
+INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+GROUP BY sale.numer_sali
+HAVING COUNT(zajecia.id_zajec) >= 5
+ORDER BY liczba_spotkan DESC, sale.numer_sali;
 ```
 
-**Kontrola: 3 wierszy.**
+**Kontrola: 3 wiersze.**
 
-| `sala` | `liczba_spotkan` |
+| `numer_sali` | `liczba_spotkan` |
 | --- | --- |
 | 204 | 8 |
 | 205 | 5 |
@@ -1559,7 +1611,7 @@ Wypisz wszystkie sale i liczbę ich spotkań w okresie B, od 7 do 11 grudnia wł
 
 Pokaż także sale z wynikiem `0`.
 
-Kolumny: `sala`, `liczba_spotkan`.
+Pokaż `sale.numer_sali` oraz policzoną liczbę spotkań tej sali w okresie B pod nazwą `liczba_spotkan`.
 
 Sortuj według sali rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1575,18 +1627,18 @@ Zachowaj słownik sal i licz tylko rzeczywiście dopasowane spotkania.
 <summary>Rozwiązanie - zadanie 27</summary>
 
 ```sql
-SELECT s.numer_sali AS sala, COUNT(z.id_zajec) AS liczba_spotkan
-FROM sale AS s
-LEFT JOIN zajecia AS z
-  ON s.id_sali = z.id_sali
- AND z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-GROUP BY s.numer_sali
-ORDER BY s.numer_sali;
+SELECT sale.numer_sali, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM sale
+LEFT JOIN zajecia
+  ON sale.id_sali = zajecia.id_sali
+ AND zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+GROUP BY sale.numer_sali
+ORDER BY sale.numer_sali;
 ```
 
 **Kontrola: 6 wierszy.**
 
-| `sala` | `liczba_spotkan` |
+| `numer_sali` | `liczba_spotkan` |
 | --- | --- |
 | 101 | 0 |
 | 105A | 0 |
@@ -1597,7 +1649,7 @@ ORDER BY s.numer_sali;
 
 Filtr w `ON` ogranicza dopasowania do B.
 
-`COUNT(z.id_zajec)` pomija `NULL`, więc wolna sala dostaje `0`.
+`COUNT(zajecia.id_zajec)` pomija `NULL`, więc wolna sala dostaje `0`.
 
 `COUNT(*)` policzyłoby także zachowany pusty wiersz połączenia i błędnie dało `1`.
 
@@ -1613,7 +1665,11 @@ Sprawdzasz, które elementy słowników nie pojawiły się w całym planie.
 
 Przygotuj jeden raport nieużywanych sal oraz przedmiotów bez zajęć w A i B łącznie.
 
-Kolumny: `rodzaj`, `nazwa`, z etykietami `Sala` i `Przedmiot`.
+Kolumny wyniku: `rodzaj`, `nazwa`.
+
+`rodzaj` jest dodaną w zapytaniu etykietą `Sala` lub `Przedmiot`, a nie kolumną tabeli.
+
+Pod wspólnym nagłówkiem `nazwa` umieść `sale.numer_sali` dla sal i `przedmioty.nazwa` dla przedmiotów.
 
 Sortuj według rodzaju i nazwy rosnąco.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1629,17 +1685,17 @@ Najpierw rozpoznaj brak spotkań dla każdego rodzaju zasobu, a potem połącz w
 <summary>Rozwiązanie - zadanie 28</summary>
 
 ```sql
-SELECT 'Sala' AS rodzaj, s.numer_sali AS nazwa
-FROM sale AS s LEFT JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.id_zajec IS NULL
+SELECT 'Sala' AS rodzaj, sale.numer_sali AS nazwa
+FROM sale LEFT JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.id_zajec IS NULL
 UNION ALL
-SELECT 'Przedmiot' AS rodzaj, p.nazwa
-FROM przedmioty AS p LEFT JOIN zajecia AS z ON p.id_przedmiotu = z.id_przedmiotu
-WHERE z.id_zajec IS NULL
+SELECT 'Przedmiot' AS rodzaj, przedmioty.nazwa
+FROM przedmioty LEFT JOIN zajecia ON przedmioty.id_przedmiotu = zajecia.id_przedmiotu
+WHERE zajecia.id_zajec IS NULL
 ORDER BY rodzaj, nazwa;
 ```
 
-**Kontrola: 2 wierszy.**
+**Kontrola: 2 wiersze.**
 
 | `rodzaj` | `nazwa` |
 | --- | --- |
@@ -1658,7 +1714,11 @@ Dwa połączenia zewnętrzne znajdują braki w różnych słownikach, a wspólne
 
 Chcesz porównać dwa oddzielnie policzone okresy w jednym raporcie.
 
-Przygotuj raport `okres, sala, liczba_spotkan`, obliczając liczbę spotkań osobno dla A oraz B.
+Przygotuj raport z kolumnami wyniku `okres`, `numer_sali`, `liczba_spotkan`, obliczając liczbę spotkań osobno dla A oraz B.
+
+`numer_sali` pochodzi z `sale.numer_sali`, a `liczba_spotkan` jest wynikiem liczenia spotkań.
+
+`okres` jest stałą etykietą `A` lub `B` wpisaną w zapytaniu, a nie kolumną w bazie.
 
 W każdym okresie pokazuj **tylko sale użyte w tym okresie**.
 
@@ -1676,21 +1736,21 @@ Ustal, co ma oznaczać jeden wiersz raportu, zanim zaczniesz łączyć części.
 <summary>Rozwiązanie - zadanie 29</summary>
 
 ```sql
-SELECT 'A' AS okres, s.numer_sali AS sala, COUNT(z.id_zajec) AS liczba_spotkan
-FROM sale AS s INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
-GROUP BY s.numer_sali
+SELECT 'A' AS okres, sale.numer_sali, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM sale INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-01' AND '2026-12-04'
+GROUP BY sale.numer_sali
 UNION ALL
-SELECT 'B' AS okres, s.numer_sali AS sala, COUNT(z.id_zajec) AS liczba_spotkan
-FROM sale AS s INNER JOIN zajecia AS z ON s.id_sali = z.id_sali
-WHERE z.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
-GROUP BY s.numer_sali
-ORDER BY okres, sala;
+SELECT 'B' AS okres, sale.numer_sali, COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM sale INNER JOIN zajecia ON sale.id_sali = zajecia.id_sali
+WHERE zajecia.data_zajec BETWEEN '2026-12-07' AND '2026-12-11'
+GROUP BY sale.numer_sali
+ORDER BY okres, numer_sali;
 ```
 
 **Kontrola: 8 wierszy.**
 
-| `okres` | `sala` | `liczba_spotkan` |
+| `okres` | `numer_sali` | `liczba_spotkan` |
 | --- | --- | --- |
 | A | 101 | 4 |
 | A | 205 | 6 |
@@ -1717,7 +1777,7 @@ Sprawdź poniższe błędne zapytanie i napraw raport.
 
 Poprawny raport ma osobno podawać rzeczywistą liczbę uczniów oraz spotkań każdej klasy, pozostawiając tylko klasy z **co najmniej 5 uczniami i co najmniej 8 spotkaniami**.
 
-Kolumny: `klasa`, `liczba_uczniow`, `liczba_spotkan`.
+Pokaż `klasy.oznaczenie` oraz dwie osobno obliczone liczby: różnych `uczniowie.id_ucznia` pod nazwą `liczba_uczniow` i różnych `zajecia.id_zajec` pod nazwą `liczba_spotkan`.
 
 Sortuj według klasy rosnąco i wyjaśnij na przykładzie `3TI`, skąd wzięło się zawyżenie.
 <p class="sql-exercise__viewed" hidden>Podejrzano rozwiązanie</p>
@@ -1725,14 +1785,14 @@ Sortuj według klasy rosnąco i wyjaśnij na przykładzie `3TI`, skąd wzięło 
 **Błędne zapytanie do sprawdzenia:**
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(u.id_ucznia) AS liczba_uczniow,
-       COUNT(z.id_zajec) AS liczba_spotkan
-FROM klasy AS k
-LEFT JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-LEFT JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-GROUP BY k.oznaczenie
-HAVING COUNT(u.id_ucznia) >= 5 AND COUNT(z.id_zajec) >= 8
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(uczniowie.id_ucznia) AS liczba_uczniow,
+       COUNT(zajecia.id_zajec) AS liczba_spotkan
+FROM klasy
+LEFT JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+LEFT JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+GROUP BY klasy.oznaczenie
+HAVING COUNT(uczniowie.id_ucznia) >= 5 AND COUNT(zajecia.id_zajec) >= 8
+ORDER BY klasy.oznaczenie;
 ```
 
 <details markdown="1" class="lesson-hint">
@@ -1746,19 +1806,19 @@ Ten sam uczeń pojawia się po połączeniu tyle razy, ile jego klasa ma zajęć
 <summary>Rozwiązanie - zadanie 30</summary>
 
 ```sql
-SELECT k.oznaczenie AS klasa, COUNT(DISTINCT u.id_ucznia) AS liczba_uczniow,
-       COUNT(DISTINCT z.id_zajec) AS liczba_spotkan
-FROM klasy AS k
-LEFT JOIN uczniowie AS u ON k.id_klasy = u.id_klasy
-LEFT JOIN zajecia AS z ON k.id_klasy = z.id_klasy
-GROUP BY k.oznaczenie
-HAVING COUNT(DISTINCT u.id_ucznia) >= 5 AND COUNT(DISTINCT z.id_zajec) >= 8
-ORDER BY k.oznaczenie;
+SELECT klasy.oznaczenie, COUNT(DISTINCT uczniowie.id_ucznia) AS liczba_uczniow,
+       COUNT(DISTINCT zajecia.id_zajec) AS liczba_spotkan
+FROM klasy
+LEFT JOIN uczniowie ON klasy.id_klasy = uczniowie.id_klasy
+LEFT JOIN zajecia ON klasy.id_klasy = zajecia.id_klasy
+GROUP BY klasy.oznaczenie
+HAVING COUNT(DISTINCT uczniowie.id_ucznia) >= 5 AND COUNT(DISTINCT zajecia.id_zajec) >= 8
+ORDER BY klasy.oznaczenie;
 ```
 
-**Kontrola: 3 wierszy.**
+**Kontrola: 3 wiersze.**
 
-| `klasa` | `liczba_uczniow` | `liczba_spotkan` |
+| `oznaczenie` | `liczba_uczniow` | `liczba_spotkan` |
 | --- | --- | --- |
 | 2TI | 5 | 8 |
 | 3TI | 8 | 12 |
