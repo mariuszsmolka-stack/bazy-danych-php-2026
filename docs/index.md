@@ -55,6 +55,7 @@ Materiały przygotowują do egzaminu INF.03.
 - [Łączymy ucznia z klasą w phpMyAdmin]({{ '/10-projekt-bazy/04-alter-table-relacja.html' | relative_url }}).
 - [Zmieniamy salę jednych zajęć - UPDATE krok po kroku]({{ '/10-projekt-bazy/05-insert-czy-update.html' | relative_url }}).
 - [Kto może czytać plan, a kto go zmieniać?]({{ '/10-projekt-bazy/06-konta-mariadb.html' | relative_url }}).
+- [Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5]({{ '/10-projekt-bazy/07-zbior-zadan-select.html' | relative_url }}).
 
 ### 01 - Podstawy PHP
 

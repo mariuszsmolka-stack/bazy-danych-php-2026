@@ -1,0 +1,23 @@
+.sql-exercise {
+  margin: 2rem 0;
+}
+
+.sql-exercise--viewed {
+  border-left: 4px solid #b42318;
+  padding-left: 1rem;
+}
+
+.sql-exercise--viewed > h3 {
+  color: #b42318;
+  background: #fff1f0;
+  padding: 0.5rem;
+}
+
+.sql-exercise__viewed {
+  color: #b42318;
+  font-weight: 700;
+}
+
+.sql-exercise__viewed[hidden] {
+  display: none;
+}
