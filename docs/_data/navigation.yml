@@ -79,6 +79,8 @@ sections:
         url: "10-projekt-bazy/06-konta-mariadb.md"
       - title: "Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5"
         url: "10-projekt-bazy/07-zbior-zadan-select.md"
+      - title: "Dostęp do danych - użytkownicy i uprawnienia w XAMPP"
+        url: "10-projekt-bazy/08-dostep-do-danych.md"
   - title: "01 - Podstawy PHP"
     url: "01-podstawy-php/01-podstawy-php.md"
     lessons:
