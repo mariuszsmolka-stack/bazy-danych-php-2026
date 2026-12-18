@@ -6,203 +6,110 @@ title: "Lista danych z MariaDB"
 
 # Lista danych z MariaDB
 
-Chcemy wyświetlić listę turystów zapisanych w bazie. Czy musimy wpisać każdy nick osobną instrukcją `echo`? Nie. PHP może pobierać kolejne rekordy i tworzyć listę automatycznie.
-
-Przypomnij sobie [PHP generuje HTML]({{ '/05-php-i-html/01a-php-tworzy-html.html' | relative_url }}) oraz [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}). Teraz połączymy te umiejętności.
-
-Pracujemy z bazą `Islandia` z pliku `baza/baza1.sql`. Przed uruchomieniem PHP włącz Apache i MariaDB w XAMPP oraz zaimportuj bazę.
-
-## 1. Sprawdź dane w phpMyAdmin
-
-Wykonaj zapytanie:
-
-```sql
-SELECT nick
-FROM turysci
-ORDER BY idTurysta;
-```
-
-Wynik zawiera 13 nicków. Pierwszy to **Ewa**, a ostatni to **Adam**. `SELECT` pobiera tylko kolumnę `nick`. `ORDER BY idTurysta` ustala kolejność.
-
-## 2. Pobierz jeden rekord
-
-`mysqli_query()` wykonuje zapytanie SQL. Jego wynik zapisujemy w zmiennej `$wynik`.
-
-Z takiego wyniku możemy pobrać jeden rekord:
-
-```php
-$rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
-```
-
-`mysqli_fetch_array()` pobiera kolejny rekord. Dzięki `MYSQLI_ASSOC` odczytujemy wartość przez nazwę kolumny:
-
-```php
-$rekord["nick"]
-```
-
-Dla pierwszego rekordu jest to **Ewa**. Ten pojedynczy odczyt tylko wyjaśnia działanie funkcji. W gotowym programie rekordy będziemy pobierać wewnątrz pętli. Gdybyśmy pobrali Ewę wcześniej, nie trafiłaby do listy.
-
-## 3. Pobieraj rekordy w pętli while
-
-Nie znamy osobnej instrukcji dla każdego turysty. Użyjemy jednej pętli:
+[Pobierz gotowy szkielet]({{ '/12-php-inf03/pliki/lista.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\lista`.
+Nie zmieniaj przygotowanego wyglądu.
+Otwieraj `http://localhost/lista/strona.php`.
+Używasz tego samego importu, połączenia i gotowego polecenia co poprzednio.
+Zamiast pojedynczego odczytu użyj pętli.
+Gotowa sekcja `wynik` zawiera miejsce na elementy listy.
+Wklej tam tylko blok PHP z poniższego programu.
 
 ```php
 while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    // Tutaj wykorzystamy pobrany rekord.
+    echo "<li>" . h($rekord["nick"]) . "</li>";
 }
 ```
 
-`while` pobiera rekord i wykonuje kod w klamrach. Potem próbuje pobrać następny. Gdy rekordy się skończą, pętla się zatrzyma.
-
-`$wynik` oznacza wynik całego zapytania. `$rekord` oznacza jeden aktualnie pobrany wiersz. Kolejne przebiegi dadzą nicki: **Ewa**, **Monika**, **Janek**, dalej pozostałych turystów, a na końcu **Adam**.
-
-## 4. Utwórz listę z rekordów
-
-W materiale „PHP generuje HTML” wpisywaliśmy nazwę wprost w instrukcji `echo`. Teraz użyjemy nicka z rekordu:
-
-```php
-echo "<ul>";
-
-while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    $nick = htmlspecialchars(
-        $rekord["nick"],
-        ENT_QUOTES | ENT_SUBSTITUTE,
-        "UTF-8"
-    );
-
-    echo "<li>" . $nick . "</li>";
-}
-
-echo "</ul>";
-```
-
-Najpierw otwieramy listę, tylko raz. Każde wykonanie pętli pobiera jeden rekord i tworzy jeden element `li`. Po ostatnim rekordzie zamykamy listę.
-
-`htmlspecialchars()` przygotowuje nick do bezpiecznego wyświetlenia jako tekst HTML. Opcji w tej funkcji nie musisz teraz zapamiętywać. Zachowaj całą instrukcję, gdy wyświetlasz tekst z bazy.
-
-Początek wyniku w przeglądarce:
-
-- Ewa
-- Monika
-- Janek
-
-Lista ma 13 elementów i kończy się nickiem **Adam**.
-
-## 5. Uruchom cały program
-
-Zapisz poniższy kod jako `C:\xampp\htdocs\kurs-php\lista_turystow.php`. Plik zapisz w UTF-8. Otwórz `http://localhost/kurs-php/lista_turystow.php`.
+<details markdown="1" class="lesson-solution">
+<summary>Kompletny strona.php</summary>
 
 ```php
 <?php
 mysqli_report(MYSQLI_REPORT_OFF);
-
-$polaczenie = mysqli_connect("localhost", "root", "", "Islandia");
-if (!$polaczenie) {
-    exit("Nie udało się połączyć z bazą.");
-}
-
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
 if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
     mysqli_close($polaczenie);
-    exit("Nie udało się ustawić kodowania.");
+    exit("Błąd kodowania.");
 }
-
-$zapytanie = "SELECT nick FROM turysci ORDER BY idTurysta;";
-$wynik = mysqli_query($polaczenie, $zapytanie);
-if (!$wynik) {
-    mysqli_close($polaczenie);
-    exit("Nie udało się wykonać zapytania.");
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+$wynik = mysqli_query($polaczenie, "SELECT idTurysta, nick, punkty FROM turysci ORDER BY idTurysta");
+if ($wynik === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
 ?>
 <!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Turyści</title>
-</head>
-<body>
-    <h1>Turyści</h1>
-    <?php
-    echo "<ul>";
-
-    while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-        $nick = htmlspecialchars(
-            $rekord["nick"],
-            ENT_QUOTES | ENT_SUBSTITUTE,
-            "UTF-8"
-        );
-
-        echo "<li>" . $nick . "</li>";
-    }
-
-    echo "</ul>";
-    mysqli_close($polaczenie);
-    ?>
-</body>
-</html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><ul>
+<?php
+while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
+    echo "<li>" . h($rekord["nick"]) . "</li>";
+}
+mysqli_close($polaczenie);
+?>
+</ul></section>
+</body></html>
 ```
-
-Konto `root` bez hasła stosuj tylko na lokalnym stanowisku XAMPP, jeśli jest tak skonfigurowane. Program sprawdza połączenie i wynik zapytania, zanim zacznie tworzyć listę.
-
-W przeglądarce zobaczysz 13 nicków. Pierwsze trzy to **Ewa**, **Monika**, **Janek**. Ostatni to **Adam**. Jeśli pojawi się komunikat o błędzie, sprawdź, czy MariaDB działa i czy zaimportowano bazę `Islandia`.
-
-## 6. Ćwiczenia
-
-W obu ćwiczeniach zacznij od pełnego programu z kroku 5. Zmieniaj tylko wskazane miejsce.
-
-### Ćwiczenie 1 - wybierz część turystów
-
-Zmień tylko zapytanie SQL. Pokaż nicki turystów, którzy mają co najmniej 20 punktów. Zachowaj kolejność według `idTurysta`.
-
-Zanim uruchomisz program, przewidź liczbę elementów listy. Pętli PHP nie zmieniaj.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Dodaj do zapytania warunek `WHERE punkty >= 20` przed `ORDER BY`.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+`while` próbuje pobrać kolejny rekord przed każdym przebiegiem.
+Każdy rekord tworzy jeden element listy.
+W świeżym imporcie zobaczysz 13 nicków.
+**Typowy błąd:** jednorazowe pobranie przed pętlą i wielokrotne wypisywanie tego samego wiersza.
 
-W pełnym programie zastąp tylko przypisanie do `$zapytanie`:
+<a id="1-sprawdź-dane-w-phpmyadmin"></a>
+<a id="2-pobierz-jeden-rekord"></a>
+<a id="3-pobieraj-rekordy-w-pętli-while"></a>
+<a id="4-utwórz-listę-z-rekordów"></a>
+<a id="5-uruchom-cały-program"></a>
+<a id="6-ćwiczenia"></a>
+<a id="ćwiczenie-1---wybierz-część-turystów"></a>
+<a id="ćwiczenie-2---zmień-tekst-elementu"></a>
 
-```php
-$zapytanie = "SELECT nick FROM turysci WHERE punkty >= 20 ORDER BY idTurysta;";
-```
+## Ćwiczenie. Dlaczego lista ma jedną osobę?
 
-Lista ma 7 elementów: Ewa, Paula, Ela, Piotrek, Tomek, Grzesiek i Ola. Zmieniła się liczba rekordów, a pętla pozostała taka sama.
+Wejście: w kompletnym przykładzie ktoś zamienił `while` na `if`.
+Napraw listę bez zmiany zapytania.
+Zaliczenie: 13 elementów, od Ewy do Adama, nie 13 kopii Ewy.
 
-</details>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-### Ćwiczenie 2 - zmień tekst elementu
-
-Przywróć zapytanie pobierające wszystkich turystów. Zmień tylko instrukcję `echo` wewnątrz pętli. Zamiast samego nicka pokaż na przykład **Turysta: Ewa**. Tak samo wyświetl pozostałe osoby.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Połącz początek elementu listy, tekst `Turysta: `, zmienną `$nick` i koniec elementu za pomocą kropek.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-W pełnym programie przywróć pierwotne przypisanie do `$zapytanie` i zastąp tylko instrukcję `echo` w pętli:
-
-```php
-$zapytanie = "SELECT nick FROM turysci ORDER BY idTurysta;";
-```
-
-```php
-echo "<li>Turysta: " . $nick . "</li>";
-```
-
-Lista nadal ma 13 elementów. Pierwszy to **Turysta: Ewa**, a ostatni to **Turysta: Adam**.
+Warunek jednorazowy nie wraca po następny rekord.
 
 </details>
 
-Dlaczego `echo` otwierające `ul` znajduje się poza pętlą? Każdy rekord ma dodać element do jednej listy.
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-**Jeden rekord => jedno wykonanie pętli => jeden element listy.** W kolejnej lekcji tę samą zasadę zastosujemy do wierszy tabeli.
+Przywróć `while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC))`.
+Liczba elementów listy rośnie z 1 do 13.
+Każda iteracja pobiera własne dane.
+
+</details>
+
+## Ćwiczenie. Ten sam wynik w drugim miejscu
+
+Wejście: kompletna lista.
+Przenieś całe `<ul>` z pętlą do gotowego `<aside id="uczestnicy"></aside>`, dodanego przed końcem strony.
+Zaliczenie: 13 nicków w aside, pusta sekcja wynik, identyczny napis zapytania.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Nie przenoś samego `echo` poza pętlę.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Przenieś listę wraz z odczytem wierszy.
+Połączenie i zapytanie pozostają przed dokumentem.
+W narzędziach przeglądarki elementy `li` mają przodka `aside#uczestnicy`.
+
+</details>

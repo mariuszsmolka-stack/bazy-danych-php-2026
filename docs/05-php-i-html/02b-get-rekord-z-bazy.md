@@ -2,220 +2,154 @@
 title: "Rekord z MariaDB"
 ---
 
+<a id="2-sprawdź-rekord-w-phpmyadmin"></a>
+<a id="5-pobierz-jeden-rekord"></a>
 <a id="lekcja-9b---php-i-get-wybieramy-rekord-z-bazy"></a>
 
 # Rekord z MariaDB
 
-W materiale [Podstawy GET]({{ '/05-php-i-html/02a-get-podstawy.html' | relative_url }}) odczytywaliśmy `id` z adresu. W materiale [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) pobieraliśmy dane z MariaDB. Teraz numer z adresu pomoże nam wybrać jeden obiekt z bazy `Islandia`.
+[Pobierz gotowy szkielet]({{ '/12-php-inf03/pliki/rekord.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\rekord`.
+Nie zmieniaj przygotowanego wyglądu.
+Otwieraj `http://localhost/rekord/obiekt.php`.
 
-**Adres URL => odczyt id => sprawdzenie numeru => SELECT => jeden rekord => wyświetlenie danych.**
+Znasz GET, pojedynczy rekord i połączenie z Islandią.
+Otwórz `http://localhost/rekord/obiekt.php?id=46`.
+Wynik ma dotyczyć wyłącznie obiektu wskazanego w adresie.
 
-## 1. Jeden adres, jeden obiekt
+<a id="1-jeden-adres-jeden-obiekt"></a>
+<a id="3-odczytaj-i-sprawdź-numer"></a>
+<a id="4-użyj-numeru-w-select"></a>
+<a id="6-wyświetl-dane-obiektu"></a>
+<a id="7-uruchom-cały-program"></a>
+<a id="8-ćwiczenia"></a>
+<a id="ćwiczenie-1---zmień-obiekt"></a>
+<a id="ćwiczenie-2---błędne-id-i-brak-obiektu"></a>
+<a id="9-zapamiętaj"></a>
 
-Otwórz adres:
+## Polecenie i wartość mają różne role
 
-```text
-http://localhost/kurs-php/obiekt.php?id=46
-```
-
-Adres zawiera parametr `id`. Jego wartość to `46`. Chcemy znaleźć obiekt o takim identyfikatorze. W bazie `Islandia` jest to **Strokkur**.
-
-Porównaj dwa kolejne adresy:
-
-```text
-http://localhost/kurs-php/obiekt.php?id=47
-http://localhost/kurs-php/obiekt.php?id=52
-```
-
-Numer `47` wskazuje **Skogafoss**, a `52` wskazuje **Heklę**. Za każdym razem działa ten sam plik `obiekt.php`. Zmieniamy tylko numer w adresie.
-
-## 2. Sprawdź rekord w phpMyAdmin
-
-Najpierw wykonaj zapytanie w phpMyAdmin:
+Dostajesz gotowe polecenie:
 
 ```sql
-SELECT nazwa, panstwo, opis
-FROM obiekty
-WHERE idObiekt = 46;
+SELECT nazwa, panstwo, opis, plik FROM obiekty WHERE idObiekt=?
 ```
 
-Wynik to jeden rekord: **Strokkur**, państwo **Islandia** i opis gejzeru. Warunek `WHERE idObiekt = 46` wybiera obiekt o wskazanym numerze.
-
-Zmień w zapytaniu `46` na `47` i wykonaj je ponownie. Powinien pojawić się **Skogafoss**. W tym kroku nie potrzebujesz PHP.
-
-## 3. Odczytaj i sprawdź numer
-
-Użytkownik może sam zmienić adres. Nie zakładaj, że wpisał poprawny numer. Nie wstawiaj surowego `$_GET["id"]` do zapytania SQL.
-
-Skorzystaj z gotowego wzorca:
+`?` to miejsce na wartość, nie nowa nazwa kolumny.
+Nie wstawiamy tekstu z adresu do napisu polecenia.
+Najpierw sprawdzamy, czy jest dodatnią liczbą, potem przekazujemy liczbę osobno.
 
 ```php
-$idObiekt = filter_input(
-    INPUT_GET,
-    "id",
-    FILTER_VALIDATE_INT
-);
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+if ($id === null) { exit("Brakuje parametru id."); }
+if ($id === false || $id <= 0) { exit("Niepoprawny identyfikator."); }
 ```
 
-PHP odczytuje `id` i sprawdza, czy jest liczbą całkowitą. Nie musisz zapamiętywać wszystkich argumentów `filter_input()`.
-
-Następnie odrzuć brak parametru i niepoprawne liczby:
-
 ```php
-if ($idObiekt === null) {
-    exit("Brakuje parametru id.");
+$polecenie = mysqli_prepare($polaczenie, "SELECT nazwa, panstwo, opis, plik FROM obiekty WHERE idObiekt=?");
+if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania."); }
+if (!mysqli_stmt_bind_param($polecenie, "i", $id) || !mysqli_stmt_execute($polecenie)) {
+    mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wykonania.");
 }
-
-if ($idObiekt === false || $idObiekt <= 0) {
-    exit("Niepoprawny identyfikator.");
-}
+$wynik = mysqli_stmt_get_result($polecenie);
+if ($wynik === false) { mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wyniku."); }
+mysqli_stmt_close($polecenie);
 ```
 
-Bez `id` zobaczysz komunikat o braku parametru. Wartości `abc`, `0` i `-1` są odrzucane. Dla `id=46` zmienna `$idObiekt` zawiera dodatnią liczbę całkowitą.
+`mysqli_prepare()` przygotowuje gotowe polecenie.
+`mysqli_stmt_bind_param(..., "i", $id)` wiąże jedno miejsce z liczbą całkowitą.
+`i` oznacza liczbę całkowitą, nie nazwę formularza.
+`mysqli_stmt_execute()` uruchamia operację z bieżącą wartością.
+`mysqli_stmt_get_result()` daje znany już wynik do odczytu.
+Lokalny XAMPP z mysqlnd obsługuje tę funkcję.
+Sprawdzenia błędów muszą poprzedzać kolejną operację.
+Parametry nie zastępują oceny, czy ID pasuje do zadania.
 
-## 4. Użyj numeru w SELECT
-
-Nie wpisuj już na stałe liczby `46`. Wykorzystaj sprawdzoną zmienną:
-
-```php
-$zapytanie = "SELECT nazwa, panstwo, opis
-FROM obiekty
-WHERE idObiekt = " . $idObiekt;
-```
-
-Dla `id=46` zapytanie wybierze Strokkur. Dla `id=47` wybierze Skogafoss, a dla `id=52` Heklę.
-
-W tym przykładzie do SQL dołączamy **wyłącznie sprawdzoną dodatnią liczbę całkowitą**. Nie dołączaj w ten sposób dowolnego tekstu z adresu.
-
-## 5. Pobierz jeden rekord
-
-Po połączeniu z bazą wykonaj zapytanie:
-
-```php
-$wynik = mysqli_query($polaczenie, $zapytanie);
-```
-
-Po sprawdzeniu, czy zapytanie się powiodło, pobierz rekord:
-
-```php
-$rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
-```
-
-Nie potrzebujemy pętli `while`. Kolumna `idObiekt` jest kluczem głównym, więc jeden numer może wskazać najwyżej jeden rekord.
-
-Gdy `$rekord === null`, obiektu nie znaleziono. Gdy `$rekord === false`, wystąpił błąd odczytu. Na przykład `id=999` jest poprawną liczbą, ale nie wskazuje rekordu w danych kursowych.
-
-## 6. Wyświetl dane obiektu
-
-Z pobranego rekordu odczytamy `$rekord["nazwa"]`, `$rekord["panstwo"]` i `$rekord["opis"]`. Każda wartość dotyczy tego samego obiektu.
-
-Przed wyświetleniem tekstu z bazy użyj `htmlspecialchars()` z `ENT_QUOTES | ENT_SUBSTITUTE` i kodowaniem `UTF-8`. Znaczniki HTML pozostają zwykłymi znacznikami.
-
-## 7. Uruchom cały program
-
-Włącz Apache i MariaDB w XAMPP. Zaimportuj `baza/baza1.sql` do bazy `Islandia`. Zapisz program w UTF-8 jako `C:\xampp\htdocs\kurs-php\obiekt.php`.
-
-Konto `root` bez hasła stosuj tylko na lokalnym stanowisku XAMPP, jeśli jest tak skonfigurowane.
+<details markdown="1" class="lesson-solution">
+<summary>Kompletny obiekt.php</summary>
 
 ```php
 <?php
-$idObiekt = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
-if ($idObiekt === null) {
-    exit("Brakuje parametru id.");
-}
-if ($idObiekt === false || $idObiekt <= 0) {
-    exit("Niepoprawny identyfikator.");
-}
-
+$id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
+if ($id === null) { exit("Brakuje parametru id."); }
+if ($id === false || $id <= 0) { exit("Niepoprawny identyfikator."); }
 mysqli_report(MYSQLI_REPORT_OFF);
-$polaczenie = mysqli_connect("localhost", "root", "", "Islandia");
-if (!$polaczenie) {
-    exit("Nie udało się połączyć z bazą.");
-}
-
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
 if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
     mysqli_close($polaczenie);
-    exit("Nie udało się ustawić kodowania.");
+    exit("Błąd kodowania.");
 }
-
-$zapytanie = "SELECT nazwa, panstwo, opis FROM obiekty WHERE idObiekt = " . $idObiekt;
-$wynik = mysqli_query($polaczenie, $zapytanie);
-if (!$wynik) {
-    mysqli_close($polaczenie);
-    exit("Nie udało się wykonać zapytania.");
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
+$polecenie = mysqli_prepare($polaczenie, "SELECT nazwa, panstwo, opis, plik FROM obiekty WHERE idObiekt=?");
+if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania."); }
+if (!mysqli_stmt_bind_param($polecenie, "i", $id) || !mysqli_stmt_execute($polecenie)) {
+    mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wykonania.");
+}
+$wynik = mysqli_stmt_get_result($polecenie);
+if ($wynik === false) { mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wyniku."); }
+mysqli_stmt_close($polecenie);
 $rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
 mysqli_close($polaczenie);
-if ($rekord === false) {
-    exit("Nie udało się odczytać rekordu.");
-}
-if ($rekord === null) {
-    exit("Nie znaleziono obiektu.");
-}
+if ($rekord === null) { exit("Nie znaleziono obiektu."); }
 ?>
 <!doctype html>
-<html lang="pl">
-<head>
-    <meta charset="UTF-8">
-    <title>Szczegóły obiektu</title>
-</head>
-<body>
-<?php
-echo "<h1>" . htmlspecialchars($rekord["nazwa"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") . "</h1>";
-echo "<p>Państwo: " . htmlspecialchars($rekord["panstwo"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") . "</p>";
-echo "<p>" . htmlspecialchars($rekord["opis"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8") . "</p>";
-?>
-</body>
-</html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><h2><?= h($rekord["nazwa"]) ?></h2><p><?= h($rekord["panstwo"]) ?></p><p><?= h($rekord["opis"]) ?></p></section>
+</body></html>
 ```
 
-Otwórz `http://localhost/kurs-php/obiekt.php?id=46`. Program pokaże nazwę Strokkur, państwo Islandia i opis gejzeru.
+</details>
 
-Sprawdzenie numeru następuje przed połączeniem z bazą. Po zapytaniu program zamyka połączenie. Dopiero potem wyświetla dane pobranego rekordu.
+**Typowy błąd:** dopisywanie surowego `$_GET["id"]` do gotowego polecenia.
+Drugi błąd to uznanie poprawnej liczby za dowód istnienia obiektu.
 
-## 8. Ćwiczenia
+## Ćwiczenie. Cztery różne wejścia
 
-### Ćwiczenie 1 - zmień obiekt
+Wejście: bez id, `?id=abc`, `?id=999`, `?id=46`.
+Przed uruchomieniem rozdziel walidację, wyszukanie i prezentację.
+Zaliczenie: cztery właściwe wyniki, bez ostrzeżeń PHP.
 
-Otwórz ten sam program z `id=46`, `id=47` i `id=52`. Przed każdym otwarciem przewidź nazwę obiektu. Nie zmieniaj kodu PHP.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Zmień tylko numer po `id=` w adresie `obiekt.php`.
+999 jest poprawną liczbą, ale rekord nie musi istnieć.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-`id=46` pokazuje Strokkur, `id=47` pokazuje Skogafoss, a `id=52` pokazuje Heklę. Każdy adres uruchamia ten sam program.
-
-</details>
-
-### Ćwiczenie 2 - błędne id i brak obiektu
-
-Sprawdź `obiekt.php` bez parametru, a potem `?id=abc`, `?id=0` i `?id=999`. Które adresy zostaną odrzucone przed zapytaniem? Który przejdzie walidację, lecz nie wskaże obiektu?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Oddziel sprawdzenie numeru od szukania rekordu. `999` jest dodatnią liczbą całkowitą.
+Bez id: Brakuje parametru id.
+abc: Niepoprawny identyfikator.
+999: Nie znaleziono obiektu.
+46: nazwa Strokkur i jego opis.
+Pierwsze dwa wejścia kończą się przed połączeniem z bazą.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+## Ćwiczenie. Nie poprawiaj błędnego wejścia rzutowaniem
 
-Bez `id` program pokaże `Brakuje parametru id.`. Dla `abc` i `0` pokaże `Niepoprawny identyfikator.`. Żaden z tych adresów nie wykona SELECT.
+Wejście: `?id=46abc`, `?id=0`, `?id=-1`, `?id[]=46`.
+Porównaj walidację z pomysłem `(int)$_GET["id"]`.
+Zaliczenie: program odrzuca wszystkie cztery, a 46abc nie otwiera Strokkur.
 
-Wartość `999` przejdzie walidację i uruchomi SELECT. W danych kursowych nie ma takiego obiektu, więc program pokaże `Nie znaleziono obiektu.`. To nie jest błąd składni SQL.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Rzutowanie może ukryć część błędnego napisu.
 
 </details>
 
-## 9. Zapamiętaj
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-Numer `id` pochodzi z adresu, który użytkownik może zmienić. Sprawdzamy go przed zapytaniem. `WHERE idObiekt = ...` wybiera najwyżej jeden rekord, ponieważ `idObiekt` jest kluczem głównym.
+Zachowaj FILTER_VALIDATE_INT i test dodatniości z pełnego programu.
+46abc nie jest zapisem liczby całkowitej, a 0 i -1 nie są dodatnimi ID.
+Tablica także nie jest dopuszczona; wszystkie próby dają Niepoprawny identyfikator.
 
-**Adres wskazuje numer => SELECT znajduje rekord => PHP wyświetla jego dane.** Zmiana numeru w adresie zmienia obiekt bez zmiany programu.
+</details>

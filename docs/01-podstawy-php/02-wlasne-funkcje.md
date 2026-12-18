@@ -1,249 +1,145 @@
 ---
-title: Własne funkcje w PHP
+title: "Własne funkcje w PHP"
 ---
 
 # Własne funkcje w PHP
 
-Przygotowujesz opisy dwóch turystów.
-Dziś do każdego opisu trzeba dopisać jednostkę „pkt”.
-W takim programie poprawiasz tę samą regułę w dwóch miejscach:
+[Pobierz gotowy szkielet]({{ '/12-php-inf03/pliki/funkcje.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\funkcje`.
+Nie zmieniaj przygotowanego wyglądu.
+Otwieraj `http://localhost/funkcje/strona.php`.
+
+Do nowego `strona.php` skopiuj swój działający program z poprzedniej lekcji.
+Masz już tablicę i pętlę.
+Opłata powstaje z dwóch pól, więc wydzielimy tę jedną decyzję do funkcji.
+Funkcja przyjmuje argumenty i zwraca wartość przez `return`.
+Nie wyświetla jej sama.
+Ten sam mechanizm wróci przy cenie auta i dopłacie za kolor.
 
 ```php
-<?php
-echo "Mewa" . ": " . 12 . PHP_EOL;
-echo "Foka" . ": " . 7 . PHP_EOL;
-```
-
-Co zrobisz, gdy opisów będzie dwadzieścia?
-Zapisz regułę raz, a przy każdym użyciu podaj tylko inne dane.
-Taki nazwany fragment programu to **funkcja**.
-Znasz już zmienne, warunki i tablice z poprzedniej lekcji.
-Teraz nauczysz się oddzielać obliczenie wyniku od jego wypisania.
-
-## Jeden przepis, dwa wywołania
-
-Utwórz folder `C:\2026PHP` i zapisz w nim `wlasne-funkcje.php`.
-W terminalu przejdź do tego folderu.
-Uruchom `php wlasne-funkcje.php`, a jeżeli PHP nie jest w PATH: `C:\xampp\php\php.exe wlasne-funkcje.php`.
-Nie uruchamiaj Apache ani MariaDB.
-
-**Plik `wlasne-funkcje.php` (pełny kod):**
-
-```php
-<?php
-function opiszTuryste($nick, $punkty)
-{
-    $opis = $nick . ": " . $punkty . " pkt";
-    return $opis;
+function cenaCalkowita($cena, $doplata) {
+    return $cena + $doplata;
 }
-
-$pierwszy = opiszTuryste("Mewa", 12);
-$drugi = opiszTuryste("Foka", 7);
-echo $pierwszy . PHP_EOL;
-echo $drugi . PHP_EOL;
 ```
 
-Dane to `Mewa`, `12`, `Foka`, `7`.
-Po uruchomieniu zobaczysz dwie linie:
+Zastąp obliczenie w poprzednim programie przez `$oplata = cenaCalkowita($wycieczka["cena"], $wycieczka["doplata"]);`.
+Definicję funkcji wstaw przed danymi.
+Pętla nadal wybiera miejsce prezentacji.
 
-```text
-Mewa: 12 pkt
-Foka: 7 pkt
-```
-
-Definicja zaczyna się od `function`.
-Sama definicja jeszcze nie tworzy opisu konkretnego turysty.
-Dopiero zapis `opiszTuryste("Mewa", 12)` **wywołuje** funkcję.
-
-| Zapis | Znaczenie |
-| --- | --- |
-| `$nick`, `$punkty` w nagłówku | Parametry, czyli miejsca na dane przyjęte przez funkcję. |
-| `"Mewa"`, `12` w wywołaniu | Argumenty, czyli konkretne przekazywane wartości. |
-| `$opis` | Zmienna lokalna, używana wewnątrz tego wywołania. |
-| `return $opis` | Kończy wywołanie i przekazuje wynik do miejsca, z którego wywołano funkcję. |
-| `echo $pierwszy` | Wypisuje wartość już odebraną z funkcji. |
-
-Prześledź pierwsze wywołanie.
-Parametr `$nick` otrzymuje `"Mewa"`, a `$punkty` otrzymuje `12`.
-Funkcja tworzy napis `Mewa: 12 pkt` i zwraca go przez `return`.
-Program przypisuje ten napis do `$pierwszy`.
-Dopiero następna instrukcja `echo` wypisuje go w terminalu.
-`PHP_EOL` dodaje koniec wiersza.
-
-Zmienna `$opis` nie jest dostępna poza funkcją.
-Nie próbuj odczytać jej po wywołaniu przez `echo $opis;`.
-PHP zgłosi niezdefiniowaną zmienną.
-Odbierz wynik przez `return`, tak jak w `$pierwszy`.
-
-## `return` i `echo` robią inne rzeczy
-
-Chcesz jeszcze użyć wyniku w obliczeniu.
-Czy funkcja, która go tylko wypisze, wystarczy?
-Poniższy plik jest **celowo błędną wersją funkcji mającej zwracać liczbę**.
-Zapisz go obok poprzedniego programu i uruchom `php echo-zamiast-return.php`.
-
-**Plik `echo-zamiast-return.php` (pełny kod):**
+<details markdown="1" class="lesson-solution">
+<summary>Pełny strona.php</summary>
 
 ```php
 <?php
-function podwoj($liczba)
-{
-    echo $liczba * 2;
+function cenaCalkowita($cena, $doplata) {
+    return $cena + $doplata;
 }
-$wynik = podwoj(6);
-var_dump($wynik);
-```
-
-Zobaczysz `12NULL`.
-`12` zostało wypisane wewnątrz funkcji, ale `$wynik` otrzymał `null`, czyli brak zwróconej wartości.
-`var_dump()` pokazuje wartość razem z jej typem; dla braku wartości wypisuje `NULL`.
-Popraw linię `echo $liczba * 2;` na `return $liczba * 2;`.
-Po ponownym uruchomieniu zobaczysz `int(12)`, bez wcześniejszego wypisania `12`.
-Teraz wynik można dodać do innej liczby, sprawdzić w warunku albo wypisać później.
-
-## Kiedy wydzielić funkcję?
-
-Użyj jej, kiedy kilka miejsc ma stosować tę samą regułę lub wynik ma być użyty dalej.
-Nie przenoś do funkcji przypadkowych linii tylko po to, żeby plik był krótszy.
-Nazwa powinna mówić, jaki wynik otrzymasz.
-W dalszych lekcjach jedna funkcja będzie sprawdzać oznaczenie sali, a inna zwracać połączenie z bazą.
-
-Typowy błąd to zdefiniowanie funkcji bez wywołania.
-Nie zobaczysz wtedy jej wyniku.
-Drugim błędem jest oczekiwanie, że samo `return` coś wypisze.
-Odebraną wartość musi wykorzystać reszta programu.
-
-## Ćwiczenie 1. Droga wyniku
-
-Celem jest prześledzenie wartości, bez zgadywania po ostatniej linii.
-Zapisz `droga.php` w `C:\2026PHP`.
-Przed uruchomieniem zapisz cztery rzeczy: wartość parametru, wartość zwracaną, wartość `$wynik` i tekst na ekranie.
-Potem uruchom `php droga.php`.
-Zaliczenie: cztery zapisane wartości zgadzają się z kodem i wynikiem programu.
-
-**Plik `droga.php` (pełny kod):**
-
-```php
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 20, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5]
+];
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik">
 <?php
-function podwoj($liczba)
-{
-    return $liczba * 2;
+foreach ($wycieczki as $wycieczka) {
+    $oplata = cenaCalkowita($wycieczka["cena"], $wycieczka["doplata"]);
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
 }
-$wynik = podwoj(6);
-echo $wynik + 1;
+?>
+</section>
+</body></html>
 ```
+
+</details>
+
+**Typowy błąd:** `echo` w funkcji zamiast `return`.
+Wtedy tekst pojawia się przy wywołaniu, a zmienna nie dostaje oczekiwanej kwoty.
+Testuj funkcję na liczbach bez bazy; później podmień tylko źródło argumentów.
+
+<a id="jeden-przepis-dwa-wywołania"></a>
+<a id="return-i-echo-robią-inne-rzeczy"></a>
+<a id="kiedy-wydzielić-funkcję"></a>
+<a id="ćwiczenie-1-droga-wyniku"></a>
+<a id="ćwiczenie-2-jedna-reguła-dla-dwóch-etykiet"></a>
+<a id="zadanie-czy-grupa-się-zmieści"></a>
+
+## Ćwiczenie. Funkcja z zerową dopłatą
+
+Wejście: `70000` i `0`.
+Wywołaj funkcję w sekcji wynikowej.
+Zaliczenie: 70000, a nie pusty wynik ani błąd.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Wywołanie kończy się, zanim program wykona dodawanie w ostatniej linii.
+Zero jest pełnoprawnym argumentem.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Parametr otrzymuje `6`.
-Funkcja zwraca `12` i tyle otrzymuje `$wynik`.
-Na ekran trafia `13`, ponieważ dodawanie następuje dopiero przy `echo`.
-Funkcja nie zwraca `13` i sama niczego nie wypisuje.
+W sekcji wstaw `<?= cenaCalkowita(70000, 0) ?>`.
+Otrzymasz 70000; funkcja nie wymaga dodatniej dopłaty.
 
 </details>
 
-## Ćwiczenie 2. Jedna reguła dla dwóch etykiet
+## Ćwiczenie. Napraw utracony wynik
 
-Masz dwa fragmenty z tą samą decyzją:
-
-```php
-<?php
-$numer = "32";
-$pietro = 0;
-if ($pietro === 0) {
-    echo "Sala " . $numer . ", parter" . PHP_EOL;
-} else {
-    echo "Sala " . $numer . ", piętro " . $pietro . PHP_EOL;
-}
-$numer = "205";
-$pietro = 2;
-if ($pietro === 0) {
-    echo "Sala " . $numer . ", parter" . PHP_EOL;
-} else {
-    echo "Sala " . $numer . ", piętro " . $pietro . PHP_EOL;
-}
-```
-
-W `C:\2026PHP\etykiety.php` zastąp oba warunki jedną funkcją `etykietaSali($numer, $pietro)`.
-Funkcja ma zwracać napis, a program wypisywać dwie etykiety.
-Uruchom `php etykiety.php`.
-Zaliczenie: wyniki pozostają takie same, a decyzja o parterze występuje w definicji tylko raz.
+Wejście: ktoś zamienił `return $cena + $doplata;` na `echo $cena + $doplata;`.
+Przywróć możliwość zapisania wyniku do zmiennej.
+Zaliczenie: dla 72000 i 1000 zmienna zawiera 73000, a nic nie wypisuje się przed sekcją.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Dane zmienne staną się parametrami. Wspólna decyzja ma zostać w funkcji, a wypisywanie poza nią.
+Oddziel liczenie od wyświetlenia.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-**Plik `etykiety.php` (pełny kod):**
-
-```php
-<?php
-function etykietaSali($numer, $pietro)
-{
-    if ($pietro === 0) {
-        return "Sala " . $numer . ", parter";
-    }
-    return "Sala " . $numer . ", piętro " . $pietro;
-}
-echo etykietaSali("32", 0) . PHP_EOL;
-echo etykietaSali("205", 2) . PHP_EOL;
-```
-
-Wyniki to `Sala 32, parter` i `Sala 205, piętro 2` w osobnych wierszach.
-Zmianę nazwy parteru wykonasz teraz w jednym miejscu.
+Przywróć `return $cena + $doplata;`.
+Wykonaj `$oplata = cenaCalkowita(72000, 1000);`, a dopiero w sekcji `echo $oplata;`.
+Wynik 73000 jest w jednym miejscu.
 
 </details>
 
-## Zadanie. Czy grupa się zmieści?
+## Ćwiczenie. Własna decyzja zamiast skopiowanych warunków
 
-Do wycieczki trzeba przypisać salę.
-W `C:\2026PHP\miejsca-test.php` napisz funkcję `miesciSie($uczniowie, $miejsca)`, która zwraca `true` lub `false`, niczego nie wypisując.
-Sprawdź pary `27, 28`, `28, 28` i `29, 28` przez `var_dump()` poza funkcją.
-Uruchom `php miejsca-test.php`.
-Zaliczenie: rozstrzygasz także przypadek, w którym nie zostaje ani jedno wolne miejsce, i uzasadniasz użyty operator.
+Wejście: punkty 19, 20, 21.
+Napisz funkcję `maProg($punkty)`, zwracającą informację, czy osiągnięto co najmniej 20.
+Zaliczenie: trzy testy dają odpowiednio nie, tak, tak.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Brak wolnego miejsca nie jest tym samym co brak miejsca dla jednego ucznia.
+Funkcja może zwrócić wynik porównania.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-**Plik `miejsca-test.php` (pełny kod):**
-
+Funkcja zwraca wartość logiczną, nie gotowy akapit.
+Dla 19 otrzymasz `false`, dla 20 i 21 `true`.
+Zapis `warunek ? "tak" : "nie"` wybiera pierwszy napis, gdy warunek jest prawdziwy, a drugi w przeciwnym razie.
+To skrót znanego wyboru if/else.
 ```php
 <?php
-function miesciSie($uczniowie, $miejsca)
-{
-    return $uczniowie <= $miejsca;
-}
-var_dump(miesciSie(27, 28));
-var_dump(miesciSie(28, 28));
-var_dump(miesciSie(29, 28));
+function maProg($punkty) { return $punkty >= 20; }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><?php foreach ([19,20,21] as $punkty) { echo "<p>" . $punkty . ": " . (maProg($punkty) ? "tak" : "nie") . "</p>"; } ?></section>
+</body></html>
 ```
 
-Kolejne wyniki to `bool(true)`, `bool(true)` i `bool(false)`.
-Równość też oznacza, że cała grupa się mieści, dlatego używamy `<=`.
-
 </details>
-
-Na koniec zamień `return` na `echo` w funkcji `podwoj` z ćwiczenia 1.
-Przed uruchomieniem przewidź oddzielnie to, co funkcja wypisze, i to, co otrzyma `$wynik`.
-Porównaj z wcześniejszym doświadczeniem z `var_dump()` i przywróć poprawną wersję.
-Zapisz własnym zdaniem, dlaczego wynik zwrócony można wykorzystać więcej niż raz.

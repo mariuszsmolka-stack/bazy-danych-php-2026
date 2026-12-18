@@ -6,7 +6,7 @@ title: "Ranking turystów - sprawdzian samodzielności"
 
 # Ranking turystów - sprawdzian samodzielności
 
-**To nie jest kolejna lekcja.**
+To krótki punkt kontrolny odczytu i GET, nie jedna z dwóch pełnych prób końcowych.
 
 **Nie poznajesz nowych instrukcji. Sprawdzasz, czy umiesz wykorzystać to, czego już się nauczyłeś.**
 
@@ -34,11 +34,25 @@ Jeśli turysty nie ma w bazie, wyświetl informację o braku rekordu. Dodaj moż
 
 Nie dodawaj zdjęć, CSS, formularzy, JavaScript, klas PHP ani nowych bibliotek.
 
+Dostajesz gotowe polecenia, nie tworzysz tutaj SQL:
+
+```sql
+SELECT idTurysta,nick,punkty FROM turysci WHERE punkty>=20 ORDER BY punkty DESC,idTurysta ASC
+```
+
+```sql
+SELECT nick,punkty FROM turysci WHERE idTurysta=?
+```
+
+[Pobierz gotowy szkielet obu stron]({{ '/12-php-inf03/pliki/ranking.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\kurs-php`; uzupełniasz tylko PHP.
+W rozwiązaniu karty użyj poznanych parametrów, nie łączenia wejścia z napisem polecenia.
+
 ## Sprawdź swoje decyzje
 
 Zaznacz pola w swojej kopii materiału po zakończeniu pracy:
 
-- [ ] Czy sam napisałem zapytanie SQL?
+- [ ] Czy poprawnie przekazałem gotowe polecenie do mysqli?
 - [ ] Czy potrafię wyjaśnić wybór pętli?
 - [ ] Czy wiem, skąd pochodzi `id` w linku?
 - [ ] Czy potrafię odczytać jeden rekord?
@@ -62,7 +76,7 @@ Zaznacz pola w swojej kopii materiału po zakończeniu pracy:
 <details class="lesson-hint" markdown="1">
 <summary>Podpowiedź 1 - Od czego zacząć?</summary>
 
-Najpierw ustal, jakie dane są potrzebne na każdej stronie. Sprawdź własne zapytanie w phpMyAdmin. Dopiero potem napisz kod PHP.
+Najpierw ustal, jakie dane są potrzebne na każdej stronie. Użyj gotowego polecenia podanego poniżej. Dopiero potem napisz kod PHP.
 
 Jeśli utkniesz, wróć do lekcji o tabeli z rekordów oraz o wyborze jednego rekordu przez adres.
 
@@ -178,8 +192,14 @@ if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
     exit("Nie udało się ustawić kodowania.");
 }
 
-$zapytanie = "SELECT nick, punkty FROM turysci WHERE idTurysta = " . $idTurysta;
-$wynik = mysqli_query($polaczenie, $zapytanie);
+$polecenie = mysqli_prepare($polaczenie, "SELECT nick,punkty FROM turysci WHERE idTurysta=?");
+if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania."); }
+if (!mysqli_stmt_bind_param($polecenie, "i", $idTurysta) || !mysqli_stmt_execute($polecenie)) {
+    mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wykonania.");
+}
+$wynik = mysqli_stmt_get_result($polecenie);
+if ($wynik === false) { mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wyniku."); }
+mysqli_stmt_close($polecenie);
 if (!$wynik) {
     mysqli_close($polaczenie);
     exit("Nie udało się wykonać zapytania.");

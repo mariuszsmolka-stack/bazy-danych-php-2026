@@ -6,6 +6,10 @@ title: Wykonanie zapytań SQL w PHP
 
 # Wykonanie zapytań SQL w PHP
 
+To materiał uzupełniający zachowany pod dotychczasowym adresem.
+Pełna kolejność pracy jest w [ścieżce PHP do INF.03]({{ '/12-php-inf03/' | relative_url }}).
+
+
 W powiązanym materiale SQL uruchamialiśmy cztery zapytania w phpMyAdmin. Teraz wykonamy je w PHP i obejrzymy wyniki.
 
 Użyjemy bazy `Islandia`, XAMPP i VS Code. Nie zmieniamy bazy ani jej danych.

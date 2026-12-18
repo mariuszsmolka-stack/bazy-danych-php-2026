@@ -6,6 +6,10 @@ title: "PHP generuje HTML"
 
 # PHP generuje HTML
 
+To materiał uzupełniający zachowany pod dotychczasowym adresem.
+Pełna kolejność pracy jest w [ścieżce PHP do INF.03]({{ '/12-php-inf03/' | relative_url }}).
+
+
 Chcemy wyświetlić tekst na stronie, ale tworzyć go w programie PHP. Użyjemy znanej już instrukcji `echo`.
 
 ## 1. Uruchom plik PHP

@@ -9,6 +9,10 @@ Zanim cokolwiek trafi do bazy, sprawdzimy samą podróż napisu z przeglądarki 
 Znasz już link z parametrem `GET` i wyświetlanie danych w HTML.
 Teraz wyślesz wartość z formularza i oddzielisz jej odczyt, ocenę i wyświetlenie.
 
+Dostajesz kompletne formularze i układ strony.
+Nie pisz HTML od początku i nie zmieniaj wyglądu.
+Pracujesz nad odczytem, walidacją i umieszczeniem wyniku.
+
 ## Najpierw zobacz, co wysyła formularz
 
 Włącz Apache w XAMPP.
@@ -207,7 +211,8 @@ Reguła dopuszcza 1-10 znaków z podanego zestawu, a nie każdy krótki napis.
 ## Zadanie. Popraw jedno pole bez utraty drugiego
 
 Dyżurny pomylił liczbę miejsc, ale numer sali wpisał dobrze.
-Utwórz `C:\xampp\htdocs\zs5-php\miejsca.php` z polami `numer_sali` i `miejsca`.
+Pobierz [gotowy formularz miejsc]({{ '/12-php-inf03/pliki/miejsca.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\zs5-php` i uzupełnij PHP w `miejsca.php`; oba pola i układ są gotowe.
 Numer sprawdzaj według poznanej reguły, liczbę miejsc jako liczbę całkowitą 1-40.
 Nie dodawaj kolumny do bazy; ta strona niczego nie zapisuje.
 Po błędzie pokaż przy danym polu, co poprawić, oraz odtwórz oba wpisane napisy bezpiecznie w HTML.
@@ -288,4 +293,4 @@ Osobne komunikaty pozwalają poprawić dokładnie to, co jest błędne.
 </details>
 
 Zapisz jedną różnicę między walidacją a bezpiecznym wyświetlaniem.
-W następnej lekcji dojdzie trzeci mechanizm: przekazywanie wartości osobno do SQL.
+W następnej lekcji połączysz kilka pól i wybór z listy z obliczeniem, nadal bez bazy.

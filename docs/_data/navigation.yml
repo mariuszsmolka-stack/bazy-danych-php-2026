@@ -133,96 +133,110 @@ sections:
   related:
   - title: 30 zadań z odczytu danych - materiał ścieżki SQL
     url: 10-projekt-bazy/07-zbior-zadan-select.md
-- title: PHP - od pierwszego skryptu do aplikacji
+- title: PHP do INF.03
   url: index.md#php-od-pierwszego-skryptu-do-aplikacji
   lessons:
+  - title: PHP do INF.03 - zacznij tutaj
+    url: 12-php-inf03/index.md
+    part: Pierwszy skrypt w przeglądarce
   - title: Podstawy PHP i pierwsze tablice
     url: 01-podstawy-php/01-podstawy-php.md
-    part: Podstawy PHP
+    part: Pierwszy skrypt w przeglądarce
   - title: Własne funkcje w PHP
     url: 01-podstawy-php/02-wlasne-funkcje.md
-    part: Podstawy PHP
-    related:
-    - title: 'Przed dalszą pracą: szkielet HTML potrzebny w przykładach (materiał dodatkowy)'
-      url: 06-html-css-dodatkowe/01-html-portal-islandii.md
+    part: Pierwszy skrypt w przeglądarce
   - title: Odczytywanie danych z bazy Islandia
     url: 02-php-i-mariadb/01-odczyt-danych.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: Wykonanie zapytań SQL w PHP
-    url: 03-zapytania-inf03/02-wyniki-zapytan-w-php.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: PHP generuje HTML
-    url: 05-php-i-html/01a-php-tworzy-html.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+    part: Dane z bazy trafiają na stronę
   - title: Lista danych z MariaDB
     url: 05-php-i-html/01b-php-lista-z-bazy.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+    part: Dane z bazy trafiają na stronę
   - title: Tabela danych z MariaDB
     url: 05-php-i-html/01c-php-tabela-z-bazy.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: Podstawy GET
-    url: 05-php-i-html/02a-get-podstawy.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: Rekord z MariaDB
-    url: 05-php-i-html/02b-get-rekord-z-bazy.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: Linki do rekordów
-    url: 05-php-i-html/02c-get-linki-do-rekordow.md
-    part: PHP i MariaDB oraz obsługa danych z przeglądarki
-  - title: Formularz HTML, POST i walidacja
-    url: 11-php-formularze-i-zapis/01-formularz-post.md
-    part: Formularze i zapis danych w PHP
-  - title: Zapytania parametryzowane w mysqli
-    url: 11-php-formularze-i-zapis/02-zapytania-parametryzowane.md
-    part: Formularze i zapis danych w PHP
-  - title: Sesja PHP i pamięć między żądaniami
-    url: 11-php-formularze-i-zapis/02a-sesja-php.md
-    part: Formularze i zapis danych w PHP
-  - title: Dodawanie rekordu z formularza
-    url: 11-php-formularze-i-zapis/03-dodawanie-rekordu.md
-    part: Formularze i zapis danych w PHP
-  - title: Edycja wybranego rekordu
-    url: 11-php-formularze-i-zapis/04-edycja-rekordu.md
-    part: Formularze i zapis danych w PHP
-  - title: Usuwanie rekordu z potwierdzeniem
-    url: 11-php-formularze-i-zapis/05-usuwanie-rekordu.md
-    part: Formularze i zapis danych w PHP
-  - title: Podział programu na pliki i zadanie końcowe
-    url: 11-php-formularze-i-zapis/06-podzial-na-pliki-i-projekt.md
-    part: Formularze i zapis danych w PHP
-  id: php
-  prerequisites: Na początku przyda się znajomość podstaw Pythona. Przed połączeniem z MariaDB poznaj SELECT i podstawowy
-    szkielet HTML.
-  database: Podstawy, funkcje i pierwszy formularz są bez bazy. Odczyt ćwiczysz na Islandii, a zapis na osobnej kopii uczniowie_ZS5_php.
-  description: Własne funkcje, odczyt przez mysqli, formularze, walidacja i sesje, dodawanie, edycja oraz usuwanie danych.
-- title: Projekt i sprawdziany
-  url: index.md#projekt-i-sprawdziany
-  lessons:
-  - title: Od zadania do programu - plan pracy
-    url: 07-projekt-inf03/01-jak-zaplanowac-zadanie.md
-    part: Od planu do samodzielnego rozwiązania
-  - title: Od SELECT do nazw obiektów
-    url: 07-projekt-inf03/10a-nazwy-z-bazy.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Dane z bazy trafiają na stronę
   - title: Jedna nazwa pliku, jedno zdjęcie
     url: 07-projekt-inf03/10b-jedno-zdjecie.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Dane z bazy trafiają na stronę
   - title: Galeria zdjęć z pętli
     url: 07-projekt-inf03/10c-galeria-w-petli.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Dane z bazy trafiają na stronę
+  - title: Podstawy GET
+    url: 05-php-i-html/02a-get-podstawy.md
+    part: Kliknięcie prowadzi do rekordu
+  - title: Rekord z MariaDB
+    url: 05-php-i-html/02b-get-rekord-z-bazy.md
+    part: Kliknięcie prowadzi do rekordu
+  - title: Linki do rekordów
+    url: 05-php-i-html/02c-get-linki-do-rekordow.md
+    part: Kliknięcie prowadzi do rekordu
   - title: Zdjęcie jako link do obiektu
     url: 07-projekt-inf03/10d-zdjecia-jako-linki.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Kliknięcie prowadzi do rekordu
   - title: Od zdjęcia do szczegółów obiektu
     url: 07-projekt-inf03/10e-strona-szczegolow.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Kliknięcie prowadzi do rekordu
+  - title: Formularz HTML, POST i walidacja
+    url: 11-php-formularze-i-zapis/01-formularz-post.md
+    part: Formularz zmienia zachowanie strony
+  - title: Wybór, obliczenie i dwa formularze
+    url: 12-php-inf03/04-formularze-i-obliczenia.md
+    part: Formularz zmienia zachowanie strony
+  - title: Formularz zapisuje dane
+    url: 12-php-inf03/05-formularz-zapisuje.md
+    part: Formularz zapisuje dane
+  - title: Od zadania do programu - plan pracy
+    url: 07-projekt-inf03/01-jak-zaplanowac-zadanie.md
+    part: Kilka skryptów tworzy witrynę
+  - title: Islandia - dwie strony i wspólne listy
+    url: 12-php-inf03/06-arkusz-islandia.md
+    part: Kilka skryptów tworzy witrynę
+  - title: Samochody - cena i dwa miejsca wyniku
+    url: 12-php-inf03/07-arkusz-samochody.md
+    part: Kilka skryptów tworzy witrynę
+  - title: Gry - dwa formularze i zapis
+    url: 12-php-inf03/08-arkusz-gry.md
+    part: Kilka skryptów tworzy witrynę
   - title: Ranking turystów - sprawdzian samodzielności
     url: 07-projekt-inf03/sprawdzian-samodzielnosci.md
-    part: Od planu do samodzielnego rozwiązania
+    part: Kilka skryptów tworzy witrynę
+  - title: Sprawdzian autorski - odczyt i obliczenie
+    url: 12-php-inf03/09-sprawdzian-odczyt.md
+    part: Kilka skryptów tworzy witrynę
+  - title: Sprawdzian autorski - formularz i zapis
+    url: 12-php-inf03/10-sprawdzian-zapis.md
+    part: Kilka skryptów tworzy witrynę
+  id: php
+  prerequisites: Znasz proste działania i warunki. Dostajesz gotowy szkielet, import i zapytania; nie musisz przechodzić
+    ścieżki SQL ani HTML/CSS.
+  database: Bez bazy na początku, potem niezmieniona Islandia; osobne kopie do zapisu. Trzy przypadki używają oryginalnych
+    importów.
+  description: 'Jedna droga przez sześć etapów: od skryptu w przeglądarce do dwóch samodzielnych sprawdzianów PHP.'
+- title: Rozszerzenia PHP
+  url: index.md#projekt-i-sprawdziany
+  lessons:
+  - title: Zapytania parametryzowane w mysqli
+    url: 11-php-formularze-i-zapis/02-zapytania-parametryzowane.md
+    part: Rozszerzenia aplikacji szkolnej
+  - title: Sesja PHP i pamięć między żądaniami
+    url: 11-php-formularze-i-zapis/02a-sesja-php.md
+    part: Rozszerzenia aplikacji szkolnej
+  - title: Dodawanie rekordu z formularza
+    url: 11-php-formularze-i-zapis/03-dodawanie-rekordu.md
+    part: Rozszerzenia aplikacji szkolnej
+  - title: Edycja wybranego rekordu
+    url: 11-php-formularze-i-zapis/04-edycja-rekordu.md
+    part: Rozszerzenia aplikacji szkolnej
+  - title: Usuwanie rekordu z potwierdzeniem
+    url: 11-php-formularze-i-zapis/05-usuwanie-rekordu.md
+    part: Rozszerzenia aplikacji szkolnej
+  - title: Podział programu na pliki i zadanie końcowe
+    url: 11-php-formularze-i-zapis/06-podzial-na-pliki-i-projekt.md
+    part: Rozszerzenia aplikacji szkolnej
   id: projekt
-  prerequisites: Znasz SQL, połączenie mysqli, wyświetlanie danych w HTML i parametr GET.
-  database: Islandia - ten sam import co w ścieżce PHP, bez zmieniania danych z arkusza.
-  description: Plan pracy nad INF.03 i kolejne etapy portalu Islandii, zakończone samodzielnym sprawdzianem.
+  prerequisites: Znasz podstawową ścieżkę PHP, formularze i parametry.
+  database: Osobna kopia uczniowie_ZS5_php według pierwszej lekcji rozszerzeń.
+  description: Sesje, szkolny formularz zapisu, edycja, usuwanie oraz podział programu na pliki. To rozszerzenia
+    poza obowiązkową drogą do prób PHP.
 extras:
 - title: Organizacja i przygotowanie danych
   url: index.md#materialy-dodatkowe
@@ -251,6 +265,12 @@ extras:
     url: 05-php-i-html/02-get-parametry-url.md
   - title: Galeria zdjęć - pełny przykład
     url: 07-projekt-inf03/02-galeria-z-bazy.md
+  - title: Wykonanie zapytań SQL w PHP
+    url: 03-zapytania-inf03/02-wyniki-zapytan-w-php.md
+  - title: PHP generuje HTML
+    url: 05-php-i-html/01a-php-tworzy-html.md
+  - title: Od SELECT do nazw obiektów
+    url: 07-projekt-inf03/10a-nazwy-z-bazy.md
 - title: HTML/CSS i ściągi
   url: index.md#materialy-dodatkowe
   lessons:
@@ -279,13 +299,27 @@ databases:
   purpose: 'Projekt szkolnej bazy: tworzenie tabel i pierwsze INSERT. Struktura i dane z lekcji projektu; utf8mb4_polish_ci.'
   url: 10-projekt-bazy/02-uczniowie-zs5-insert.md#dwa-alternatywne-pliki-do-pobrania
 - name: uczniowie_ZS5_lab
-  purpose: Osobna kopia do prób reguł, relacji, UPDATE oraz kont i uprawnień. Import kompletnego zestawu tylko do pustej kopii.
+  purpose: Osobna kopia do prób reguł, relacji, UPDATE oraz kont i uprawnień. Import kompletnego zestawu tylko do
+    pustej kopii.
   url: 10-projekt-bazy/03-ograniczenia.md#przygotuj-osobne-laboratorium
 - name: uczniowie_ZS5_cwiczenia
   purpose: Osobny, rozszerzony zestaw do 30 zadań SELECT, JOIN, grupowania i UNION. Własny plik uczniowie_ZS5-cwiczenia-select.sql;
     nie łącz go z innymi importami.
   url: 10-projekt-bazy/07-zbior-zadan-select.md#przygotuj-bazę-do-ćwiczeń
 - name: uczniowie_ZS5_php
-  purpose: Lokalna kopia do lekcji zapisu z PHP. Załóż pustą bazę i zaimportuj uczniowie_ZS5-komplet.sql według instrukcji
-    z lekcji. Nie zmieniaj Islandii ani wcześniejszych kopii.
+  purpose: Lokalna kopia do lekcji zapisu z PHP. Załóż pustą bazę i zaimportuj uczniowie_ZS5-komplet.sql według
+    instrukcji z lekcji. Nie zmieniaj Islandii ani wcześniejszych kopii.
   url: 11-php-formularze-i-zapis/02-zapytania-parametryzowane.md#przygotuj-bazę-i-konto
+- name: Islandia_php
+  purpose: Osobna kopia niezmienionego baza1.sql do podstawowego formularza zapisu; nie zastępuje bazy Islandia.
+  url: 12-php-inf03/05-formularz-zapisuje.md
+- name: Islandia_sprawdzian
+  purpose: Świeża kopia baza1.sql tylko do autorskiego sprawdzianu formularza i zapisu.
+  url: 12-php-inf03/10-sprawdzian-zapis.md
+- name: samochody
+  purpose: Oryginalny import ze stycznia 2026 do przypadku z obliczeniem ceny i dwoma losowymi rekordami.
+  url: 12-php-inf03/07-arkusz-samochody.md
+- name: gry
+  purpose: Osobny, świeży import z czerwca 2025 do przypadku z dwoma formularzami; próby dodawania zmieniają tylko
+    tę kopię.
+  url: 12-php-inf03/08-arkusz-gry.md

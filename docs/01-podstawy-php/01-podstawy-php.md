@@ -1,866 +1,203 @@
 ---
-title: Podstawy PHP i pierwsze tablice
+title: "Podstawy PHP i pierwsze tablice"
 ---
 
+<a id="1-php-a-python---co-już-potrafimy"></a>
+<a id="32-rozszerzenie-php"></a>
+<a id="33-wskazanie-pliku-phpexe-w-vs-code"></a>
+<a id="6-tablice-indeksowane"></a>
+<a id="8-komentarze-w-php"></a>
+<a id="9-tablice-asocjacyjne"></a>
+<a id="91-tablica-w-php"></a>
 <a id="lekcja-1---podstawy-php-i-pierwsze-tablice"></a>
 
 # Podstawy PHP i pierwsze tablice
 
-Znasz już podstawy Pythona: zmienne, warunki, pętle i listy. Teraz poznasz PHP. Zobaczysz, jak zapisać podobne programy w nowym języku.
+Strona wycieczki ma wypisać nazwę i opłatę z gotowych danych.
+Najpierw uruchomisz PHP, bez bazy i formularzy.
+Znasz już proste działania i warunki z wcześniejszego programowania.
 
-Każdy przykład uruchomisz samodzielnie na komputerze z Windows. Użyjesz XAMPP, Visual Studio Code i PowerShella. Na tej lekcji poznasz też tablice. Zanim połączymy się z bazą danych, nauczymy się pisać własne funkcje.
+<a id="2-katalog-projektu-i-pierwszy-plik"></a>
+<a id="ćwiczenie-1"></a>
+<a id="3-konfiguracja-visual-studio-code"></a>
+<a id="31-otwarcie-projektu"></a>
+<a id="34-uruchomienie-programu-w-terminalu"></a>
+<a id="35-uruchamianie-przez-przeglądarkę"></a>
+<a id="4-zmienne-tekst-i-warunki"></a>
+<a id="41-zmienne---porównanie-z-pythonem"></a>
+<a id="42-łączenie-tekstów"></a>
+<a id="43-instrukcja-if"></a>
+<a id="5-pętla-for"></a>
+<a id="jak-czytać-instrukcję-for"></a>
+<a id="ćwiczenie-2---liczby-podzielne-przez-3"></a>
+<a id="ile-elementów-znajduje-się-w-tablicy"></a>
+<a id="7-pętla-foreach"></a>
+<a id="ćwiczenie-3---suma-i-średnia-ocen"></a>
+<a id="komentarz-jednoliniowy"></a>
+<a id="komentarz-wieloliniowy"></a>
+<a id="92-zmiana-wartości-istniejącego-klucza"></a>
+<a id="93-dodawanie-nowego-elementu"></a>
+<a id="94-usuwanie-elementu"></a>
+<a id="ćwiczenie-4---turysta"></a>
+<a id="10-echo-print_r-i-var_dump"></a>
+<a id="101-echo---pojedyncza-wartość"></a>
+<a id="102-print_r---zawartość-całej-tablicy"></a>
+<a id="103-var_dump---wartości-i-typy-danych"></a>
+<a id="ćwiczenie-5---porównanie-wyników"></a>
+<a id="11-array_slice---pobieranie-fragmentu-tablicy"></a>
+<a id="111-przykład-z-tablicą-asocjacyjną"></a>
+<a id="112-czy-array_slice-zmienia-oryginalną-tablicę"></a>
+<a id="czy-trzeba-dobrze-znać-array_slice"></a>
+<a id="ćwiczenie-6---fragment-tablicy"></a>
+<a id="12-typowe-błędy-początkujących"></a>
+<a id="brak-średnika"></a>
+<a id="brak-znaku--przed-nazwą-zmiennej"></a>
+<a id="próba-wyświetlenia-całej-tablicy-przez-echo"></a>
+<a id="odczytanie-usuniętego-klucza"></a>
+<a id="13-podsumowanie-lekcji"></a>
+<a id="najważniejsze-polecenia-i-konstrukcje"></a>
+<a id="14-co-będzie-dalej"></a>
 
-Kompletny plik PHP zaczynamy od `<?php`. Krótsze przykłady bez tego znacznika dopisujemy w już otwartym bloku PHP.
+## Uruchom przez serwer
 
-## 1. PHP a Python - co już potrafimy?
+Włącz Apache w XAMPP.
+[Pobierz gotowy szkielet]({{ '/12-php-inf03/pliki/pierwszy-skrypt.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\pierwszy-skrypt`.
+Nie zmieniaj przygotowanego wyglądu.
+Otwieraj `http://localhost/pierwszy-skrypt/strona.php`.
 
-W PHP wykonujemy podobne operacje jak w Pythonie. Zapisujemy je jednak inaczej.
+Otwarcie pliku przez `file:///C:/...` omija PHP.
+Żądanie na `localhost` trafia do Apache, który uruchamia PHP i odsyła wynik.
+W „Wyświetl źródło strony” zobaczysz wynikowe znaczniki, nie kod pomiędzy `<?php` a `?>`.
+Na GitHub Pages czytasz lekcję, a program uruchamiasz lokalnie.
 
-PHP możemy uruchamiać na dwa sposoby:
+## Jeden wynik w gotowym miejscu
 
-- W terminalu - interpreter PHP uruchamia plik i pokazuje wynik. Interpreter to program, który wykonuje kod PHP. Tak będziemy uczyć się składni.
-- Przez serwer Apache - przeglądarka otwiera stronę. Apache uruchamia PHP i odsyła wynik. Ten sposób przyda się później przy formularzach.
-
-Prosty schemat:
-
-```text
-Plik .php => interpreter PHP => wynik w terminalu
-
-Przeglądarka => Apache w XAMPP => PHP => wynik w przeglądarce
-```
-
-Do uruchomienia PHP w terminalu nie trzeba włączać Apache. Aby zobaczyć wynik w przeglądarce przez `localhost`, uruchom Apache w panelu XAMPP.
-
-## 2. Katalog projektu i pierwszy plik
-
-Utwórz katalog:
-
-```text
-C:\xampp\htdocs\kurs-php
-```
-
-W katalogu utwórz plik `index.php`.
-
-Zapisz w nim:
+Zastąp `strona.php` poniższym kompletnym przykładem.
+Szkielet jest dostarczony; interesuje nas wpisanie wartości do sekcji `wynik`.
 
 ```php
 <?php
-$imie = "Anna";
-$wiek = 18;
-
-echo "Witaj $imie!\n";
-
-if ($wiek >= 18) {
-    echo "Jesteś osobą pełnoletnią.\n";
-}
-```
-
-Program zapisuje imię i wiek. Następnie wypisuje powitanie. Jeśli wiek wynosi co najmniej 18 lat, wypisuje też drugi komunikat.
-
-Zmienna `$wiek` przechowuje liczbę `18`. Pozostałe elementy kodu znaczą:
-
-- `<?php` - początek kodu PHP.
-- `$imie`, `$wiek` - zmienne. Ich nazwy zaczynają się od `$`.
-- `=` - przypisanie wartości do zmiennej.
-- `;` - zakończenie instrukcji.
-- `echo` - wypisanie wartości.
-- `if` - sprawdzenie warunku.
-- `{` i `}` - początek i koniec bloku instrukcji.
-- `\n` - nowy wiersz w terminalu, jeśli znajduje się w tekście zapisanym w podwójnych cudzysłowach.
-
-Gdy plik zawiera tylko kod PHP, nie umieszczamy na końcu znacznika `?>`. Jeśli w pliku jest też HTML, ten znacznik pozwala zakończyć fragment PHP.
-
-### Ćwiczenie 1
-
-Zmień wartość `$wiek` na `16`. Uruchom program ponownie. Sprawdź, czy komunikat o pełnoletności nadal się pojawia, i wyjaśnij dlaczego.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź</summary>
-
-Sprawdź wartość warunku `$wiek >= 18` po zmianie wieku. Które instrukcje są wewnątrz bloku `if`?
-
-</details>
-
-## 3. Konfiguracja Visual Studio Code
-
-### 3.1. Otwarcie projektu
-
-- Otwórz Visual Studio Code.
-- Wybierz `File => Open Folder`.
-- Wskaż `C:\xampp\htdocs\kurs-php`.
-- Otwórz plik `index.php`.
-
-Po otwarciu folderu zobaczysz pliki ćwiczeniowe po lewej stronie edytora.
-
-### 3.2. Rozszerzenie PHP
-
-- Otwórz panel rozszerzeń za pomocą `Ctrl + Shift + X`.
-- Wyszukaj `PHP Intelephense`.
-- Zainstaluj rozszerzenie autorstwa Bena Mewburna.
-
-Rozszerzenie podpowiada nazwy i wskazuje część błędów. Ułatwia też poruszanie się po plikach. Do uruchamiania programów nadal potrzebujesz PHP z XAMPP.
-
-### 3.3. Wskazanie pliku `php.exe` w VS Code
-
-- Naciśnij `Ctrl + Shift + P`.
-- Uruchom polecenie `Preferences: Open User Settings (JSON)`.
-- Otworzy się plik `settings.json` z ustawieniami VS Code. W typowej instalacji Windows jest w katalogu `%APPDATA%\Code\User\settings.json`.
-
-Dodaj ustawienie:
-
-```json
-{
-    "php.validate.executablePath": "C:/xampp/php/php.exe"
-}
-```
-
-Jeśli w pliku są już inne ustawienia, dopisz tylko `"php.validate.executablePath"`. Nie usuwaj pozostałych ustawień. Oddziel je przecinkami zgodnie ze składnią JSON.
-
-VS Code musi wiedzieć, gdzie znajduje się PHP. Dlatego podajemy ścieżkę do `php.exe`. Dzięki temu edytor może sprawdzać składnię kodu.
-
-To ustawienie nie uruchamia Apache ani programu PHP. Nie włącza też debugowania przez Xdebug.
-
-Później możesz umieścić to ustawienie w pliku `.vscode/settings.json` w folderze projektu. Wtedy będzie działać tylko w tym projekcie. Tutaj ustawiamy je dla całego VS Code.
-
-### 3.4. Uruchomienie programu w terminalu
-
-- Otwórz `Terminal => New Terminal`.
-- Terminal to okno, w którym wpisujesz polecenia. Sprawdź, czy wskazuje katalog `C:\xampp\htdocs\kurs-php`.
-- Wpisz:
-
-```powershell
-C:\xampp\php\php.exe index.php
-```
-
-Oczekiwany wynik przy wartości `$wiek = 18`:
-
-```text
-Witaj Anna!
-Jesteś osobą pełnoletnią.
-```
-
-Możesz również użyć:
-
-```powershell
-& "C:\xampp\php\php.exe" index.php
-```
-
-Znak `&` uruchamia program wskazany w cudzysłowie. W pierwszym poleceniu ścieżka nie ma spacji i nie jest ujęta w cudzysłów, więc `&` nie jest potrzebny.
-
-Przydatne polecenia:
-
-```powershell
-C:\xampp\php\php.exe -v
-C:\xampp\php\php.exe -l index.php
-```
-
-- `-v` - pokazuje wersję PHP.
-- `-l` - sprawdza składnię pliku, ale nie wykonuje programu.
-
-Po zmianie kodu zapisuj plik przez `Ctrl + S` i ponownie uruchamiaj polecenie w terminalu.
-
-### 3.5. Uruchamianie przez przeglądarkę
-
-- W panelu XAMPP uruchom `Apache`.
-- Otwórz adres `http://localhost/kurs-php/index.php`.
-
-Apache uruchamia kod PHP na serwerze. Przeglądarka pokazuje wynik, a nie kod źródłowy PHP.
-
-Znak `\n` tworzy nowy wiersz tekstu w terminalu. W przeglądarce może nie dać widocznego przejścia do nowej linii. Później użyjemy do tego HTML.
-
-Do tych ćwiczeń wystarczy terminal VS Code. Nie trzeba ustawiać skrótu `Ctrl + F5` ani debugowania krokowego.
-
-## 4. Zmienne, tekst i warunki
-
-### 4.1. Zmienne - porównanie z Pythonem
-
-Zmienna `$wiek` przechowuje liczbę `18`. Zobacz, jak przypisanie wartości wygląda w obu językach.
-
-Python:
-
-```python
-imie = "Anna"
-wiek = 18
-print(imie)
-```
-
-PHP:
-
-```php
-<?php
-$imie = "Anna";
-$wiek = 18;
-
-echo $imie . "\n";
-```
-
-Różnice:
-
-- PHP wymaga znaku `$` przed nazwą zmiennej.
-- Instrukcję kończymy średnikiem `;`.
-- `echo` nie dodaje automatycznie nowego wiersza.
-
-### 4.2. Łączenie tekstów
-
-```php
-<?php
-$imie = "Anna";
-$wiek = 18;
-
-echo "Witaj " . $imie . "!\n";
-echo "Wiek: " . $wiek . "\n";
-```
-
-W PHP operator `.` łączy teksty. Nie mylimy go z `+`, który służy do działań arytmetycznych.
-
-Możemy też wstawić zmienną do ciągu zapisanego w podwójnych cudzysłowach:
-
-```php
-echo "Witaj $imie!\n";
-```
-
-### 4.3. Instrukcja `if`
-
-Python:
-
-```python
-if wiek >= 18:
-    print("Osoba pełnoletnia")
-```
-
-PHP:
-
-```php
-<?php
-$wiek = 18;
-
-if ($wiek >= 18) {
-    echo "Osoba pełnoletnia\n";
-} else {
-    echo "Osoba niepełnoletnia\n";
-}
-```
-
-Warunek zapisujemy w nawiasach `()`. Instrukcje wykonywane po spełnieniu warunku umieszczamy między `{` i `}`.
-
-## 5. Pętla `for`
-
-Pętla `for` pozwala wielokrotnie wykonywać instrukcje.
-
-Python:
-
-```python
-for liczba in range(1, 6):
-    print(liczba)
-```
-
-PHP:
-
-```php
-<?php
-for ($liczba = 1; $liczba <= 5; $liczba++) {
-    echo $liczba . "\n";
-}
-```
-
-Wynik:
-
-```text
-1
-2
-3
-4
-5
-```
-
-### Jak czytać instrukcję `for`?
-
-```text
-for (wartość początkowa; warunek; zmiana licznika)
-```
-
-W naszym przykładzie pętla najpierw ustawia licznik na `1`. Potem sprawdza warunek i wypisuje liczbę. Po każdym obiegu zwiększa licznik.
-
-Poszczególne części zapisu oznaczają:
-
-- `$liczba = 1` - zaczynamy od 1.
-- `$liczba <= 5` - wykonujemy pętlę, dopóki liczba nie przekroczy 5.
-- `$liczba++` - po każdym obiegu zwiększamy licznik o 1. Gdy osiągnie 6, pętla się zatrzyma.
-
-### Ćwiczenie 2 - liczby podzielne przez 3
-
-Sprawdź w pętli liczby od 1 do 20. Wypisz tylko te podzielne przez 3. Użyj operatora `%`, który zwraca resztę z dzielenia.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź</summary>
-
-W każdej iteracji pętli oblicz resztę z dzielenia bieżącej liczby przez 3. Zastanów się, jaka reszta oznacza podzielność.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Sprawdź wynik</summary>
-
-Oczekiwany wynik:
-
-```text
-3
-6
-9
-12
-15
-18
-```
-
-</details>
-
-## 6. Tablice indeksowane
-
-Tablica przechowuje wiele wartości pod jedną nazwą. Każdy element ma numer, czyli indeks. Taki zapis nazywamy tablicą indeksowaną.
-
-Python:
-
-```python
-liczby = [10, 20, 30, 40]
-print(liczby[0])
-```
-
-PHP:
-
-```php
-<?php
-$liczby = [10, 20, 30, 40];
-
-echo $liczby[0] . "\n";
-```
-
-W obu przykładach wynik to `10`. Indeks pierwszego elementu wynosi `0`.
-
-### Ile elementów znajduje się w tablicy?
-
-```php
-<?php
-$liczby = [10, 20, 30, 40];
-
-echo count($liczby) . "\n";
-```
-
-Wynik:
-
-```text
-4
-```
-
-Porównanie:
-
-- Python - `len(liczby)`.
-- PHP - `count($liczby)`.
-
-## 7. Pętla `foreach`
-
-`foreach` przechodzi po elementach tablicy po kolei. Nie trzeba samodzielnie zwiększać numeru elementu.
-
-Python:
-
-```python
-liczby = [10, 20, 30, 40]
-for liczba in liczby:
-    print(liczba)
-```
-
-PHP:
-
-```php
-<?php
-$liczby = [10, 20, 30, 40];
-
-foreach ($liczby as $liczba) {
-    echo $liczba . "\n";
-}
-```
-
-Wynik:
-
-```text
-10
-20
-30
-40
-```
-
-Najpierw `$liczba` ma wartość `10`, potem `20`. Kolejne wartości to `30` i `40`. Po ostatnim elemencie pętla się zatrzymuje.
-
-### Ćwiczenie 3 - suma i średnia ocen
-
-Utwórz tablicę:
-
-```php
-$oceny = [4, 5, 3, 5, 4, 2, 5];
-```
-
-Wykonaj po kolei:
-
-- Wyświetlić każdą ocenę za pomocą `foreach`.
-- Policzyć sumę ocen, dodając je w pętli.
-- Policzyć średnią na podstawie sumy oraz `count($oceny)`.
-- Wyświetlić średnią z dokładnością do dwóch miejsc po przecinku za pomocą `number_format()`.
-
-Nie używaj `array_sum()`. W tym ćwiczeniu sumę liczysz w pętli.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź</summary>
-
-Przed pętlą ustaw sumę na zero. W pętli dodawaj bieżącą ocenę. Średnią oblicz dopiero po zakończeniu pętli.
-
-Fragmenty, które możesz wykorzystać w odpowiednich miejscach:
-
-```php
-$suma = 0;
-$suma += $ocena;
-```
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Sprawdź wynik</summary>
-
-Oczekiwane podsumowanie:
-
-```text
-Suma ocen: 28
-Srednia: 4.00
-```
-
-</details>
-
-## 8. Komentarze w PHP
-
-Komentarz wyjaśnia kod, ale nie jest wykonywany przez PHP.
-
-### Komentarz jednoliniowy
-
-```php
-// Tworzymy tablicę ocen
-$oceny = [4, 5, 3, 5];
-```
-
-Możemy też dodać komentarz po instrukcji:
-
-```php
-$suma += $ocena; // Dodajemy kolejną ocenę
-```
-
-### Komentarz wieloliniowy
-
-```php
-/*
-Program oblicza średnią ocen.
-Opis może zajmować kilka wierszy.
-*/
-```
-
-PHP rozpoznaje również komentarze zaczynające się od `#`, podobnie jak Python. W tym kursie stosujemy `//` oraz `/* ... */`.
-
-W VS Code:
-
-- `Ctrl + /` - komentowanie lub odkomentowanie zaznaczonych wierszy.
-- `Shift + Alt + A` - dodawanie lub usuwanie komentarza blokowego.
-
-## 9. Tablice asocjacyjne
-
-W zwykłej tablicy szukamy elementu po numerze. Możemy też używać nazw, na przykład `nick` i `punkty`. Zobacz taki zapis w PHP:
-
-### 9.1. Tablica w PHP
-
-```php
-<?php
-$turysta = [
-    "nick" => "Ewa",
-    "punkty" => 23
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 20, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5]
 ];
-
-echo $turysta["nick"] . "\n";
-echo $turysta["punkty"] . "\n";
-```
-
-Wynik:
-
-```text
-Ewa
-23
-```
-
-Schemat zawartości tablicy:
-
-```text
-"nick"   => "Ewa"
-"punkty" => 23
-```
-
-- `nick` i `punkty` - klucze.
-- `Ewa` i `23` - wartości.
-- `=>` - znak łączący klucz z wartością przy tworzeniu elementu tablicy.
-
-To **tablica asocjacyjna**. Wartość odczytujemy po nazwie klucza, na przykład `$turysta["nick"]`. W tablicy indeksowanej używaliśmy zamiast tego numerów `0`, `1`, `2`.
-
-Podobny zapis znasz ze słownika (`dict`) w Pythonie:
-
-```python
-turysta = {
-    "nick": "Ewa",
-    "punkty": 23
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik">
+<?php
+foreach ($wycieczki as $wycieczka) {
+    $oplata = $wycieczka["cena"] + $wycieczka["doplata"];
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
 }
-
-print(turysta["nick"])
-print(turysta["punkty"])
+?>
+</section>
+</body></html>
 ```
 
-Ewa i jej 23 punkty występują w tabeli `turysci` z bazy `Islandia`. Tutaj wpisujemy te wartości ręcznie. Dane z bazy pobierzemy w lekcji o odczytywaniu danych z Islandii.
+Zmienna zaczyna się od `$`.
+`=` zapisuje wartość, a `.` łączy napisy.
+Tablica asocjacyjna ma nazwane pola, np. `cena`, zamiast samych pozycji.
+Zewnętrzna tablica przechowuje dwie wycieczki.
+`foreach` podstawia kolejną z nich do `$wycieczka`.
+`if` wybiera jeden komunikat.
+`echo` wpisuje tekst dokładnie tam, gdzie jest wykonywane.
+PHP nie przenosi wyniku automatycznie pod nagłówek czy formularz.
+Zapisz w notatce drogę ceny jednej wycieczki od pola tablicy do akapitu.
 
-### 9.2. Zmiana wartości istniejącego klucza
+**Typowe błędy:** otwieranie pliku z dysku, brak średnika, pomylenie `=` z porównaniem oraz wypisywanie przed początkiem właściwej sekcji.
 
-```php
-<?php
-$turysta = [
-    "nick" => "Ewa",
-    "punkty" => 23
-];
+## Ćwiczenie. Co rzeczywiście otrzymuje przeglądarka?
 
-$turysta["punkty"] = 30;
+Wejście: kompletny przykład i dwa adresy: `file:///.../strona.php` oraz `http://localhost/pierwszy-skrypt/strona.php`.
+Przewidź, który wykona PHP, a potem sprawdź źródło odpowiedzi.
+Zaliczenie: wskaż dwa akapity i wyjaśnij brak kodu PHP w odpowiedzi serwera.
 
-echo $turysta["punkty"] . "\n";
-```
-
-Wynik:
-
-```text
-30
-```
-
-Zmieniliśmy wartość z 23 na 30. Nazwa klucza `punkty` pozostała bez zmian.
-
-### 9.3. Dodawanie nowego elementu
-
-Aby dodać identyfikator turysty, wpisujemy:
-
-```php
-$turysta["idTurysta"] = 1;
-```
-
-Teraz tablica zawiera:
-
-```text
-"nick"       => "Ewa"
-"punkty"     => 30
-"idTurysta"  => 1
-```
-
-Jeśli klucz już istnieje, taki zapis zmienia jego wartość. Jeśli go nie ma, PHP dodaje nowy element.
-
-### 9.4. Usuwanie elementu
-
-W Pythonie możemy użyć `del`:
-
-```python
-del turysta["punkty"]
-```
-
-W PHP używamy `unset()`:
-
-```php
-unset($turysta["punkty"]);
-```
-
-Od tej chwili klucz `punkty` nie istnieje w tablicy. Próba odczytania go przez `$turysta["punkty"]` spowoduje ostrzeżenie `Undefined array key`.
-
-**Ważne:** Usuwamy element tablicy znajdującej się w pamięci programu. Nie usuwamy rekordu z MariaDB.
-
-### Ćwiczenie 4 - turysta
-
-Napisz program, który:
-
-- Utworzy tablicę `$turysta` z kluczami `nick` i `punkty`.
-- Zmieni liczbę punktów.
-- Doda klucz `idTurysta` o wartości 1.
-- Doda klucz `kraj` o wartości `Polska`.
-- Usunie klucz `kraj` za pomocą `unset()`.
-- Wyświetli wynik.
-
-<details class="lesson-hint" markdown="1">
+<details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Zapis `$turysta["klucz"] = wartość;` służy zarówno do dodawania, jak i zmieniania elementu. Po `unset()` sprawdź całą tablicę przez `print_r()`.
+Porównaj sposób otwarcia, zanim zmienisz kod.
 
 </details>
 
-## 10. `echo`, `print_r()` i `var_dump()`
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-Jedną wartość możesz wyświetlić przez `echo`. Całą tablicę obejrzysz przez `print_r()`. Jeśli chcesz też sprawdzić typy danych, użyj `var_dump()`.
-
-### 10.1. `echo` - pojedyncza wartość
-
-```php
-<?php
-$turysta = [
-    "nick" => "Ewa",
-    "punkty" => 23
-];
-
-echo $turysta["nick"] . "\n";
-echo $turysta["punkty"] . "\n";
-```
-
-`echo` dobrze nadaje się do wyświetlenia jednej wartości.
-
-Nie używamy go natomiast do oglądania całej tablicy:
-
-```php
-echo $turysta;
-```
-
-Taki zapis zgłasza ostrzeżenie `Array to string conversion` i wyświetla słowo `Array`, a nie poszczególne wartości.
-
-### 10.2. `print_r()` - zawartość całej tablicy
-
-```php
-print_r($turysta);
-```
-
-Wynik:
-
-```text
-Array
-(
-    [nick] => Ewa
-    [punkty] => 23
-)
-```
-
-`print_r()` pokazuje klucze i wartości. Dzięki temu możesz obejrzeć całą tablicę.
-
-### 10.3. `var_dump()` - wartości i typy danych
-
-```php
-var_dump($turysta);
-```
-
-W wyniku zobaczysz też typy danych. `nick` jest tekstem: `string(3) "Ewa"`. `punkty` są liczbą całkowitą: `int(23)`.
-
-Zapamiętaj:
-
-| Sposób | Kiedy używać? |
-| --- | --- |
-| `echo $turysta["nick"]` | Gdy potrzebujemy konkretnej wartości |
-| `print_r($turysta)` | Gdy chcemy obejrzeć całą tablicę |
-| `var_dump($turysta)` | Gdy chcemy dodatkowo sprawdzić typy danych |
-
-### Ćwiczenie 5 - porównanie wyników
-
-Utwórz tablicę z kluczami `nick`, `punkty` i `idTurysta`. Następnie:
-
-- Wyświetl samą nazwę turysty przez `echo`.
-- Wyświetl całą tablicę przez `print_r()`.
-- Wyświetl całą tablicę przez `var_dump()`.
-- Wyjaśnij, czym różnią się otrzymane wyniki.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź</summary>
-
-Do `echo` przekaż wartość spod jednego klucza. Do `print_r()` i `var_dump()` przekaż całą tablicę. Porównaj, które wywołanie pokazuje także typy danych.
+Tylko żądanie przez localhost uruchamia PHP.
+Źródło odpowiedzi zawiera `Gejzer: 20 zł, niższa opłata` oraz `Wodospad: 35 zł, wyższa opłata`.
+Są to wyniki `echo`, nie instrukcje dla przeglądarki.
 
 </details>
 
-## 11. `array_slice()` - pobieranie fragmentu tablicy
+## Ćwiczenie. Granica warunku
 
-To dalsze ćwiczenie z tablicami. `array_slice()` wybiera ich fragment. Zobacz przykład:
+Wejście: pierwszy wpis otrzymuje cenę `30` i dopłatę `0`.
+Przewidź opis i sprawdź go na stronie.
+Zaliczenie: cena równa granicy trafia do właściwej gałęzi.
 
-```php
-<?php
-$liczby = [10, 20, 30, 40, 50];
-
-$fragment = array_slice($liczby, 1, 2);
-print_r($fragment);
-```
-
-Wynik:
-
-```text
-Array
-(
-    [0] => 20
-    [1] => 30
-)
-```
-
-Czytamy to w następujący sposób:
-
-```text
-array_slice(tablica, pozycja_początkowa, liczba_elementów)
-```
-
-- `$liczby` - tablica źródłowa.
-- `1` - zaczynamy od elementu o indeksie 1, czyli od wartości 20.
-- `2` - bierzemy dwa elementy.
-
-### 11.1. Przykład z tablicą asocjacyjną
-
-```php
-<?php
-$turysta = [
-    "nick" => "Anna",
-    "punkty" => 23
-];
-
-$as = array_slice($turysta, 0, 1);
-
-foreach ($as as $wartosc) {
-    echo $wartosc . "\n";
-}
-```
-
-Wynik:
-
-```text
-Anna
-```
-
-Dlaczego tylko `Anna`?
-
-- `0` - zaczynamy od pierwszego elementu tablicy.
-- `1` - pobieramy jeden element.
-- `foreach` - wyświetla wartość tego jednego elementu.
-
-W przypadku tablic asocjacyjnych funkcja `array_slice()` domyślnie zachowuje klucze tekstowe. Klucze liczbowe są domyślnie numerowane ponownie.
-
-### 11.2. Czy `array_slice()` zmienia oryginalną tablicę?
-
-Nie. Zwraca nową tablicę zawierającą wybrany fragment.
-
-```php
-print_r($turysta); // Oryginalna tablica
-print_r($as);      // Tylko jeden element
-```
-
-### 11.3. Co zrobić, jeśli wynik pojawia się dwa razy?
-
-Sprawdź, czy nie wyświetlasz elementu dwa razy: przez `echo` i wewnątrz `foreach`.
-
-Samo `array_slice($turysta, 0, 1)` nie powoduje dwukrotnego wyświetlenia wartości. Ta funkcja przygotowuje fragment tablicy, ale niczego nie wypisuje.
-
-### Czy trzeba dobrze znać `array_slice()`?
-
-Na tej lekcji wystarczy rozumieć prosty przykład `array_slice()`. Najpierw utrwal:
-
-- `foreach` - przechodzenie przez elementy tablicy.
-- `count()` - liczenie elementów.
-- `unset()` - usuwanie wskazanego elementu.
-- `print_r()` - oglądanie zawartości tablicy.
-
-Później poznamy także sposób sprawdzania, czy określony klucz istnieje.
-
-### Ćwiczenie 6 - fragment tablicy
-
-Utwórz tablicę:
-
-```php
-$kolory = ["czerwony", "zielony", "niebieski", "żółty"];
-```
-
-Użyj `array_slice()`, aby wybrać `zielony` i `niebieski` do nowej tablicy. Wyświetl wynik przez `print_r()`. Sprawdź też, czy w oryginalnej tablicy nadal są cztery kolory.
-
-<details class="lesson-hint" markdown="1">
+<details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Indeksy liczymy od zera. Drugi argument `array_slice()` wskazuje początek, a trzeci liczbę elementów, nie indeks końca. Zapisz wynik pod nową nazwą.
+Odczytaj znak porównania, nie tylko liczbę.
 
 </details>
 
-## 12. Typowe błędy początkujących
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-### Brak średnika
+W pierwszym wpisie ustaw `"cena" => 30`.
+Wynik: `Gejzer: 30 zł, wyższa opłata`.
+Warunek `>= 30` obejmuje także równość.
 
-```php
-$wiek = 18
-```
+</details>
 
-Poprawnie:
+## Ćwiczenie. Każdy wpis ma swój wynik
 
-```php
-$wiek = 18;
-```
+Wejście: ta sama tablica, bez bazy.
+Dodaj trzeci wpis: Most, cena 10, dopłata 2.
+Zaliczenie: trzy akapity, trzeci z kwotą 12; nie dopisuj trzeciego `echo`.
 
-### Brak znaku `$` przed nazwą zmiennej
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-```php
-echo wiek;
-```
+Dane powtarzają się, instrukcja pętli już istnieje.
 
-Poprawnie:
+</details>
 
-```php
-echo $wiek;
-```
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-### Próba wyświetlenia całej tablicy przez `echo`
+Dopisz do tablicy wpis ` ["nazwa" => "Most", "cena" => 10, "doplata" => 2]`, oddzielony przecinkiem od poprzedniego.
+Ta sama pętla utworzy trzeci akapit: `Most: 12 zł, niższa opłata`.
 
-```php
-echo $turysta;
-```
+</details>
 
-Do sprawdzenia zawartości tablicy użyj:
+<a id="113-co-zrobić-jeśli-wynik-pojawia-się-dwa-razy"></a>
+<a id="program-wyświetla-poprzedni-wynik"></a>
 
-```php
-print_r($turysta);
-```
+## Ćwiczenie. Wynik w wyznaczonym miejscu
 
-### Odczytanie usuniętego klucza
+Wejście: program z dwoma wpisami.
+Przenieś cały blok `foreach` z sekcji `wynik` do nowej gotowej sekcji `<aside id="podsumowanie"></aside>`, wstawionej po niej.
+Danych i warunku nie zmieniaj.
+Zaliczenie: `wynik` jest pusty, a oba akapity należą do `podsumowanie`.
 
-```php
-unset($turysta["punkty"]);
-echo $turysta["punkty"]; // Ostrzeżenie: brak klucza
-```
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-### Program wyświetla poprzedni wynik
+Przenieś blok PHP z pętlą, nie deklarację danych.
 
-Upewnij się, że:
+</details>
 
-- Zapisałeś zmiany przez `Ctrl + S`.
-- Uruchamiasz właściwy plik.
-- Nie masz dodatkowego `echo` albo drugiej pętli wypisującej tę samą wartość.
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-## 13. Podsumowanie lekcji
+Sekcja `wynik` ma pozostać bez pętli.
+Pomiędzy znacznikami gotowego `aside` umieść `<?php`, całą dotychczasową pętlę i `?>`.
+Kwoty pozostają 20 i 35; zmienia się rodzic akapitów w narzędziach przeglądarki.
 
-Po zakończeniu materiału potrafisz:
-
-- Uruchomić skrypt PHP w terminalu VS Code.
-- Wyjaśnić, kiedy potrzebny jest Apache w XAMPP.
-- Wskazać interpreter PHP w `settings.json`.
-- Zapisać zmienne i warunki w składni PHP.
-- Napisać pętlę `for` i `foreach`.
-- Utworzyć tablicę indeksowaną i tablicę asocjacyjną.
-- Odczytać, zmienić, dodać i usunąć element tablicy asocjacyjnej.
-- Rozróżnić `echo`, `print_r()` i `var_dump()`.
-- Pobrać prosty fragment tablicy przez `array_slice()`.
-- Używać komentarzy i podstawowych narzędzi diagnostycznych.
-
-### Najważniejsze polecenia i konstrukcje
-
-| PHP | Znaczenie |
-| --- | --- |
-| `echo $imie;` | Wyświetlenie wartości |
-| `if ($wiek >= 18) { ... }` | Warunek |
-| `for (...) { ... }` | Pętla z licznikiem |
-| `foreach ($tablica as $wartosc) { ... }` | Pętla po elementach tablicy |
-| `count($tablica)` | Liczba elementów |
-| `$turysta["nick"]` | Odczyt wartości przypisanej do klucza |
-| `$turysta["kraj"] = "Polska";` | Dodanie albo zmiana elementu |
-| `unset($turysta["kraj"]);` | Usunięcie elementu |
-| `print_r($tablica);` | Podgląd całej tablicy |
-| `var_dump($tablica);` | Podgląd tablicy i typów danych |
-| `array_slice($tablica, 0, 2)` | Pobranie fragmentu tablicy |
-
-## 14. Co będzie dalej?
-
-Następny krok to [własne funkcje w PHP]({{ '/01-podstawy-php/02-wlasne-funkcje.html' | relative_url }}). Później w lekcji [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) połączymy się z MariaDB, wykonamy zapytanie `SELECT` i pobierzemy rekordy do tablic PHP.
-
-**Baza ćwiczeniowa projektu:** `Islandia`. Import, schemat i relacje tabel opisuje [Baza Islandia]({{ '/00-organizacja/01-baza-islandia.html' | relative_url }}).
+</details>
