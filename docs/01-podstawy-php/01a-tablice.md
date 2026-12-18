@@ -13,7 +13,7 @@ Nie są identycznymi typami we wszystkich szczegółach.
 
 ## Pliki i sposób pracy
 
-[Pobierz przykłady i starty pięciu zadań]({{ '/12-php-inf03/pliki/tablice-php.zip' | relative_url }}).
+[Pobierz przykłady i pliki startowe zadań]({{ '/12-php-inf03/pliki/tablice-php.zip' | relative_url }}).
 Rozpakuj do `C:\xampp\htdocs\tablice-php`.
 Włącz Apache i otwieraj podane pliki przez `http://localhost/tablice-php/`, np. `01-ceny.php`.
 Główne przykłady działają bez MariaDB.
@@ -257,6 +257,669 @@ Wodospad dorośli: 25
 `++` zwiększa wybraną wartość o 1.
 Zmieniła się tylko liczba dzieci Gejzeru.
 Kontrola pozostałych liczb chroni przed zmianą całego rekordu lub licznika innej wycieczki.
+
+<a id="operacje-na-tablicach"></a>
+
+## Dodawanie, zmiana i usuwanie elementów
+
+Masz już gotową strukturę danych.
+Teraz dopiszesz wynik, poprawisz pole albo usuniesz niepotrzebny wpis.
+Wszystkie przykłady i ćwiczenia w tym podrozdziale działają bez SQL, bazy, formularza i pisania HTML.
+Pliki `operacje-*.php` są w tej samej paczce co wcześniejsze przykłady.
+Jeśli masz już własne rozwiązania, wypakuj do folderu `tablice-php` tylko te nowe pliki, aby ich nie nadpisać.
+Otwieraj je przez `http://localhost/tablice-php/`, np. `operacje-01-dopisywanie.php`.
+`print_r()` pokazuje tablicę: `[klucz] => wartość`.
+Przed rozwinięciem wyniku przewidź zmianę i sprawdź także dane, których nie wolno ruszyć.
+
+### Dopisz następny dzień
+
+Lista ma trzy wyniki: 18, 25 i 21.
+Chcesz dopisać 30, zachowując wcześniejsze dni.
+Zapis `$dni[] = 30;` dopisuje element do zwykłej listy.
+Zapis `$statystyki["Gejzer"][] = 30;` dopisuje go do listy wewnątrz tablicy.
+Puste `[]` oznacza dopisanie elementu, a nie zastąpienie całej listy.
+
+**Plik `operacje-01-dopisywanie.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$dni = [18, 25, 21];
+echo "Lista przed:\n";
+print_r($dni);
+$dni[] = 30;
+echo "Lista po:\n";
+print_r($dni);
+$statystyki = ["Gejzer" => [18, 25, 21], "Wodospad" => [8, 9, 10]];
+echo "Grupy przed:\n";
+print_r($statystyki);
+$statystyki["Gejzer"][] = 30;
+echo "Grupy po:\n";
+print_r($statystyki);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Lista przed:
+Array
+(
+    [0] => 18
+    [1] => 25
+    [2] => 21
+)
+Lista po:
+Array
+(
+    [0] => 18
+    [1] => 25
+    [2] => 21
+    [3] => 30
+)
+Grupy przed:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Grupy po:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+```
+
+</details>
+
+Po obu dopisaniach lista Gejzeru ma wartości 18, 25, 21, 30.
+Wodospad nadal ma własną listę 8, 9, 10.
+Nie używaj tu `$statystyki["Gejzer"] = 30;`: zastąpiłoby to listę jedną liczbą.
+
+### Dodaj pole albo zmień jego wartość
+
+Rekord ma już cenę, ale nie ma dopłaty.
+Najpierw dodasz dopłatę 5, potem poprawisz cenę na 25.
+
+**Plik `operacje-02-pola.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$wycieczka = ["nazwa" => "Gejzer", "cena" => 20];
+echo "Przed:\n";
+print_r($wycieczka);
+$wycieczka["doplata"] = 5;
+echo "Po dodaniu pola:\n";
+print_r($wycieczka);
+$wycieczka["cena"] = 25;
+echo "Po zmianie ceny:\n";
+print_r($wycieczka);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Przed:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 20
+)
+Po dodaniu pola:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 20
+    [doplata] => 5
+)
+Po zmianie ceny:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 25
+    [doplata] => 5
+)
+```
+
+</details>
+
+`$wycieczka["doplata"] = 5;` dodaje pole, którego nie było.
+`$wycieczka["cena"] = 25;` zmienia wartość istniejącego pola.
+To samo przypisanie ma inny efekt zależnie od tego, czy klucz już istnieje.
+Nie powstają dwa pola `cena`.
+
+### Usuń nazwane pole
+
+`unset($wycieczka["doplata"]);` usuwa pole razem z jego kluczem.
+Porównaj to z zapisaniem 0 i `null`.
+
+**Plik `operacje-03-usun-pole.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$wycieczka = ["nazwa" => "Gejzer", "cena" => 25, "doplata" => 5];
+echo "Przed:\n";
+print_r($wycieczka);
+unset($wycieczka["doplata"]);
+echo "Po usunieciu:\n";
+print_r($wycieczka);
+$wycieczka["doplata"] = 0;
+echo "Po wpisaniu 0:\n";
+print_r($wycieczka);
+$wycieczka["doplata"] = null;
+echo "Po wpisaniu null:\n";
+print_r($wycieczka);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Przed:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 25
+    [doplata] => 5
+)
+Po usunieciu:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 25
+)
+Po wpisaniu 0:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 25
+    [doplata] => 0
+)
+Po wpisaniu null:
+Array
+(
+    [nazwa] => Gejzer
+    [cena] => 25
+    [doplata] =>
+)
+```
+
+</details>
+
+Po `unset()` w wyniku nie ma już wiersza `[doplata]`.
+Przypisanie 0 dodaje to pole ponownie: dopłata wynosi zero.
+Przypisanie `null` zachowuje pole, ale zapisuje w nim brak wartości.
+W `print_r()` nadal widać `[doplata] =>`, choć miejsce po strzałce jest puste.
+Usunięcie pola, zero i `null` to trzy różne stany.
+
+### Usuń jeden dzień albo całą grupę
+
+Zacznij od Gejzeru `[18, 25, 21]` i Wodospadu `[8, 9, 10]`.
+Dopisz Gejzerowi 30, a potem usuń błędny wpis spod indeksu 1.
+Na końcu porównaj to z usunięciem całej grupy.
+
+**Plik `operacje-04-dzien-i-grupa.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$statystyki = ["Gejzer" => [18, 25, 21], "Wodospad" => [8, 9, 10]];
+echo "Przed:\n";
+print_r($statystyki);
+$statystyki["Gejzer"][] = 30;
+echo "Po dopisaniu dnia:\n";
+print_r($statystyki);
+unset($statystyki["Gejzer"][1]);
+echo "Po usunieciu jednego dnia:\n";
+print_r($statystyki);
+unset($statystyki["Gejzer"]);
+echo "Po usunieciu calej grupy:\n";
+print_r($statystyki);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Przed:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Po dopisaniu dnia:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Po usunieciu jednego dnia:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Po usunieciu calej grupy:
+Array
+(
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+```
+
+</details>
+
+`unset($statystyki["Gejzer"][1]);` usuwa tylko jeden dzień.
+Gejzer zostaje, a jego wpisy to `[0] => 18`, `[2] => 21`, `[3] => 30`.
+**`unset()` nie przesuwa pozostałych kluczy.**
+`unset($statystyki["Gejzer"]);` usuwa klucz Gejzer razem z całą jego listą.
+W obu przypadkach dane Wodospadu pozostają bez zmian: 8, 9, 10.
+
+### Osobno: ponowna numeracja zwykłej listy
+
+Jeśli potrzebujesz znów kluczy 0, 1, 2 w zwykłej liście, użyj `array_values()`.
+Funkcja zwraca nową listę wartości, więc przypisz wynik z powrotem do zmiennej.
+To dodatkowa decyzja, a nie część działania `unset()`.
+
+**Plik `operacje-05-numeracja.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$dni = [0 => 18, 2 => 21, 3 => 30];
+echo "Przed:\n";
+print_r($dni);
+$dni = array_values($dni);
+echo "Po ponownej numeracji:\n";
+print_r($dni);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Przed:
+Array
+(
+    [0] => 18
+    [2] => 21
+    [3] => 30
+)
+Po ponownej numeracji:
+Array
+(
+    [0] => 18
+    [1] => 21
+    [2] => 30
+)
+```
+
+</details>
+
+Wartości zostały te same: 18, 21, 30.
+Zmieniły się klucze: z 0, 2, 3 na 0, 1, 2.
+**Nie stosuj takiej numeracji do tablic kluczowanych ID ani nazwami.**
+Klucze 46 i 81 albo Gejzer i Wodospad są potrzebnymi informacjami, a `array_values()` by je usunęło.
+
+### Znam wartość, ale nie znam jej indeksu
+
+Chcesz usunąć pierwszy pomiar równy 18.
+`array_search($szukana, $lista, true)` zwraca klucz pierwszego pasującego elementu albo `false`, gdy go nie znajdzie.
+`true` wymaga zgodności wartości i typu, więc liczba 18 nie jest tym samym co napis `"18"`.
+
+**Plik `operacje-06-po-wartosci.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$lista = [18, 25, 18, 21];
+$szukana = 18;
+echo "Przed:\n";
+print_r($lista);
+$indeks = array_search($szukana, $lista, true);
+if ($indeks !== false) {
+    echo "Znaleziony indeks: " . $indeks . "\n";
+    unset($lista[$indeks]);
+} else {
+    echo "Nie znaleziono wartosci.\n";
+}
+echo "Po probie usuniecia:\n";
+print_r($lista);
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Sprawdź stany przed i po</summary>
+
+```text
+Przed:
+Array
+(
+    [0] => 18
+    [1] => 25
+    [2] => 18
+    [3] => 21
+)
+Znaleziony indeks: 0
+Po probie usuniecia:
+Array
+(
+    [1] => 25
+    [2] => 18
+    [3] => 21
+)
+```
+
+</details>
+
+Pierwsze 18 jest pod indeksem 0.
+Dlatego warunek musi sprawdzać `$indeks !== false`.
+Zwykłe `if ($indeks)` potraktowałoby poprawny indeks 0 jako fałsz i niczego nie usunęło.
+Drugie 18, spod klucza 2, pozostaje na miejscu: wyszukaliśmy tylko pierwsze dopasowanie.
+Teraz zmień jedynie `$szukana` na 99 i uruchom cały plik ponownie, od danych startowych.
+Brak dopasowania ma pozostawić listę `[18, 25, 18, 21]` bez zmian, także jej element spod indeksu 0.
+Nie wywołuj `unset($lista[$indeks])` bez sprawdzenia wyniku wyszukiwania.
+
+### Ćwiczenie 1. Dopisz dzień bez utraty danych
+
+**Po co?** Dopiszesz nowy wynik bez kasowania historii ani danych drugiej wycieczki.
+Start: `operacje-cwiczenie-1.php` z paczki, Gejzer `[18, 25, 21]`, Wodospad `[8, 9, 10]`.
+Otwórz plik w edytorze i dopisz jeden wynik 30 w oznaczonym miejscu.
+Nie zmieniaj danych startowych ani linii `print_r()`.
+Uruchom `http://localhost/tablice-php/operacje-cwiczenie-1.php`.
+**Warunek zaliczenia:** Gejzer ma kolejno 18, 25, 21, 30 pod kluczami 0, 1, 2, 3, a Wodospad nadal 8, 9, 10.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Wybierz listę Gejzeru i użyj pustych nawiasów na ostatnim poziomie.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+**Pełny plik `operacje-cwiczenie-1.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$statystyki = ["Gejzer" => [18, 25, 21], "Wodospad" => [8, 9, 10]];
+echo "Przed:\n";
+print_r($statystyki);
+$statystyki["Gejzer"][] = 30;
+echo "Po:\n";
+print_r($statystyki);
+```
+
+**Wynik:**
+
+```text
+Przed:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Po:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+```
+
+Puste `[]` dopisało dzień zamiast zastąpić listę.
+Pierwsze trzy wyniki i cała lista Wodospadu zostały zachowane.
+
+</details>
+
+### Ćwiczenie 2. Usuń wpis, nie całą grupę
+
+**Po co?** Poprawisz błędny pomiar bez utraty całej historii wycieczki.
+Start: `operacje-cwiczenie-2.php`, Gejzer `[18, 25, 21, 30]`, Wodospad `[8, 9, 10]`.
+Błędne jest 25 spod indeksu 1.
+Przed zmianą zapisz, jakie klucze pozostaną po jego usunięciu.
+Usuń tylko ten wpis w oznaczonym miejscu i uruchom plik przez localhost.
+Nie numeruj listy ponownie.
+**Warunek zaliczenia:** Gejzer ma klucze 0, 2, 3 i wartości 18, 21, 30, a Wodospad pozostaje bez zmian.
+Dopisz jedno zdanie: co stałoby się, gdyby w `unset()` podać tylko `$statystyki["Gejzer"]`?
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Do usunięcia jednego dnia potrzebujesz zarówno nazwy wycieczki, jak i indeksu pomiaru.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+**Pełny plik `operacje-cwiczenie-2.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$statystyki = ["Gejzer" => [18, 25, 21, 30], "Wodospad" => [8, 9, 10]];
+echo "Przed:\n";
+print_r($statystyki);
+unset($statystyki["Gejzer"][1]);
+echo "Po:\n";
+print_r($statystyki);
+```
+
+**Wynik:**
+
+```text
+Przed:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [1] => 25
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+Po:
+Array
+(
+    [Gejzer] => Array
+        (
+            [0] => 18
+            [2] => 21
+            [3] => 30
+        )
+
+    [Wodospad] => Array
+        (
+            [0] => 8
+            [1] => 9
+            [2] => 10
+        )
+
+)
+```
+
+Zostały klucze 0, 2, 3: `unset()` ich nie przesunęło.
+Podanie tylko `$statystyki["Gejzer"]` usunęłoby całą grupę Gejzer wraz z jej listą.
+Wodospad nadal miałby 8, 9, 10.
+
+</details>
+
+### Ćwiczenie 3. Usuń po wartości
+
+**Po co?** Usuniesz wskazany wynik także wtedy, gdy jest pierwszy, i zachowasz dane przy braku dopasowania.
+Start: `operacje-cwiczenie-3.php`, lista `[18, 25, 18, 21]`, szukana wartość 18.
+Plik ma już wyszukiwanie i celowo błędny warunek `if ($indeks)`.
+Popraw warunek i uruchom plik przez localhost.
+**Warunek zaliczenia:** znika tylko pierwsze 18 spod klucza 0, a zostają `[1] => 25`, `[2] => 18`, `[3] => 21`.
+Następnie ustaw szukaną wartość na 99 i uruchom cały plik od początku.
+Lista ma pozostać dokładnie `[18, 25, 18, 21]`, razem z wpisem spod indeksu 0.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Oddziel brak wyniku `false` od prawidłowego klucza 0.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+**Pełny plik `operacje-cwiczenie-3.php`:**
+
+```php
+<?php
+header("Content-Type: text/plain; charset=UTF-8");
+$lista = [18, 25, 18, 21];
+$szukana = 18;
+echo "Przed:\n";
+print_r($lista);
+$indeks = array_search($szukana, $lista, true);
+if ($indeks !== false) {
+    echo "Znaleziony indeks: " . $indeks . "\n";
+    unset($lista[$indeks]);
+} else {
+    echo "Nie znaleziono wartosci.\n";
+}
+echo "Po probie usuniecia:\n";
+print_r($lista);
+```
+
+**Wynik:**
+
+```text
+Przed:
+Array
+(
+    [0] => 18
+    [1] => 25
+    [2] => 18
+    [3] => 21
+)
+Znaleziony indeks: 0
+Po probie usuniecia:
+Array
+(
+    [1] => 25
+    [2] => 18
+    [3] => 21
+)
+```
+
+Dla 18 wyszukiwanie zwraca 0 i usuwa tylko pierwsze dopasowanie.
+Dla 99 zwraca `false`, więc blok z `unset()` się nie wykonuje.
+Przy ponownym uruchomieniu dane startowe są tworzone od nowa, dlatego test braku dopasowania musi zachować także indeks 0.
+
+</details>
+
+Zapisz własnymi słowami, kiedy usuwasz jeden wpis, a kiedy całą grupę.
+Dokumentacja: [unset](https://www.php.net/manual/en/function.unset.php), [array_values](https://www.php.net/manual/en/function.array-values.php), [array_search](https://www.php.net/manual/en/function.array-search.php).
 
 ## Przejście po rekordach: z kluczem albo bez
 
