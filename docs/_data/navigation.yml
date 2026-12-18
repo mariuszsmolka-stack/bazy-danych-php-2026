@@ -139,7 +139,9 @@ sections:
   - title: Podstawy PHP i pierwsze tablice
     url: 01-podstawy-php/01-podstawy-php.md
     part: Podstawy PHP
-    notice: 'Następny etap: własne funkcje PHP - function, parametry, return, wywołanie oraz różnica między echo a return. Dodamy je tutaj, przed połączeniem z MariaDB.'
+  - title: Własne funkcje w PHP
+    url: 01-podstawy-php/02-wlasne-funkcje.md
+    part: Podstawy PHP
     related:
     - title: 'Przed dalszą pracą: szkielet HTML potrzebny w przykładach (materiał dodatkowy)'
       url: 06-html-css-dodatkowe/01-html-portal-islandii.md
@@ -167,11 +169,31 @@ sections:
   - title: linki do rekordów
     url: 05-php-i-html/02c-get-linki-do-rekordow.md
     part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: Formularz HTML, POST i walidacja
+    url: 11-php-formularze-i-zapis/01-formularz-post.md
+    part: Formularze i zapis danych w PHP
+  - title: Zapytania parametryzowane w mysqli
+    url: 11-php-formularze-i-zapis/02-zapytania-parametryzowane.md
+    part: Formularze i zapis danych w PHP
+  - title: Sesja PHP i pamięć między żądaniami
+    url: 11-php-formularze-i-zapis/02a-sesja-php.md
+    part: Formularze i zapis danych w PHP
+  - title: Dodawanie rekordu z formularza
+    url: 11-php-formularze-i-zapis/03-dodawanie-rekordu.md
+    part: Formularze i zapis danych w PHP
+  - title: Edycja wybranego rekordu
+    url: 11-php-formularze-i-zapis/04-edycja-rekordu.md
+    part: Formularze i zapis danych w PHP
+  - title: Usuwanie rekordu z potwierdzeniem
+    url: 11-php-formularze-i-zapis/05-usuwanie-rekordu.md
+    part: Formularze i zapis danych w PHP
+  - title: Podział programu na pliki i zadanie końcowe
+    url: 11-php-formularze-i-zapis/06-podzial-na-pliki-i-projekt.md
+    part: Formularze i zapis danych w PHP
   id: php
   prerequisites: Na początku przyda się znajomość podstaw Pythona. Przed połączeniem z MariaDB poznaj SELECT i podstawowy szkielet HTML.
-  database: Pierwsza lekcja bez bazy. Połączenie i kolejne przykłady korzystają z Islandii.
-  description: Pierwszy skrypt => odczyt przez mysqli => dane w HTML => GET i szczegóły rekordu.
-  roadmap: 'Później: formularz HTML i POST => walidacja w PHP => zapytania parametryzowane mysqli => dodanie i edycja rekordu. Podział na pliki i require_once dopiero po pierwszej działającej aplikacji.'
+  database: Podstawy, funkcje i pierwszy formularz są bez bazy. Odczyt ćwiczysz na Islandii, a zapis na osobnej kopii uczniowie_ZS5_php.
+  description: Własne funkcje, odczyt przez mysqli, formularze, walidacja i sesje, dodawanie, edycja oraz usuwanie danych.
 - title: Projekt i sprawdziany
   url: index.md#projekt-i-sprawdziany
   lessons:
@@ -261,3 +283,6 @@ databases:
 - name: uczniowie_ZS5_cwiczenia
   purpose: Osobny, rozszerzony zestaw do 30 zadań SELECT, JOIN, grupowania i UNION. Własny plik uczniowie_ZS5-cwiczenia-select.sql; nie łącz go z innymi importami.
   url: 10-projekt-bazy/07-zbior-zadan-select.md#przygotuj-bazę-do-ćwiczeń
+- name: uczniowie_ZS5_php
+  purpose: Lokalna kopia do lekcji zapisu z PHP. Załóż pustą bazę i zaimportuj uczniowie_ZS5-komplet.sql według instrukcji z lekcji. Nie zmieniaj Islandii ani wcześniejszych kopii.
+  url: 11-php-formularze-i-zapis/02-zapytania-parametryzowane.md#przygotuj-bazę-i-konto

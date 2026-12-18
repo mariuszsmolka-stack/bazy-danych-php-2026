@@ -6,7 +6,7 @@ title: Podstawy PHP i pierwsze tablice
 
 Znasz już podstawy Pythona: zmienne, warunki, pętle i listy. Teraz poznasz PHP. Zobaczysz, jak zapisać podobne programy w nowym języku.
 
-Każdy przykład uruchomisz samodzielnie na komputerze z Windows. Użyjesz XAMPP, Visual Studio Code i PowerShella. Na tej lekcji poznasz też tablice. Z bazą danych połączymy się na następnej lekcji.
+Każdy przykład uruchomisz samodzielnie na komputerze z Windows. Użyjesz XAMPP, Visual Studio Code i PowerShella. Na tej lekcji poznasz też tablice. Zanim połączymy się z bazą danych, nauczymy się pisać własne funkcje.
 
 Kompletny plik PHP zaczynamy od `<?php`. Krótsze przykłady bez tego znacznika dopisujemy w już otwartym bloku PHP.
 
@@ -513,7 +513,7 @@ print(turysta["nick"])
 print(turysta["punkty"])
 ```
 
-Ewa i jej 23 punkty występują w tabeli `turysci` z bazy `Islandia`. Tutaj wpisujemy te wartości ręcznie. Dane z bazy pobierzemy na następnej lekcji.
+Ewa i jej 23 punkty występują w tabeli `turysci` z bazy `Islandia`. Tutaj wpisujemy te wartości ręcznie. Dane z bazy pobierzemy w lekcji o odczytywaniu danych z Islandii.
 
 ### 9.2. Zmiana wartości istniejącego klucza
 
@@ -859,6 +859,6 @@ Po zakończeniu materiału potrafisz:
 
 ## 14. Co będzie dalej?
 
-Na [lekcji 2 - PHP i odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) połączymy się z MariaDB, wykonamy zapytanie `SELECT` i pobierzemy rekordy do tablic PHP.
+Następny krok to [własne funkcje w PHP]({{ '/01-podstawy-php/02-wlasne-funkcje.html' | relative_url }}). Później w lekcji [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) połączymy się z MariaDB, wykonamy zapytanie `SELECT` i pobierzemy rekordy do tablic PHP.
 
 **Baza ćwiczeniowa projektu:** `Islandia`. Import, schemat i relacje tabel opisuje [Baza Islandia]({{ '/00-organizacja/01-baza-islandia.html' | relative_url }}).
