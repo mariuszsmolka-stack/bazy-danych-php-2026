@@ -14,7 +14,9 @@ W powiązanym materiale SQL uruchamialiśmy cztery zapytania w phpMyAdmin. Teraz
 
 Użyjemy bazy `Islandia`, XAMPP i VS Code. Nie zmieniamy bazy ani jej danych.
 
-Potrzebujesz czterech zapytań z [materiału „Cztery zapytania SQL” w ścieżce SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}). Jeśli nie pamiętasz składni funkcji, otwórz [ściągę INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}).
+Gotowe polecenie odczytu obiektów Islandii jest już w programie poniżej.
+Nie musisz tworzyć ani wybierać zapytań z innej lekcji.
+Jeśli nie pamiętasz składni funkcji PHP, otwórz [ściągę INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}).
 
 <a id="3-ćwiczenia---zamieniaj-tylko-zapytanie"></a>
 
@@ -74,7 +76,7 @@ Zapytanie nie zawiera `ORDER BY`, więc `Strokkur` nie musi być pierwszy. Spraw
 ## Pokaz odczytu, nie osobny zestaw podmian SQL
 
 Zmiana samego zapytania nie jest tutaj dodatkowym zadaniem PHP.
-Do pokazu użyj gotowego polecenia SELECT idTurysta,nick,punkty FROM turysci ORDER BY idTurysta.
+W pokazie pozostaw gotowy odczyt obiektów Islandii z pełnego programu powyżej.
 Pełny program powyżej pokazuje odebranie wyniku; samodzielną ocenę braku danych i błędu wykonasz poniżej.
 
 ## 4. Wynik w przeglądarce (opcjonalnie)
@@ -97,8 +99,7 @@ Ten sposób służy do sprawdzenia pobranych danych. Nie tworzy jeszcze element�
 
 ## 5. Co sprawdzić przed zakończeniem?
 
-- Czy każde z czterech zapytań działało wcześniej w phpMyAdmin?
-- Czy po wklejeniu do PHP daje te same dane?
+- Czy gotowy odczyt z pokazu daje te same dane w PHP i w phpMyAdmin?
 - Czy potrafisz odróżnić błąd połączenia od błędu zapytania?
 - Czy rozumiesz, że `mysqli_fetch_all(..., MYSQLI_ASSOC)` zamienia wynik SQL w tablicę rekordów PHP?
 
