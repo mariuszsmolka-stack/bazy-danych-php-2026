@@ -1,8 +1,10 @@
 ---
-title: Ściąga INF.03 - znaczniki HTML i płynne zmiany CSS
+title: "Ściąga HTML i CSS - INF.03"
 ---
 
-# Ściąga INF.03 - HTML i CSS z arkusza egzaminacyjnego
+<a id="ściąga-inf03---html-i-css-z-arkusza-egzaminacyjnego"></a>
+
+# Ściąga HTML i CSS - INF.03
 
 **Zakres:** arkusz praktyczny **INF.03-01-26.06-SG**, strona 6, **tabela 3 (CSS transition Property)** i **tabela 4 (Semantic Elements in HTML)**.
 

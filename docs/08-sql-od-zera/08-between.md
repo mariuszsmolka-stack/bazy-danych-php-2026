@@ -1,30 +1,20 @@
 ---
-title: SQL 0H - BETWEEN i NOT BETWEEN
+title: "Zakres wartości z BETWEEN"
 ---
 
-# SQL 0H - BETWEEN i NOT BETWEEN
+<a id="sql-0h---between-i-not-between"></a>
 
-Chcemy wybrać turystów, którzy mają **od 11 do 23 punktów**. Pracujemy w phpMyAdmin na tabeli `turysci` z bazy `Islandia`.
+# Zakres wartości z BETWEEN
 
-## 1. Podaj dwie granice
+Do etapu kwalifikują się wyniki od 11 do 23 punktów, razem z granicami.
+Czy Janek z 12 i Piotrek z 21 punktami mają odpaść tylko dlatego, że nie trafili dokładnie w granice?
+To całe pasmo wartości, a nie lista dwóch liczb.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-Znany sposób używa dwóch porównań połączonych przez `AND`:
+## Przedział zawiera obie granice
 
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty >= 11 AND punkty <= 23;
-```
-
-Wynik ma **6 rekordów**: Ewa (23), Paula (23), Piotrek (21), Janek (12), Jowita (11) i Adam (11). Kolejność może być inna.
-
-`>= 11` dopuszcza 11 punktów. `<= 23` dopuszcza 23 punkty. Obie granice należą do wyniku.
-
-**Małe pytanie:** Czy osoba z dokładnie 11 punktami pojawia się w wyniku?
-
-## 2. Zapisz ten sam przedział krócej
-
-Możesz podać początek i koniec przedziału przez `BETWEEN`:
+W danych Jowita i Adam mają po 11, Janek 12, Piotrek 21, a Ewa i Paula po 23 punkty.
+Zdecyduj o każdej z tych osób, a potem wykonaj:
 
 ```sql
 SELECT nick, punkty
@@ -32,15 +22,28 @@ FROM turysci
 WHERE punkty BETWEEN 11 AND 23;
 ```
 
-Wynik jest taki sam: **6 rekordów**. Są w nim także osoby z **11** i **23** punktami.
+| nick | punkty |
+| --- | --- |
+| Ewa | 23 |
+| Janek | 12 |
+| Paula | 23 |
+| Piotrek | 21 |
+| Jowita | 11 |
+| Adam | 11 |
 
-`BETWEEN 11 AND 23` oznacza „od 11 do 23, razem z granicami”. Tutaj `AND` oddziela początek przedziału od końca.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Czy Piotrek z 21 punktami mieści się w tym przedziale?
+Otrzymasz **6 osób**, w tym osoby z obu granic.
+`BETWEEN 11 AND 23` oznacza to samo co `punkty >= 11 AND punkty <= 23`.
+Słowo `AND` wewnątrz tej konstrukcji oddziela początek przedziału od końca.
+`IN (11, 23)` pomijałoby Janka i Piotrka, bo dopuszczałoby tylko dwie wymienione wartości.
 
-## 3. Wybierz wartości poza przedziałem
+<a id="3-wybierz-wartości-poza-przedziałem"></a>
+<a id="ćwiczenie-2---poza-przedziałem"></a>
 
-Jak znaleźć pozostałych turystów?
+## Co zostaje poza pasmem?
+
+Jeżeli chcesz pozostałe wyniki, zaprzecz całemu przedziałowi:
 
 ```sql
 SELECT nick, punkty
@@ -48,34 +51,45 @@ FROM turysci
 WHERE punkty NOT BETWEEN 11 AND 23;
 ```
 
-Wynik ma **7 rekordów**: Monika (4), Krzysiek (5), Ania (7), Ola (31), Grzesiek (45), Tomek (46) i Ela (51). Kolejność może być inna.
+| nick | punkty |
+| --- | --- |
+| Monika | 4 |
+| Krzysiek | 5 |
+| Ania | 7 |
+| Ela | 51 |
+| Tomek | 46 |
+| Grzesiek | 45 |
+| Ola | 31 |
 
-`NOT BETWEEN` wybiera wartości **spoza** przedziału. Osoby z 11 i 23 punktami nie należą do tego wyniku, bo te wartości są granicami przedziału.
+Kolejność tych wierszy nie jest ustalona.
 
-| Warunek | Co wybiera? | Liczba rekordów |
-| --- | --- | ---: |
-| `BETWEEN 11 AND 23` | Wewnątrz przedziału, razem z granicami. | 6 |
-| `NOT BETWEEN 11 AND 23` | Poza przedziałem. | 7 |
+Zostaje **7 osób**.
+Wyniki 11 i 23 nie należą do dopełnienia, bo weszły do przedziału.
+Typowe błędy to pomylenie `IN` z przedziałem i podanie granic w odwrotnej kolejności.
 
-**Małe pytanie:** Czy Ela z 51 punktami należy do drugiego wyniku?
+<a id="4-ćwiczenia"></a>
 
-## 4. Ćwiczenia
+## Ćwiczenia
 
-Najpierw przewidź wynik. Potem wykonaj zapytanie w phpMyAdmin i porównaj z rozwiązaniem.
+<a id="1-podaj-dwie-granice"></a>
+<a id="ćwiczenie-1---od-4-do-7"></a>
+<a id="ćwiczenie-3---wybierz-warunek"></a>
 
-### Ćwiczenie 1 - od 4 do 7
+### Ćwiczenie 1 - odwrócone granice
 
-Wyświetl nicki i punkty osób, które mają od 4 do 7 punktów, razem z granicami. Ilu turystów znajdziesz?
+Szukasz `nick, punkty` osób z wynikiem od 4 do 7 włącznie.
+Autor zapisał `punkty BETWEEN 7 AND 4` i nikogo nie znalazł.
+Napraw granice i sprawdź, czy w wyniku są także osoby z dokładnie 4 i 7 punktami.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Początek przedziału to `4`, a koniec to `7`. Użyj `BETWEEN`.
+BETWEEN nie przestawia automatycznie podanych końców.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick, punkty
@@ -83,47 +97,48 @@ FROM turysci
 WHERE punkty BETWEEN 4 AND 7;
 ```
 
-Wynik ma **3 rekordy**: Monika (4), Krzysiek (5) i Ania (7). Obie granice należą do wyniku.
+| nick | punkty |
+| --- | --- |
+| Monika | 4 |
+| Krzysiek | 5 |
+| Ania | 7 |
+
+Kolejność tych wierszy nie jest ustalona.
+Monika i Ania potwierdzają włączenie obu granic.
+Pierwotna wersja wymagałaby jednocześnie wartości co najmniej 7 i najwyżej 4, więc daje zero wierszy.
 
 </details>
 
-### Ćwiczenie 2 - poza przedziałem
+<a id="2-zapisz-ten-sam-przedział-krócej"></a>
 
-Wyświetl nicki i punkty osób **spoza** przedziału od 20 do 30 punktów. Ilu turystów zostanie?
+### Ćwiczenie 2 - lista czy cały przedział?
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+Regulamin dopuszcza wszystkie wyniki od 45 do 51, z granicami.
+Porównaj `IN (45, 51)` z odpowiednim `BETWEEN`.
+Zapisz oba zapytania zwracające `nick, punkty` i wskaż rzeczywisty rekord, na którym widać różnicę.
 
-Użyj `NOT BETWEEN 20 AND 30`. Osoby z wynikiem wewnątrz przedziału mają zniknąć.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Sprawdź Tomka, zamiast porównywać tylko dwie skrajne liczby.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE punkty NOT BETWEEN 20 AND 30;
+WHERE punkty IN (45, 51);
 ```
 
-Wynik ma **10 rekordów**. Nie ma Ewy i Pauli (23) ani Piotrka (21).
+| nick | punkty |
+| --- | --- |
+| Ela | 51 |
+| Grzesiek | 45 |
 
-</details>
-
-### Ćwiczenie 3 - wybierz warunek
-
-Wyświetl nicki i punkty osób z wynikiem od 45 do 51 punktów, razem z obiema granicami. Sam wybierz zapis warunku. Kto znajdzie się w wyniku?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Potrzebujesz dwóch granic. Obie mają należeć do przedziału.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+Kolejność tych wierszy nie jest ustalona.
 
 ```sql
 SELECT nick, punkty
@@ -131,8 +146,47 @@ FROM turysci
 WHERE punkty BETWEEN 45 AND 51;
 ```
 
-Wynik ma **3 rekordy**: Grzesiek (45), Tomek (46) i Ela (51).
+| nick | punkty |
+| --- | --- |
+| Ela | 51 |
+| Tomek | 46 |
+| Grzesiek | 45 |
+
+Kolejność tych wierszy nie jest ustalona.
+Tomek ma 46 punktów.
+Pasuje do przedziału, ale nie do listy zawierającej tylko 45 i 51.
 
 </details>
 
-**Następny krok:** [SQL 0I - NULL, IS NULL i IS NOT NULL]({{ '/08-sql-od-zera/09-null.html' | relative_url }}).
+### Ćwiczenie 3 - bez obu granic
+
+Tym razem szukasz wyników większych od 11 i mniejszych od 23.
+Pokaż `nick, punkty`, bez osób dokładnie na granicach.
+Zdecyduj, czy zwykłe `BETWEEN` nadal spełnia polecenie; jeśli nie, dobierz dwa porównania.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Nie zmieniaj przedziału na listę istniejących w nim wyników. Zapisz regułę, która działa także dla innych liczb.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE punkty > 11 AND punkty < 23;
+```
+
+| nick | punkty |
+| --- | --- |
+| Janek | 12 |
+| Piotrek | 21 |
+
+Kolejność tych wierszy nie jest ustalona.
+Zostają Janek i Piotrek.
+Operatory `>` i `<` wykluczają granice, których zwykłe `BETWEEN` nie pomija.
+
+</details>

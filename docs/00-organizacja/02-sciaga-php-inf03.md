@@ -1,8 +1,10 @@
 ---
-title: Ściąga INF.03 - funkcje PHP do obsługi MariaDB
+title: "Ściąga PHP INF.03"
 ---
 
-# Ściąga INF.03 - funkcje PHP do obsługi MariaDB
+<a id="ściąga-inf03---funkcje-php-do-obsługi-mariadb"></a>
+
+# Ściąga PHP INF.03
 
 **Źródło:** arkusz praktyczny INF.03-01-26.06-SG, czerwiec 2026, strona 5, tabela 1: "Wybór funkcji języka PHP do obsługi bazy MySQL i MariaDB".
 
@@ -61,7 +63,7 @@ Konto `root` z pustym hasłem jest dopuszczone tu tylko jako przykład lokalnego
 - `mysqli_fetch_array()` domyślnie umożliwia dostęp do pola zarówno po numerze, jak i po nazwie kolumny (`MYSQLI_BOTH`). Można też wskazać `MYSQLI_ASSOC` lub `MYSQLI_NUM`. Współczesne PHP zwraca `null`, gdy nie ma kolejnego rekordu. W tabeli egzaminacyjnej podano uproszczony opis zakończenia odczytu.
 - `isset()` zwraca `false` także dla zmiennej istniejącej, której wartość wynosi `null`.
 - Od PHP 8.1 błędy MySQLi mogą domyślnie powodować wyjątki. W prostych przykładach kursu wyłączamy ten tryb przez `mysqli_report(MYSQLI_REPORT_OFF)`, aby ćwiczyć kontrolę wyniku przez `if`.
-- Znana z lekcji 2 funkcja `mysqli_fetch_all()` **nie występuje w tabeli tego arkusza**. Jest poprawną funkcją PHP, ale nie należy jej dopisywać do listy udostępnionej w arkuszu.
+- Znana z materiału „Odczytywanie danych z bazy Islandia” funkcja `mysqli_fetch_all()` **nie występuje w tabeli tego arkusza**. Jest poprawną funkcją PHP, ale nie należy jej dopisywać do listy udostępnionej w arkuszu.
 
 ## 4. Dodatkowa informacja z arkusza - GET
 
@@ -76,4 +78,4 @@ Do GET wrócimy na lekcji o formularzach i linkach.
 ## 5. Materiał odniesienia
 
 - Arkusz: INF.03-01-26.06-SG, zadanie praktyczne, czerwiec 2026, strona 5 (tabela MySQLi) oraz strona 6 (`GET`).
-- Kurs: [Lekcja 2 - PHP i MariaDB]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}).
+- Kurs: [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}).

@@ -1,13 +1,15 @@
 ---
-title: PHP i odczytywanie danych z bazy Islandia
+title: "Odczytywanie danych z bazy Islandia"
 mermaid: true
 ---
 
-# Lekcja 2 - PHP i odczytywanie danych z bazy Islandia
+<a id="lekcja-2---php-i-odczytywanie-danych-z-bazy-islandia"></a>
+
+# Odczytywanie danych z bazy Islandia
 
 Do tej pory PHP korzystało z danych wpisanych w programie. Teraz pobierzemy dane z bazy MariaDB. Najpierw połączymy się z bazą. Potem wykonamy zapytanie `SELECT` i zobaczymy pobrane rekordy.
 
-Pracujemy w XAMPP, phpMyAdmin, Visual Studio Code i PowerShellu. Użyjemy bazy `Islandia` zaimportowanej z `baza1.sql` oraz tabeli `turysci`. Przydadzą się podstawy SQL i wiedza z lekcji 1: zmienne, `if`, tablice, `print_r()` i `array_slice()`.
+Pracujemy w XAMPP, phpMyAdmin, Visual Studio Code i PowerShellu. Użyjemy bazy `Islandia` zaimportowanej z `baza1.sql` oraz tabeli `turysci`. Przydadzą się podstawy SQL i wiedza z materiału „Podstawy PHP i pierwsze tablice”: zmienne, `if`, tablice, `print_r()` i `array_slice()`.
 
 Na tej lekcji tylko odczytujemy dane. Nie dodajemy, nie zmieniamy ani nie usuwamy rekordów. Korzystamy z proceduralnych funkcji MySQLi używanych na egzaminie INF.03. Ich składnię możesz sprawdzić w dokumentacji lub tabeli dołączonej do arkusza, jeśli się w nim znajduje.
 

@@ -1,137 +1,110 @@
 ---
-title: SQL 0F - IN oraz NOT IN
+title: "Lista wartości z IN"
 ---
 
-# SQL 0F - IN oraz NOT IN
+<a id="sql-0f---in-oraz-not-in"></a>
+<a id="ćwiczenie-1---or-i-in"></a>
 
-W [SQL 0C]({{ '/08-sql-od-zera/03-warunki-i-like.html' | relative_url }}) łączyliśmy warunki przez `OR`. Teraz sprawdzimy kilka możliwych wartości **jednej kolumny**.
+# Lista wartości z IN
 
-Pracuj w phpMyAdmin na bazie `Islandia`, w tabeli `turysci`.
+Do losowania zaproszono osoby z dokładnie 11, 23 lub 45 punktami.
+Czy chodzi o wszystkie liczby pomiędzy 11 a 45, czy tylko trzy wskazane wartości?
+W danych Janek ma 12, Piotrek 21, a Grzesiek 45 punktów.
+Najpierw zdecyduj, kto powinien zostać.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-## 1. Cztery albo pięć punktów
+<a id="1-cztery-albo-pięć-punktów"></a>
+<a id="3-pomiń-wskazane-punkty"></a>
 
-Chcemy znaleźć turystów, którzy mają 4 albo 5 punktów. Potrafisz już użyć `OR`:
+## Jeden zestaw, jedna sprawdzana kolumna
 
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty = 4 OR punkty = 5;
-```
-
-Wynik: **Monika - 4** i **Krzysiek - 5**.
-
-To samo pytanie można zapisać krócej:
+Zamiast powtarzać `punkty = 11 OR punkty = 23 OR punkty = 45`, zapisz listę:
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE punkty IN (4, 5);
+WHERE punkty IN (11, 23, 45);
 ```
 
-Wynik: **Monika - 4** i **Krzysiek - 5**.
-
-`IN` sprawdza, czy wartość należy do podanego zestawu. Tutaj punkty muszą mieć wartość `4` **lub** `5`.
-
-W nawiasie podajesz możliwe wartości, oddzielone przecinkiem. Nie trzeba powtarzać nazwy `punkty` w dwóch warunkach `OR`.
-
-**Małe pytanie:** Czy osoba z 7 punktami należy do zestawu `(4, 5)`?
-
-## 2. Dwa nicki
-
-`IN` działa także z tekstem. Wybierz Ewę i Elę:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick IN ('Ewa', 'Ela');
-```
-
-Wynik: **Ewa** i **Ela**.
-
-Liczby `4` i `5` zapisaliśmy bez apostrofów. Tekst `Ewa` i `Ela` zapisujemy w apostrofach. Wartości w zestawie oddzielamy przecinkami.
-
-**Małe pytanie:** Dlaczego `Ewa` ma apostrofy, a `4` ich nie ma?
-
-## 3. Pomiń wskazane punkty
-
-Jak wybrać wszystkich **poza** osobami z 4 lub 5 punktami?
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty NOT IN (4, 5);
-```
-
-Wynik ma **11 rekordów**. Nie ma w nim Moniki (4) ani Krzyśka (5).
-
-`NOT IN` wybiera rekordy, których wartość **nie należy** do wskazanego zestawu.
-
-| Warunek | Co robi? |
+| nick | punkty |
 | --- | --- |
-| `IN (4, 5)` | Wybiera osoby z 4 lub 5 punktami. |
-| `NOT IN (4, 5)` | Pomija osoby z 4 i 5 punktami. |
+| Ewa | 23 |
+| Paula | 23 |
+| Grzesiek | 45 |
+| Jowita | 11 |
+| Adam | 11 |
 
-`IN` służy do sprawdzenia wartości z podanego zestawu. Nie zastępuje każdego rodzaju warunku SQL.
+Kolejność tych wierszy nie jest ustalona.
 
-Możesz pominąć także wskazane teksty:
+`IN` sprawdza przynależność do podanego zestawu.
+Wynik ma **5 osób**, bo dwie mają 11 i dwie 23 punkty.
+Janek i Piotrek odpadają: ich wartości są między granicami, ale nie ma ich na liście.
+W nawiasie oddzielamy **wartości** przecinkami, nie powtarzamy nazwy kolumny.
 
-```sql
-SELECT nick
-FROM turysci
-WHERE nick NOT IN ('Ewa', 'Ela');
-```
+## Zestaw wykluczeń
 
-Wynik ma **11 rekordów**. Nie ma Ewy ani Eli. Wartości tekstowe zapisujemy w apostrofach.
-
-Jeżeli w danych lub na liście pojawi się `NULL`, działanie `NOT IN` wymaga dodatkowej uwagi. Wrócimy do tego w [SQL 0I]({{ '/08-sql-od-zera/09-null.html' | relative_url }}).
-
-## 4. Ćwiczenia
-
-Najpierw przewidź wynik. Potem wykonaj zapytanie w phpMyAdmin i sprawdź rozwiązanie.
-
-### Ćwiczenie 1 - OR i IN
-
-Znajdź osoby z 11 lub 12 punktami. Zapisz zapytanie raz z `OR`, a raz z `IN`. Czy wyniki będą takie same?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Z `OR` sprawdź osobno `punkty = 11` i `punkty = 12`. Z `IN` podaj obie liczby w nawiasie.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+Co zrobić, jeśli te trzy wyniki zostały już obsłużone i szukamy pozostałych?
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE punkty = 11 OR punkty = 12;
+WHERE punkty NOT IN (11, 23, 45);
 ```
+
+Zostaje **8 osób**: Monika, Janek, Krzysiek, Ania, Ela, Piotrek, Tomek i Ola, bez ustalonej kolejności.
+`NOT IN` odrzuca każdy wiersz z wartością należącą do listy.
+Lista nie ustala kolejności wyniku i nie oznacza przedziału.
+Brakującymi wartościami `NULL` na liście zajmiemy się w osobnej lekcji.
+
+<a id="4-ćwiczenia"></a>
+
+## Ćwiczenia
+
+### Ćwiczenie 1 - czy kolejność listy sortuje wynik?
+
+Ktoś zmienił listę `(11, 23, 45)` na `(45, 11, 23)`, żeby najpierw zobaczyć osoby z 45 punktami.
+Przewidź, czy zmieni się zbiór osób i czy taki zapis gwarantuje ich kolejność.
+Wykonaj oba odczyty i porównaj zawartość, nie sam układ na jednym ekranie.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Lista służy do sprawdzania przynależności. Przypomnij sobie, co SQL obiecywał o kolejności bez sortowania.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE punkty IN (11, 12);
+WHERE punkty IN (45, 11, 23);
 ```
-
-Oba zapytania zwracają **trzy rekordy**: Janek (12), Jowita (11) i Adam (11). Kolejność może się różnić.
-
-</details>
-
-### Ćwiczenie 2 - wartości tekstowe
-
-Wyświetl nicki `Ania` i `Adam` za pomocą `IN`. Przewidź liczbę rekordów.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Każdy nick zapisz w apostrofach. Oddziel nicki przecinkiem.
+Zbiór pozostaje taki sam: Ewa, Paula, Grzesiek, Jowita i Adam.
+Żadna z tych wersji nie gwarantuje kolejności wierszy.
+Do jej ustalania służy `ORDER BY`, a nie położenie liczby wewnątrz `IN`.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<a id="2-dwa-nicki"></a>
+<a id="ćwiczenie-3---pomiń-dwa-wyniki"></a>
+
+### Ćwiczenie 2 - jeden tekst czy dwa?
+
+Chcesz otrzymać nicki Ani i Adama.
+Warunek `nick IN ('Ania, Adam')` daje pusty wynik.
+Wyjaśnij różnicę między jednym napisem a dwoma elementami listy, popraw zapytanie i sprawdź liczbę wierszy.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Przecinek wewnątrz jednej pary apostrofów staje się częścią napisu.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick
@@ -139,32 +112,42 @@ FROM turysci
 WHERE nick IN ('Ania', 'Adam');
 ```
 
-Wynik: **Ania** i **Adam** - dwa rekordy.
+| nick |
+| --- |
+| Ania |
+| Adam |
+
+Kolejność tych wierszy nie jest ustalona.
+Dwa teksty mają osobne apostrofy.
+W danych nie ma osoby o nicku `Ania, Adam`.
 
 </details>
 
-### Ćwiczenie 3 - pomiń dwa wyniki
+<a id="ćwiczenie-2---wartości-tekstowe"></a>
 
-Wyświetl nicki i punkty osób, które **nie mają** ani 11, ani 23 punktów. Ile osób zostanie?
+### Ćwiczenie 3 - wyklucz dwie wartości
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
+Pokaż `nick` i `punkty` osób, które nie mają ani 11, ani 23 punktów.
+Nie łącz zaprzeczeń przez `OR`; użyj jednej listy wykluczeń.
+Przed wykonaniem wskaż cztery osoby, które powinny odpaść.
 
-Użyj `NOT IN` z dwiema liczbami w nawiasie.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Jedna wartość na liście może pasować do więcej niż jednej osoby.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick, punkty
 FROM turysci
 WHERE punkty NOT IN (11, 23);
 ```
-
-Wynik ma **9 rekordów**. Odpadają Ewa i Paula (23) oraz Jowita i Adam (11).
+Odpadają Ewa i Paula (23) oraz Jowita i Adam (11).
+Wynik ma **9 osób**.
+Wykluczasz wartości, a nie cztery konkretne ID.
 
 </details>
-
-**Następny krok:** [SQL 0G - Operatory porównania i NOT]({{ '/08-sql-od-zera/07-not-i-nierownosci.html' | relative_url }}).

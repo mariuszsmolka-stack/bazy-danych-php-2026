@@ -1,12 +1,14 @@
 ---
-title: Lekcja 8B - PHP i MariaDB. Lista danych z bazy
+title: "Lista danych z MariaDB"
 ---
 
-# Lekcja 8B - PHP i MariaDB. Lista danych z bazy
+<a id="lekcja-8b---php-i-mariadb-lista-danych-z-bazy"></a>
+
+# Lista danych z MariaDB
 
 Chcemy wyświetlić listę turystów zapisanych w bazie. Czy musimy wpisać każdy nick osobną instrukcją `echo`? Nie. PHP może pobierać kolejne rekordy i tworzyć listę automatycznie.
 
-Przypomnij sobie [lekcję 8A - tworzenie HTML przez echo]({{ '/05-php-i-html/01a-php-tworzy-html.html' | relative_url }}) oraz [lekcję 2 - odczyt danych z MariaDB]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}). Teraz połączymy te umiejętności.
+Przypomnij sobie [PHP generuje HTML]({{ '/05-php-i-html/01a-php-tworzy-html.html' | relative_url }}) oraz [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}). Teraz połączymy te umiejętności.
 
 Pracujemy z bazą `Islandia` z pliku `baza/baza1.sql`. Przed uruchomieniem PHP włącz Apache i MariaDB w XAMPP oraz zaimportuj bazę.
 
@@ -56,7 +58,7 @@ while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
 
 ## 4. Utwórz listę z rekordów
 
-W lekcji 8A wpisywaliśmy nazwę wprost w instrukcji `echo`. Teraz użyjemy nicka z rekordu:
+W materiale „PHP generuje HTML” wpisywaliśmy nazwę wprost w instrukcji `echo`. Teraz użyjemy nicka z rekordu:
 
 ```php
 echo "<ul>";

@@ -1,11 +1,13 @@
 ---
-title: GROUP BY - grupowanie danych krok po kroku
+title: "GROUP BY - pełne opracowanie"
 mermaid: true
 ---
 
-# Lekcja 5 - GROUP BY - grupowanie danych krok po kroku
+<a id="lekcja-5---group-by---grupowanie-danych-krok-po-kroku"></a>
 
-Jeśli dopiero poznajesz `GROUP BY`, zacznij od [krótkiej lekcji 5A]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}).
+# GROUP BY - pełne opracowanie
+
+Jeśli dopiero poznajesz `GROUP BY`, zacznij od materiału [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}).
 
 Tutaj znajdziesz więcej przykładów i trudniejsze zadania.
 

@@ -2,7 +2,9 @@
 title: HTML - szkielet portalu Islandii
 ---
 
-# HTML - budujemy szkielet portalu Islandii
+<a id="html---budujemy-szkielet-portalu-islandii"></a>
+
+# HTML - szkielet portalu Islandii
 
 > Materiał dodatkowy dla uczniów zainteresowanych samodzielnym ćwiczeniem HTML. Nie zastępuje lekcji SQL i PHP.
 
@@ -179,7 +181,7 @@ Po pobraniu umieść wszystkie pliki zdjęć **w tym samym katalogu co HTML**, a
 </a>
 ```
 
-Po kliknięciu przeglądarka otworzy `obiekty.php` i przekaże parametr `id=46`. Właśnie to ćwiczyliśmy w **lekcji 9 o GET**.
+Po kliknięciu przeglądarka otworzy `obiekty.php` i przekaże parametr `id=46`. Właśnie to ćwiczyliśmy w **materiale „GET - pełne opracowanie”**.
 
 W statycznym podglądzie używamy adresu `obiekty.html?id=46`. Pokazuje on sposób zapisu URL, ale **HTML bez PHP nie odczytuje tego identyfikatora i nie zmienia automatycznie treści strony**. Podgląd strony szczegółów zawsze pokazuje Godafoss. Dopiero PHP wybierze właściwy rekord z MariaDB.
 

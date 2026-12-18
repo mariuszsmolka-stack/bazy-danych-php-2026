@@ -1,10 +1,12 @@
 ---
-title: Lekcja 6A - HAVING. Które grupy chcemy zobaczyć?
+title: "Podstawy HAVING"
 ---
 
-# Lekcja 6A - HAVING. Które grupy chcemy zobaczyć?
+<a id="lekcja-6a---having-które-grupy-chcemy-zobaczyć"></a>
 
-W [lekcji 5A]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) tworzyliśmy grupy przez `GROUP BY`. Za pomocą `COUNT(*)` liczyliśmy osoby w każdej grupie.
+# Podstawy HAVING
+
+W materiale [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) tworzyliśmy grupy przez `GROUP BY`. Za pomocą `COUNT(*)` liczyliśmy osoby w każdej grupie.
 
 Teraz wybierzemy tylko te grupy, które nas interesują. Wykonuj zapytania w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 

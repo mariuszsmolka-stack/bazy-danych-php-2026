@@ -1,8 +1,10 @@
 ---
-title: Lekcja 8A - PHP generuje HTML za pomocą echo
+title: "PHP generuje HTML"
 ---
 
-# Lekcja 8A - PHP generuje HTML za pomocą echo
+<a id="lekcja-8a---php-generuje-html-za-pomocą-echo"></a>
+
+# PHP generuje HTML
 
 Chcemy wyświetlić tekst na stronie, ale tworzyć go w programie PHP. Użyjemy znanej już instrukcji `echo`.
 

@@ -1,8 +1,10 @@
 ---
-title: ZBIÓR ZADAŃ 2 - Klucze i JOIN. 20 zadań
+title: "Klucze i JOIN - 20 zadań"
 ---
 
-# ZBIÓR ZADAŃ 2 - Klucze i JOIN. 20 zadań
+<a id="zbiór-zadań-2---klucze-i-join-20-zadań"></a>
+
+# Klucze i JOIN - 20 zadań
 
 Pracuj na niezmienionej bazie `Islandia`. Rozwiązuj zadania samodzielnie w phpMyAdmin. Potem rozwiń odpowiedź i sprawdź wynik.
 
@@ -463,4 +465,4 @@ Potrafisz już pobierać dane z jednej i wielu tabel.
 
 Teraz poznasz podstawy PHP, a następnie nauczysz się wykonywać zapytania SQL w PHP.
 
-[Lekcja 1 - Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}).
+[Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}).

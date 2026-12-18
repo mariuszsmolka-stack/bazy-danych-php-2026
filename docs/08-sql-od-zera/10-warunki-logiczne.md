@@ -1,42 +1,26 @@
 ---
-title: SQL 0J - AND, OR, NOT i kolejność warunków
+title: "Kolejność warunków"
 ---
 
-# SQL 0J - AND, OR, NOT i kolejność warunków
+<a id="sql-0j---and-or-not-i-kolejność-warunków"></a>
+<a id="1-trzy-sposoby-łączenia-warunków"></a>
+<a id="2-kolejność-not-and-or"></a>
 
-W [SQL 0C]({{ '/08-sql-od-zera/03-warunki-i-like.html' | relative_url }}) łączyliśmy dwa warunki. Teraz połączymy więcej warunków w jednym `WHERE`. Pracujemy na tabeli `turysci` z bazy `Islandia`.
+# Kolejność warunków
 
-## 1. Trzy sposoby łączenia warunków
+Raport miał pokazać Ewę lub Olę, ale tylko z wynikiem ponad 30 punktów.
+Na ekranie są obie, choć Ewa ma 23, a Ola 31 punktów.
+Który fragment zapytania przepuścił Ewę?
+Znasz już osobno `AND`, `OR`, `NOT` i `LIKE`.
+Teraz diagnozujesz wynik, który nie zgadza się z zamówieniem.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-`AND` wymaga spełnienia obu warunków. `OR` wystarczy jeden. `NOT` zaprzecza warunkowi.
+<a id="3-nawias-zmienia-wynik"></a>
+<a id="4-połącz-and-or-i-not"></a>
 
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty > 20 AND nick LIKE 'E%';
-```
+## Zapytanie działa, lecz odpowiada na inne pytanie
 
-Wynik: **Ewa (23)** i **Ela (51)**. Obie mają ponad 20 punktów i nick zaczynający się od `E`.
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty < 5 OR nick = 'Adam';
-```
-
-Wynik: **Monika (4)** i **Adam (11)**. Adam pojawia się dzięki drugiemu warunkowi.
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE NOT (punkty >= 20);
-```
-
-Wynik ma **6 rekordów**. W tych danych to osoby z mniej niż 20 punktami.
-
-## 2. Kolejność: NOT, AND, OR
-
-Gdy nie ma nawiasów, SQL ocenia najpierw `NOT`, potem `AND`, a na końcu `OR`. Sprawdź:
+Najpierw przewidź wynik wersji bez nawiasu:
 
 ```sql
 SELECT nick, punkty
@@ -44,13 +28,21 @@ FROM turysci
 WHERE nick = 'Ewa' OR nick = 'Ola' AND punkty > 30;
 ```
 
-SQL odczytuje to tak: `nick = 'Ewa' OR (nick = 'Ola' AND punkty > 30)`. Wynik: **Ewa (23)** i **Ola (31)**. Ewa przechodzi dzięki pierwszemu warunkowi, choć nie ma ponad 30 punktów.
+| nick | punkty |
+| --- | --- |
+| Ewa | 23 |
+| Ola | 31 |
 
-**Małe pytanie:** Czy Ewa znalazłaby się w wyniku, gdyby warunek `punkty > 30` dotyczył obu nicków?
+Kolejność tych wierszy nie jest ustalona.
 
-## 3. Nawias zmienia wynik
+`AND` wiąże mocniej niż `OR`.
+Baza odczytuje to jako `nick = 'Ewa' OR (nick = 'Ola' AND punkty > 30)`.
+Ewa spełnia pierwszy człon i nie musi spełniać warunku o punktach.
+To poprawna składnia, ale inna reguła niż zamówiona.
 
-Jeśli ponad 30 punktów mają mieć **obie** możliwe osoby, obejmij wybór nicków nawiasem:
+## Obejmij warunkiem obie możliwości
+
+Jak zapisać wymaganie, żeby punkty dotyczyły także Ewy?
 
 ```sql
 SELECT nick, punkty
@@ -58,18 +50,116 @@ FROM turysci
 WHERE (nick = 'Ewa' OR nick = 'Ola') AND punkty > 30;
 ```
 
-Wynik: tylko **Ola (31)**. Ewa odpada, bo ma 23 punkty.
-
-| Warunek | Wynik |
+| nick | punkty |
 | --- | --- |
-| `nick = 'Ewa' OR nick = 'Ola' AND punkty > 30` | Ewa i Ola |
-| `(nick = 'Ewa' OR nick = 'Ola') AND punkty > 30` | Ola |
+| Ola | 31 |
 
-Nawias pokazuje, które części pytania traktujemy razem. Dodawaj go, gdy pomaga jednoznacznie zapisać zamiar.
+Zostaje tylko Ola.
+Ewa jest rzeczywistym rekordem pokazującym różnicę między wynikami.
+Gdyby obie osoby miały ponad 30 punktów, sam ten test nie wykryłby pomyłki.
+Dlatego przy sprawdzaniu reguły wybieramy także rekord, który spełnia jedną część, lecz nie drugą.
 
-## 4. Połącz AND, OR i NOT
+W połączeniach warunków najpierw działa `NOT`, potem `AND`, a na końcu `OR`.
+Nawias wskazuje, które warunki traktujemy jako całość, także przy zaprzeczeniu.
+Nie dodawaj nawiasów na chybił trafił: najpierw nazwij regułę, którą mają wyrażać.
 
-Chcemy turystów z mniej niż 10 punktami lub Adama. Monikę pomijamy:
+<a id="5-ćwiczenia"></a>
+
+## Ćwiczenia
+
+<a id="ćwiczenie-1---przewidź-wynik"></a>
+<a id="ćwiczenie-2---dwa-początki-nicka"></a>
+<a id="ćwiczenie-3---wybierz-sposób-połączenia"></a>
+
+### Ćwiczenie 1 - co dokładnie zaprzeczasz?
+
+Porównaj `NOT (punkty < 10) OR nick = 'Adam'` z `NOT (punkty < 10 OR nick = 'Adam')`.
+Dane: Adam ma 11 punktów.
+Przewidź, czy przejdzie w każdej wersji, następnie wykonaj odczyty `nick, punkty` i porównaj zawartość.
+Nie ograniczaj wyjaśnienia do stwierdzenia, że nawiasy są inne.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Ustal, czy NOT obejmuje sam warunek o punktach, czy całą alternatywę.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE NOT (punkty < 10) OR nick = 'Adam';
+```
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE NOT (punkty < 10 OR nick = 'Adam');
+```
+Pierwszy odczyt daje 10 osób, drugi 9.
+Adam przechodzi w pierwszym: ma co najmniej 10 punktów, a dodatkowo spełnia drugą możliwość.
+W drugim odpada, bo całe wyrażenie w nawiasie jest dla niego prawdziwe, a NOT je odwraca.
+To jedyna różnica zbiorów na tych danych.
+
+</details>
+
+### Ćwiczenie 2 - wskaż rekord ujawniający błąd
+
+Chcesz `nick, punkty` osób z ponad 30 punktami, których nick zaczyna się od E lub P.
+Autor zapisał poniższe zapytanie.
+Znajdź w rzeczywistej tabeli osobę, która nie powinna przejść, a przechodzi.
+Popraw grupowanie warunków i sprawdź wynik.
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE punkty > 30 AND nick LIKE 'E%' OR nick LIKE 'P%';
+```
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Sprawdź osobę o nicku na P z wynikiem mniejszym od wymaganego. Czy warunek punktowy rzeczywiście jej dotyczy?
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE punkty > 30 AND (nick LIKE 'E%' OR nick LIKE 'P%');
+```
+
+| nick | punkty |
+| --- | --- |
+| Ela | 51 |
+Błędna wersja daje Elę (51), Paulę (23) i Piotrka (21).
+Paula i Piotrek są dowodami pomyłki: drugi wzorzec omija wymóg punktów.
+Po poprawce zostaje tylko Ela.
+
+</details>
+
+### Ćwiczenie 3 - zapisz regułę od początku
+
+Wyświetl `nick, punkty` osób z mniej niż 10 punktami lub o nicku Adam, ale z całego wyniku wyklucz Monikę.
+Nie zaczynaj od wcześniejszego zapytania.
+Najpierw zaznacz dwie drogi zakwalifikowania i wspólne wykluczenie, potem zapisz SQL.
+Sprawdź, czy wykluczenie działa także dla osoby z małą liczbą punktów.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Wspólne wymaganie powinno dotyczyć obu sposobów wejścia do wyniku.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick, punkty
@@ -77,84 +167,14 @@ FROM turysci
 WHERE (punkty < 10 OR nick = 'Adam') AND NOT (nick = 'Monika');
 ```
 
-Wynik: **Krzysiek (5)**, **Ania (7)** i **Adam (11)**. Najpierw wybieramy osoby spełniające co najmniej jeden warunek w nawiasie. Potem wykluczamy Monikę.
+| nick | punkty |
+| --- | --- |
+| Krzysiek | 5 |
+| Ania | 7 |
+| Adam | 11 |
 
-Jeśli w danych występuje `NULL`, część warunków może mieć wynik `UNKNOWN`. Takie rekordy nie przechodzą przez `WHERE`, jak pokazaliśmy w [SQL 0I]({{ '/08-sql-od-zera/09-null.html' | relative_url }}).
-
-## 5. Ćwiczenia
-
-Najpierw przewidź wynik. Potem sprawdź swoje zapytanie w phpMyAdmin.
-
-### Ćwiczenie 1 - przewidź wynik
-
-Który turysta pojawi się w wyniku? Wyjaśnij rolę nawiasu.
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE (nick = 'Ewa' OR nick = 'Ola') AND punkty >= 30;
-```
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Najpierw zostaw Ewę i Olę. Potem sprawdź, która z nich ma co najmniej 30 punktów.
+Kolejność tych wierszy nie jest ustalona.
+Wynik ma 3 osoby.
+Monika spełnia część o niskich punktach, ale odpada przez wspólne wykluczenie po nawiasie.
 
 </details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-Wynik: **Ola (31)**. Ewa ma 23 punkty i nie spełnia drugiej części warunku.
-
-</details>
-
-### Ćwiczenie 2 - dwa początki nicka
-
-Wyświetl nicki i punkty osób, które mają ponad 20 punktów, a ich nick zaczyna się od `E` lub `P`. Ile jest rekordów?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Połącz dwa wzorce nicka w nawiasie. Wymaganie dotyczące punktów ma dotyczyć obu wzorców.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty > 20 AND (nick LIKE 'E%' OR nick LIKE 'P%');
-```
-
-Wynik ma **4 rekordy**: Ewa (23), Ela (51), Paula (23) i Piotrek (21). Kolejność może być inna.
-
-</details>
-
-### Ćwiczenie 3 - wybierz sposób połączenia
-
-Wyświetl nicki i punkty osób z mniej niż 10 punktami lub o nicku `Adam`, ale pomiń Monikę. Dobierz warunki i nawiasy tak, aby wykluczenie dotyczyło całego wyniku. Kogo zobaczysz?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Najpierw połącz dwa sposoby zakwalifikowania osoby. Następnie odrzuć Monikę.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE (punkty < 10 OR nick = 'Adam') AND NOT (nick = 'Monika');
-```
-
-Wynik ma **3 rekordy**: Krzysiek (5), Ania (7) i Adam (11).
-
-</details>
-
-**Następny krok:** [SQL 0K - DISTINCT. Usuwamy powtórzenia]({{ '/08-sql-od-zera/12-distinct.html' | relative_url }}).

@@ -1,198 +1,153 @@
 ---
-title: Lekcja 5A - GROUP BY. Tworzymy grupy i liczymy rekordy
+title: "GROUP BY - liczenie rekordów w grupach"
 ---
 
-# Lekcja 5A - GROUP BY. Tworzymy grupy i liczymy rekordy
+<a id="lekcja-5a---group-by-tworzymy-grupy-i-liczymy-rekordy"></a>
 
-W tej lekcji podzielisz rekordy na grupy.
+# GROUP BY - liczenie rekordów w grupach
 
-Potem policzysz rekordy w każdej grupie.
+Ilu turystów zdobyło każdą liczbę punktów?
+Lista różnych wartości już nie wystarcza: organizator potrzebuje też liczby osób.
+W danych Ewa i Paula mają po 23 punkty, Jowita i Adam po 11, a Monika 4.
+Zdecyduj, co ma oznaczać jeden wiersz raportu: osobę czy całą grupę osób z takim samym wynikiem.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce SQL.
 
-Pracuj w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
+<a id="1-spójrz-na-punkty-turystów"></a>
+<a id="3-utwórz-grupy"></a>
+<a id="4-policz-turystów-w-każdej-grupie"></a>
+<a id="6-sprawdź-samodzielnie"></a>
 
-Uruchamiaj zapytania pojedynczo w zakładce SQL.
+## Jeden wiersz opisuje grupę
 
-## 1. Spójrz na punkty turystów
-
-| Turysta | Punkty |
-| --- | ---: |
-| Ewa | 23 |
-| Paula | 23 |
-| Monika | 4 |
-
-Ewa i Paula mają tyle samo punktów.
-
-Należą do jednej grupy.
-
-Monika ma 4 punkty.
-
-Należy do innej grupy.
-
-## 2. Zobacz wszystkie liczby punktów
-
-Najpierw wyświetl punkty wszystkich turystów:
+Połącz znane wartości punktów w grupy, a potem policz ich rekordy:
 
 ```sql
-SELECT punkty
-FROM turysci
-ORDER BY punkty;
+SELECT punkty, COUNT(*) AS liczbaTurystow FROM turysci GROUP BY punkty ORDER BY punkty;
 ```
-
-Wynik ma **13 wierszy**.
-
-Liczby `11` i `23` występują po dwa razy.
-
-## 3. Utwórz grupy
-
-Dodaj `GROUP BY punkty`:
-
-```sql
-SELECT punkty
-FROM turysci
-GROUP BY punkty
-ORDER BY punkty;
-```
-
-Teraz wynik ma **11 wierszy**.
-
-Każda liczba punktów pojawia się tylko raz:
-
-`4, 5, 7, 11, 12, 21, 23, 31, 45, 46, 51`
-
-`GROUP BY punkty` tworzy grupę dla każdej liczby punktów.
-
-Każda grupa daje jeden wiersz wyniku.
-
-Dlaczego grup jest 11, a turystów 13?
-
-Liczba `11` występuje dwa razy, ale tworzy jedną grupę.
-
-Tak samo jest z liczbą `23`.
-
-Rekordy nie zniknęły z tabeli.
-
-Zmienił się tylko wynik zapytania.
-
-## 4. Policz turystów w każdej grupie
-
-Dodaj `COUNT(*)`:
-
-```sql
-SELECT punkty, COUNT(*) AS liczbaTurystow
-FROM turysci
-GROUP BY punkty
-ORDER BY punkty;
-```
-
-`GROUP BY` tworzy grupy.
-
-`COUNT(*)` liczy rekordy w każdej grupie.
-
-`AS liczbaTurystow` nadaje nazwę kolumnie z liczbą osób.
-
-Zobacz część wyniku:
 
 | punkty | liczbaTurystow |
-| ---: | ---: |
+| --- | --- |
 | 4 | 1 |
+| 5 | 1 |
+| 7 | 1 |
 | 11 | 2 |
+| 12 | 1 |
+| 21 | 1 |
 | 23 | 2 |
+| 31 | 1 |
+| 45 | 1 |
+| 46 | 1 |
+| 51 | 1 |
 
-Wiersz `23 | 2` oznacza, że dwie osoby mają po 23 punkty.
+Otrzymasz **11 grup**, ale liczby osób dają razem **13**.
+`GROUP BY punkty` określa, które osoby należą do tej samej grupy.
+`COUNT(*)` liczy jej rekordy, a `AS liczbaTurystow` nadaje nazwę kolumnie z liczbą osób.
+Wiersz `23 | 2` mówi o dwóch osobach, nie o turyście z ID 23.
+Tutaj uczysz się liczyć grupy; samo usuwanie powtarzających się liczb punktów było celem `DISTINCT`.
 
-Jeden wiersz wyniku opisuje jedną grupę.
+<a id="5-najpierw-wybierz-rekordy-potem-je-pogrupuj"></a>
 
-Wynik nadal ma **11 wierszy**, bo jest 11 grup.
+## Wybierz dane, które policzysz
 
-## 5. Najpierw wybierz rekordy, potem je pogrupuj
-
-W tabeli `obiekty` są obiekty z różnych państw.
-
-Podzielmy je według kolumny `idRodzaj`:
+W Islandii zapisano 9 obiektów należących do 5 różnych rodzajów.
+Jak sprawdzić, ile z nich przypada na każdy identyfikator rodzaju?
 
 ```sql
-SELECT idRodzaj, COUNT(*) AS liczbaObiektow
-FROM obiekty
-WHERE panstwo = 'Islandia'
-GROUP BY idRodzaj
-ORDER BY idRodzaj;
+SELECT idRodzaj, COUNT(*) AS liczbaObiektow FROM obiekty WHERE panstwo = 'Islandia' GROUP BY idRodzaj ORDER BY idRodzaj;
 ```
 
-Najpierw `WHERE` wybiera obiekty z Islandii.
+| idRodzaj | liczbaObiektow |
+| --- | --- |
+| 10 | 4 |
+| 11 | 1 |
+| 13 | 1 |
+| 14 | 2 |
+| 15 | 1 |
 
-Potem `GROUP BY` tworzy grupy rodzajów.
+`WHERE` najpierw wybiera obiekty z Islandii.
+Potem `GROUP BY` tworzy grupy spośród wybranych obiektów.
+Licznik nie obejmuje obiektów z innych państw.
+Typowy błąd to grupowanie po unikalnym ID, gdy raport ma opisywać wiele osób lub obiektów naraz.
 
-Na końcu `COUNT(*)` liczy obiekty w każdej grupie.
+## Ćwiczenia
 
-Wynik ma **5 grup**.
+<a id="ćwiczenie-1---ile-będzie-grup"></a>
+<a id="ćwiczenie-2---ilu-turystów-ma-23-punkty"></a>
+<a id="ćwiczenie-3---ile-grup-obiektów-powstanie"></a>
 
-Liczby obiektów w tych grupach dają razem **9**.
+### Ćwiczenie 1 - co oznacza liczba obok 23?
 
-## 6. Sprawdź samodzielnie
+W raporcie obok 23 widzisz 2.
+Wskaż konkretne osoby tworzące ten wynik i wyjaśnij, dlaczego 23 nie oznacza liczby osób.
+Następnie sprawdź w raporcie grupę z 11 punktami.
 
-W każdym ćwiczeniu najpierw przewidź wynik.
-
-Potem uruchom wskazane zapytanie w phpMyAdmin.
-
-Na końcu porównaj wynik z przewidywaniem.
-
-### Ćwiczenie 1 - ile będzie grup?
-
-Zapytanie z punktu 2 pokazuje 13 wierszy.
-
-Ile wierszy pokaże zapytanie z punktu 3? Dlaczego?
-
-<details class="lesson-hint" markdown="1">
+<details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Sprawdź, które liczby punktów się powtarzają.
+Odczytaj nagłówki obu kolumn. Mają różne role.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
+<details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Wynik ma 11 wierszy. Liczby `11` i `23` występują po dwa razy. Każda z nich tworzy jedną grupę.
+Ewa i Paula tworzą grupę `23 | 2`.
+Pierwsza kolumna jest wspólną punktacją, druga liczbą rekordów z tą punktacją.
+Grupę `11 | 2` tworzą Jowita i Adam.
 
 </details>
 
-### Ćwiczenie 2 - ilu turystów ma 23 punkty?
+### Ćwiczenie 2 - dlaczego każdy licznik wynosi jeden?
 
-Przewidź wartość `liczbaTurystow` dla 23 punktów.
+Autor chciał policzyć osoby z taką samą punktacją, ale pogrupował po `idTurysta`.
+Przewidź liczbę grup i wartości COUNT dla poniższego zapytania.
+Popraw kryterium grupowania i wybieraną kolumnę, żeby otrzymać raport punktacji.
 
-Sprawdź ją zapytaniem z punktu 4.
+```sql
+SELECT idTurysta, COUNT(*) AS liczbaTurystow FROM turysci GROUP BY idTurysta ORDER BY idTurysta;
+```
 
-<details class="lesson-hint" markdown="1">
+<details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Spójrz na punkty Ewy i Pauli.
+ID jest inne dla każdej osoby. Czy dwie osoby mogą wtedy trafić do wspólnej grupy?
 
 </details>
 
-<details class="lesson-solution" markdown="1">
+<details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Wartość wynosi 2. Ewa i Paula mają po 23 punkty.
+```sql
+SELECT punkty, COUNT(*) AS liczbaTurystow FROM turysci GROUP BY punkty ORDER BY punkty;
+```
+Błędnie dobrane grupowanie daje 13 grup po jednej osobie.
+Grupowanie po punktach daje 11 grup, w tym dwie dwuosobowe.
+Zapytanie po ID jest poprawne składniowo, ale nie realizuje zamówionego raportu.
 
 </details>
 
-### Ćwiczenie 3 - ile grup obiektów powstanie?
+<a id="2-zobacz-wszystkie-liczby-punktów"></a>
 
-Przewidź liczbę grup dla obiektów z Islandii.
+### Ćwiczenie 3 - uzgodnij liczby z importem
 
-Sprawdź ją zapytaniem z punktu 5.
+Raport obiektów Islandii ma liczniki `4, 1, 1, 2, 1`.
+Wyjaśnij, dlaczego liczba grup wynosi 5, choć suma liczników wynosi 9.
+Sprawdź wynik zapytaniem z przykładu.
+Czy po usunięciu WHERE licznik nadal oznaczałby wyłącznie Islandię?
 
-<details class="lesson-hint" markdown="1">
+<details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-W wyniku jeden wiersz odpowiada jednej wartości `idRodzaj`.
+Oddziel liczbę różnych rodzajów od liczby obiektów należących do tych rodzajów.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
+<details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Powstaje 5 grup. Obejmują razem 9 obiektów z Islandii.
+Pięć wierszy to pięć rodzajów, a suma ich liczników to dziewięć obiektów.
+Po usunięciu WHERE do grup trafiłyby także obiekty spoza Islandii, więc zmieniłoby się znaczenie raportu.
+W aktualnym raporcie rodzaj 10 obejmuje 4, a rodzaj 14 dwa obiekty.
 
 </details>
 

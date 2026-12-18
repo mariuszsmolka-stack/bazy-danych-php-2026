@@ -1,12 +1,14 @@
 ---
-title: Lekcja 10D - Zdjęcie jako link do obiektu
+title: "Zdjęcie jako link do obiektu"
 ---
 
-# Lekcja 10D - Zdjęcie jako link do obiektu
+<a id="lekcja-10d---zdjęcie-jako-link-do-obiektu"></a>
 
-W [lekcji 10C]({{ '/07-projekt-inf03/10c-galeria-w-petli.html' | relative_url }}) pętla utworzyła dziewięć zdjęć. Teraz każde zdjęcie będzie linkiem do strony wybranego obiektu. Numer po `id=` pochodzi z tego samego rekordu co zdjęcie.
+# Zdjęcie jako link do obiektu
 
-**Jeden rekord => jedno zdjęcie => jeden link.**
+W materiale [Galeria zdjęć z pętli]({{ '/07-projekt-inf03/10c-galeria-w-petli.html' | relative_url }}) pętla utworzyła dziewięć zdjęć. Teraz każde zdjęcie będzie linkiem do strony wybranego obiektu. Numer po `id=` pochodzi z tego samego rekordu co zdjęcie.
+
+**Z jednego rekordu pobierasz zdjęcie i ID potrzebne do jego linku.**
 
 | Obiekt | Adres strony po kliknięciu zdjęcia |
 | --- | --- |
@@ -14,7 +16,7 @@ W [lekcji 10C]({{ '/07-projekt-inf03/10c-galeria-w-petli.html' | relative_url }}
 | Skogafoss | `obiekty.php?id=47` |
 | Hekla | `obiekty.php?id=52` |
 
-W [lekcji 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) parametr `id` wybierał rekord, a w [lekcji 9C]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}) tworzyliśmy linki do rekordów. W tamtych przykładach plik szczegółów nazywał się `obiekt.php`; w portalu używamy nazwy `obiekty.php`.
+W materiale [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) parametr `id` wybierał rekord, a w materiale [Linki do rekordów]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}) tworzyliśmy linki do rekordów. W tamtych przykładach plik szczegółów nazywał się `obiekt.php`; w portalu używamy nazwy `obiekty.php`.
 
 ## Zobacz jeden zwykły link
 
@@ -39,7 +41,7 @@ ORDER BY idObiekt;
 
 Wynik nadal ma **9 rekordów**. Do znanych kolumn `nazwa` i `plik` dodaliśmy `idObiekt`. Sprawdź w wynikach numery 46, 47 i 52.
 
-Otwórz lokalny `islandia.php` z lekcji 10C. Jeśli po ćwiczeniu wyświetlasz tylko wodospady lub używasz odwrotnego sortowania, teraz wróć do zapytania powyżej. Zmień przypisanie do `$zapytanie`:
+Otwórz lokalny `islandia.php` z materiału „Galeria zdjęć z pętli”. Jeśli po ćwiczeniu wyświetlasz tylko wodospady lub używasz odwrotnego sortowania, teraz wróć do zapytania powyżej. Zmień przypisanie do `$zapytanie`:
 
 ```php
 $zapytanie = "SELECT idObiekt, nazwa, plik FROM obiekty
@@ -50,7 +52,7 @@ Zachowaj lokalne zdjęcia obok `islandia.php` w `C:\xampp\htdocs\kurs-php\`. Je�
 
 ## Otocz znany obraz linkiem
 
-Pozostaw pętlę z lekcji 10C. Dodaj w niej tylko te trzy instrukcje:
+Pozostaw pętlę z materiału „Galeria zdjęć z pętli”. Dodaj w niej tylko te trzy instrukcje:
 
 ```php
 $idObiekt = (int)$rekord["idObiekt"];
@@ -127,6 +129,8 @@ Konto `root` bez hasła stosuj wyłącznie na lokalnym, izolowanym stanowisku XA
 
 ## Spróbuj sam
 
+<a id="ćwiczenie-2---tylko-wodospady"></a>
+
 ### Ćwiczenie 1 - który obiekt?
 
 Przewidź adres zdjęcia Strokkur, Skogafoss i Hekli. Potem sprawdź je na stronie. Wyjaśnij, dlaczego po `id=` widzisz za każdym razem inną liczbę.
@@ -145,25 +149,43 @@ Strokkur: `obiekty.php?id=46`, Skogafoss: `obiekty.php?id=47`, Hekla: `obiekty.p
 
 </details>
 
-### Ćwiczenie 2 - tylko wodospady
+### Ćwiczenie 2 - pozycja na stronie to nie ID
 
-Zmień tylko zapytanie SQL: wybierz obiekty Islandii o `idRodzaj = 10`. Przewidź liczbę zdjęć i linków. Sprawdź ich adresy. Nie zmieniaj pętli.
+W kopii pełnego `islandia.php` ktoś przed pętlą ustawił `$pozycja = 0;`.
+Na początku każdego przebiegu zamiast odczytu ID z rekordu dopisał:
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+```php
+$pozycja++;
+$idObiekt = $pozycja;
+```
 
-Dodaj drugi warunek po `AND`. Zostaw w `SELECT` kolumnę `idObiekt`, bo jest potrzebna do adresu.
+Reszta pętli nadal poprawnie wybiera zdjęcie i nazwę z rekordu.
+Przewidź adres pierwszego i ostatniego linku, potem obejrzyj href w wygenerowanym HTML.
+Czy numer miejsca w galerii wskazuje ten sam obiekt co jego klucz w bazie?
+Napraw przypisanie ID i sprawdź adresy Strokkur, Skogafoss oraz Hekli.
+Warunek zaliczenia: po zmianie sortowania zdjęcie nadal prowadzi do swojego obiektu, a nie do numeru pozycji.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Sprawdź rzeczywiste idObiekt w wyniku SELECT. Sortowanie może zmienić pozycję rekordu, ale nie jego klucz.
 
 </details>
 
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Błędna wersja tworzy adresy od `obiekty.php?id=1` do `obiekty.php?id=9`.
+Rekordy Islandii mają tu ID od 46 do 54, więc poprawne zdjęcia dostały niewłaściwe odsyłacze.
+Zamiast przypisania z licznika użyj:
 
 ```php
-$zapytanie = "SELECT idObiekt, nazwa, plik FROM obiekty
-WHERE panstwo = 'Islandia' AND idRodzaj = 10 ORDER BY idObiekt;";
+$idObiekt = (int)$rekord["idObiekt"];
 ```
 
-Powstaną 4 zdjęcia i 4 linki. Ich adresy kończą się na `id=47`, `id=48`, `id=53` i `id=54`.
+Usuń niepotrzebny licznik i jego zwiększanie; reszta pełnego programu zostaje bez zmian.
+Strokkur prowadzi do `id=46`, Skogafoss do `id=47`, a Hekla do `id=52`.
+Po odwróceniu sortowania pierwsze zdjęcie Dettifoss ma `id=54`, a nie `id=1`.
+ID pochodzi z tego samego rekordu co zdjęcie, dlatego ich związek nie zależy od miejsca w galerii.
 
 </details>

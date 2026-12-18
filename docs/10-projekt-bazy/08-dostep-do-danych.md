@@ -1,9 +1,11 @@
 ---
-title: "Dostęp do danych - użytkownicy i uprawnienia w XAMPP"
+title: "Dostęp do danych - rozwinięcie w SQL dla XAMPP"
 mermaid: true
 ---
 
-# Dostęp do danych - użytkownicy i uprawnienia w XAMPP
+<a id="dostęp-do-danych---użytkownicy-i-uprawnienia-w-xampp"></a>
+
+# Dostęp do danych - rozwinięcie w SQL dla XAMPP
 
 ## Kto potrzebuje klucza do których drzwi?
 

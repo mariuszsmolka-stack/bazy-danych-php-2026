@@ -1,8 +1,10 @@
 ---
-title: ZBIÓR ZADAŃ 1 - SELECT. 20 zadań
+title: "SELECT - 20 zadań"
 ---
 
-# ZBIÓR ZADAŃ 1 - SELECT. 20 zadań
+<a id="zbiór-zadań-1---select-20-zadań"></a>
+
+# SELECT - 20 zadań
 
 Dwadzieścia zadań sprawdzi, czy potrafisz samodzielnie dobrać instrukcje SQL. Rozwiązuj je po kolei na niezmienionej bazie `Islandia`.
 

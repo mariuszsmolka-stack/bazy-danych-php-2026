@@ -1,185 +1,168 @@
 ---
-title: SQL 0I - NULL, IS NULL i IS NOT NULL
+title: "Brak danych: NULL"
 ---
 
-# SQL 0I - NULL, IS NULL i IS NOT NULL
+<a id="sql-0i---null-is-null-i-is-not-null"></a>
+<a id="2-szukaj-przez-is-null"></a>
 
-W [SQL 0F]({{ '/08-sql-od-zera/06-in-not-in.html' | relative_url }}) poznaliśmy `NOT IN`. Zobaczmy, co zmienia wartość `NULL`.
+# Brak danych: NULL
 
-Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`. W tabeli `turysci` żaden zapisany nick ani wynik punktowy nie ma wartości `NULL`. Przykłady z `NULL` wykonamy przez `SELECT`, bez dopisywania rekordów.
+Przeglądasz opisy miejsc turystycznych.
+Czy pusty opis, brak znanej wartości i liczba zero mówią to samo?
+Najpierw ustal, jakich danych naprawdę szukasz.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-## 1. Brak wartości to nie zero
+<a id="1-brak-wartości-to-nie-zero"></a>
+<a id="4-pułapka-not-in"></a>
 
-`NULL` oznacza, że wartości nie zapisano albo jej nie znamy. To nie jest liczba `0` ani pusty tekst `''`.
+## Trzy różne wartości
+
+W tabeli `obiekty` część opisów ma zapisany pusty tekst `''`.
+Nie ma w niej opisu z `NULL`; także wszyscy turyści mają zapisane punkty.
+Żeby zobaczyć sam brak wartości bez zmiany importu, uruchom jawny przykład:
 
 ```sql
 SELECT NULL AS brak_wartosci, 0 AS zero, '' AS pusty_tekst;
 ```
 
-Wynik ma jeden wiersz z trzema różnymi wartościami. W phpMyAdmin brak wartości jest oznaczony jako `NULL`.
+| brak_wartosci | zero | pusty_tekst |
+| --- | --- | --- |
+| `NULL` | 0 | `''` |
 
-**Małe pytanie:** Czy z braku wyniku punktowego wolno wywnioskować, że turysta zdobył zero punktów?
+`NULL` oznacza brak wartości, `0` jest znaną liczbą, a `''` znanym tekstem o długości zero.
+Nie dopisujemy fikcyjnych rekordów do tabeli.
+`SELECT` może obliczyć wartości bez `FROM`, a `AS` nadaje nagłówki wynikowi.
 
-W tabeli `obiekty` widać różnicę między pustym tekstem a `NULL`. Sprawdź opisy, w których zapisano pusty tekst:
+## Który warunek sprawdza brak?
 
-```sql
-SELECT idObiekt, nazwa
-FROM obiekty
-WHERE opis = '';
-```
-
-Wynik ma **14 rekordów**. Kolumna `opis` ma w nich wartość `''`, czyli tekst o długości zero.
-
-Teraz sprawdź brak wartości:
+Porównaj trzy wartości pytaniem „czy jej brakuje?”:
 
 ```sql
-SELECT idObiekt, nazwa
-FROM obiekty
-WHERE opis IS NULL;
+SELECT NULL IS NULL AS brak, 0 IS NULL AS zero, '' IS NULL AS pusty;
 ```
 
-Wynik ma **0 rekordów**. W tej kolumnie nie ma wartości `NULL`. Pusty opis nie oznacza braku zapisanej wartości.
+| brak | zero | pusty |
+| --- | --- | --- |
+| 1 | 0 | 0 |
 
-## 2. Szukaj przez IS NULL
+`1` oznacza prawdę, `0` fałsz.
+Do szukania brakującej wartości służy `IS NULL`, a do zapisanej `IS NOT NULL`.
 
-Sprawdź, czy w rzeczywistej tabeli komuś nie zapisano punktów:
+Sprawdź dwa różne pytania o rzeczywiste opisy:
 
 ```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty IS NULL;
+SELECT idObiekt, nazwa FROM obiekty WHERE opis = '';
 ```
 
-Wynik ma **0 rekordów**. W obecnych danych każdy turysta ma punkty.
-
-Warunek odwrotny wybiera rekordy z zapisaną wartością:
+Otrzymasz **14 wierszy** z pustym tekstem w `opis`, m.in. Kadamaian i K2.
 
 ```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty IS NOT NULL;
+SELECT idObiekt, nazwa FROM obiekty WHERE opis IS NULL;
 ```
 
-Wynik ma **13 rekordów**. `IS NOT NULL` oznacza, że wartość jest znana. Nie mówi, czy jest większa od zera.
+Tutaj otrzymasz **0 wierszy**.
+Pytania są różne, dlatego inne wyniki są prawidłowe.
 
-## 3. Dlaczego nie = NULL?
+<a id="3-dlaczego-nie--null"></a>
+<a id="ćwiczenie-1---prawda-czy-nie-wiadomo"></a>
 
-Zwykłe porównanie z nieznaną wartością także daje nieznany wynik. Sprawdź:
+## Dlaczego nie znak równości?
+
+Nie znamy wartości ukrytej za `NULL`, więc zwykłe porównanie z nią też jest nierozstrzygnięte:
 
 ```sql
 SELECT NULL = NULL AS rowne, NULL <> NULL AS rozne;
 ```
 
-Obie kolumny mają wynik `NULL`, czyli **UNKNOWN**. Nie otrzymujemy ani prawdy, ani fałszu. Dlatego do wyszukiwania braku wartości używaj `IS NULL` albo `IS NOT NULL`, a nie `= NULL` czy `<> NULL`.
+Oba wyniki to `NULL`, czyli „nie wiadomo” (`UNKNOWN`).
+`WHERE` zachowuje tylko wiersze z warunkiem prawdziwym; fałsz i „nie wiadomo” odpadają.
+Typowy błąd to `= NULL` lub traktowanie pustego tekstu jak braku wartości.
 
-W ćwiczeniu niżej zobaczysz też `SELECT 5 = NULL AS wynik;`. Taki `SELECT` oblicza samo porównanie, więc nie potrzebuje `FROM`. `AS wynik` nadaje nazwę kolumnie. Jej wartością będzie `NULL`, czyli **UNKNOWN**.
+<a id="5-ćwiczenia"></a>
 
-Warunek w `WHERE` przepuszcza tylko rekordy, dla których otrzyma **TRUE**. Odrzuca **FALSE** oraz **UNKNOWN**.
+## Ćwiczenia
 
-| Wynik warunku | Czy rekord przejdzie przez WHERE? |
-| --- | --- |
-| `TRUE` - prawda | Tak |
-| `FALSE` - fałsz | Nie |
-| `UNKNOWN` - nie wiadomo | Nie |
+<a id="ćwiczenie-2---zapisane-punkty"></a>
+<a id="ćwiczenie-3---brak-wyniku"></a>
 
-**Małe pytanie:** Czy `WHERE punkty = NULL` znalazłoby brakujące punkty?
+### Ćwiczenie 1 - brak czy nierozstrzygnięte porównanie?
 
-## 4. Pułapka NOT IN
+Przewidź wynik `SELECT 5 = NULL AS wynik;`.
+Następnie zapisz osobny odczyt, który naprawdę odpowiada na pytanie, czy wartości `5` brakuje.
+Porównaj wyniki, nie zmieniając tabel.
 
-Bez `NULL` można sprawdzić, że 1 nie należy do listy `(2, 3)`:
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-```sql
-SELECT 1 NOT IN (2, 3) AS wynik;
-```
+Zwykła równość i sprawdzenie braku są dwiema różnymi czynnościami.
 
-Wynik to `1`, czyli **TRUE**. Dodaj nieznaną wartość do listy:
+</details>
 
-```sql
-SELECT 1 NOT IN (2, NULL) AS wynik;
-```
-
-Wynik to `NULL`, czyli **UNKNOWN**. Wiemy, że 1 jest różne od 2, ale nie możemy sprawdzić, czy jest różne od wartości nieznanej. Gdy taki warunek znajdzie się w `WHERE`, rekord nie przejdzie.
-
-```sql
-SELECT nick
-FROM turysci
-WHERE punkty NOT IN (4, NULL);
-```
-
-Wynik ma **0 rekordów**. Nawet dla osób z wynikiem innym niż 4 nie da się rozstrzygnąć porównania z `NULL` na liście. Nie dopisuj `NULL` do listy `NOT IN`, jeśli oczekujesz zwykłego wykluczenia znanych wartości. Brak wartości sprawdzaj osobno przez `IS NULL`.
-
-## 5. Ćwiczenia
-
-Najpierw przewidź wynik. Potem uruchom zapytanie w phpMyAdmin.
-
-### Ćwiczenie 1 - prawda czy nie wiadomo?
-
-Jaki wynik zwróci poniższe wyrażenie: `TRUE`, `FALSE` czy `UNKNOWN`?
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT 5 = NULL AS wynik;
 ```
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Nie wiemy, jaka liczba kryje się za `NULL`. Czy możemy rozstrzygnąć równość?
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-Wynik to `NULL`, czyli **UNKNOWN**. Porównanie przez `=` nie służy do sprawdzania braku wartości.
+```sql
+SELECT 5 IS NULL AS wynik;
+```
+Pierwszy wynik to `NULL`, drugi `0`.
+Liczba 5 jest znana i nie jest brakiem wartości.
 
 </details>
 
-### Ćwiczenie 2 - zapisane punkty
+### Ćwiczenie 2 - raport niegotowych opisów jest pusty
 
-Wyświetl nicki i punkty turystów, dla których zapisano wynik punktowy. Ilu ich jest?
+Zamówiono listę `idObiekt, nazwa` miejsc z opisem zapisanym jako pusty tekst.
+Autor użył `WHERE opis IS NULL` i zgłosił, że nie ma nic do uzupełnienia.
+Zdecyduj, czy odczyt sprawdził właściwą sytuację, popraw go i porównaj liczbę wierszy.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Wybierz rekordy, których `punkty` nie są `NULL`.
+Ustal, jaką konkretnie wartość zapisano w nieuzupełnionych opisach tego importu.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty IS NOT NULL;
+SELECT idObiekt, nazwa FROM obiekty WHERE opis = '';
 ```
-
-Wynik ma **13 rekordów**. Każdy turysta ma zapisane punkty.
-
-</details>
-
-### Ćwiczenie 3 - brak wyniku
-
-Wyświetl nicki osób, dla których nie zapisano wyniku punktowego. Sam wybierz właściwy warunek. Ilu rekordów się spodziewasz w aktualnej bazie?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Brak wartości nie jest zerem. Nie używaj zwykłego znaku równości.
+Wynik ma 14 wierszy zamiast zera.
+W tym zadaniu szukamy pustego tekstu, więc potrzebne jest `= ''`, nie `IS NULL`.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+### Ćwiczenie 3 - nieznana wartość na liście wykluczeń
+
+Przewidź wynik dwóch wyrażeń: `1 NOT IN (2, 3)` i `1 NOT IN (2, NULL)`.
+Czy dopisanie nieznanej wartości daje pewność, że 1 nie należy do listy?
+Uruchom dwa odczyty bez tabeli.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Jedno porównanie na drugiej liście pozostaje nierozstrzygnięte.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT nick
-FROM turysci
-WHERE punkty IS NULL;
+SELECT 1 NOT IN (2, 3) AS wynik;
 ```
 
-Wynik ma **0 rekordów**. W danych Islandia wszystkie wyniki punktowe są zapisane.
+```sql
+SELECT 1 NOT IN (2, NULL) AS wynik;
+```
+Pierwszy wynik to 1, drugi `NULL`.
+Nie znamy drugiego elementu, więc nie możemy wykluczyć, że był równy 1.
+Gdy taki warunek jest w `WHERE`, nie przepuszcza wiersza.
+Nie dodawaj `NULL` do listy `NOT IN`, aby zwyczajnie wykluczyć znane wartości.
 
 </details>
-
-**Następny krok:** [SQL 0J - AND, OR, NOT i kolejność warunków]({{ '/08-sql-od-zera/10-warunki-logiczne.html' | relative_url }}).

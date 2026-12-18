@@ -1,72 +1,70 @@
 ---
-title: SQL 0E - LIKE, NOT LIKE i znaki wzorca
+title: "Wzorce tekstowe z LIKE"
 ---
 
-# SQL 0E - LIKE, NOT LIKE i znaki wzorca
+<a id="sql-0e---like-not-like-i-znaki-wzorca"></a>
+<a id="część-i---podstawowe-wzorce"></a>
+<a id="7-porównaj-dwa-wzorce"></a>
 
-W [SQL 0C]({{ '/08-sql-od-zera/03-warunki-i-like.html' | relative_url }}) używaliśmy `LIKE`. Teraz sprawdzimy dokładnie, jak działają dwa znaki wzorca.
+# Wzorce tekstowe z LIKE
 
-Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`. Wszystkie pytania dotyczą tabeli `turysci`.
+Szukasz nicków z literą `a`.
+Czy ma stać na początku, gdziekolwiek, czy dokładnie na trzecim miejscu trzyznakowego nicka?
+W tabeli są m.in. Ania, Adam, Janek, Paula, Ewa, Ela i Ola.
+Zdecyduj, które z tych wymagań naprawdę otrzymałeś.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-Lekcję możesz rozłożyć na dwa spotkania. Najpierw poznaj podstawowe wzorce, a później znaki specjalne.
+<a id="6-fragment-w-środku"></a>
+<a id="część-ii---przypadki-szczególne"></a>
+<a id="ćwiczenie-1---początek-m"></a>
 
-## Część I - Podstawowe wzorce
+## Początek, fragment i jedno miejsce
 
-### 1. Zaczyna się od J
-
-Jak znaleźć nicki zaczynające się od `J`?
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE 'J%';
-```
-
-Wynik: **Janek** i **Jowita**. Kolejność może być inna.
-
-Nick musi zaczynać się od `J`. Po tej literze może występować dowolna liczba znaków. Znak `%` dopuszcza także **zero** znaków.
-
-`%` nie oznacza „zawsze co najmniej jeden znak”. Gdyby w tabeli był nick `J`, też pasowałby do `'J%'`. W naszej tabeli go nie ma.
-
-**Małe pytanie:** Czy `Ewa` pasuje do `'J%'`?
-
-### 2. Dokładnie cztery znaki po J
-
-Jak znaleźć nick zaczynający się od `J`, który ma łącznie pięć znaków?
+Najpierw szukamy początku nicka:
 
 ```sql
 SELECT nick
 FROM turysci
-WHERE nick LIKE 'J____';
+WHERE nick LIKE 'a%';
 ```
 
-Wynik: **Janek**.
+| nick |
+| --- |
+| Ania |
+| Adam |
 
-Wzorzec ma literę `J` i cztery znaki `_`. Każdy `_` zastępuje **dokładnie jeden** znak. Dlatego cały nick ma dokładnie pięć znaków.
+Kolejność tych wierszy nie jest ustalona.
 
-`_` nie oznacza „jeden lub więcej znaków”. Jowita ma sześć znaków, więc nie pasuje do `'J____'`.
+Znak `%` zastępuje dowolną liczbę znaków, także zero.
+W tej bazie kolumna `nick` używa `utf8_polish_ci`, więc porównanie nie rozróżnia małej i wielkiej litery: pasują Ania oraz Adam.
+To właściwość ustawień kolumny, nie reguła każdej bazy.
 
-**Małe pytanie:** Ile znaków ma `Janek`?
-
-### 3. Dokładnie pięć znaków po J
-
-Teraz dodaj jeszcze jeden `_`:
+Teraz litera `a` może być w dowolnym miejscu:
 
 ```sql
 SELECT nick
 FROM turysci
-WHERE nick LIKE 'J_____';
+WHERE nick LIKE '%a%';
 ```
 
-Wynik: **Jowita**.
+| nick |
+| --- |
+| Ewa |
+| Monika |
+| Janek |
+| Paula |
+| Ania |
+| Ela |
+| Ola |
+| Jowita |
+| Adam |
 
-Po `J` występuje dokładnie pięć znaków. Janek ma po `J` tylko cztery znaki, więc tym razem odpada.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Czy oba zapytania z `_` mogą zwrócić ten sam nick?
+Wynik ma **9 nicków**, nie dwa.
+Dwa znaki `%` dopuszczają tekst przed literą i po niej.
 
-### 4. Dwa dowolne znaki i litera a
-
-Jak znaleźć trzyznakowe nicki kończące się na `a`?
+A jeśli cały nick ma mieć trzy znaki i kończyć się na `a`?
 
 ```sql
 SELECT nick
@@ -74,15 +72,21 @@ FROM turysci
 WHERE nick LIKE '__a';
 ```
 
-Wynik: **Ewa**, **Ela** i **Ola**.
+| nick |
+| --- |
+| Ewa |
+| Ela |
+| Ola |
 
-Dwa pierwsze znaki mogą być dowolne. Trzeci musi być literą `a`. Cały nick ma dokładnie trzy znaki.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Dlaczego `Ania` nie pasuje?
+Każdy `_` zastępuje **dokładnie jeden znak**.
+Nicki Ania i Adam nie pasują, bo mają po cztery znaki.
+Tak dobrane dane odróżniają wszystkie trzy wzorce, a nie tylko ich zapis.
 
-### 5. Kończy się na ek
+## Koniec napisu i zaprzeczenie
 
-Jak znaleźć nicki kończące się na `ek`, bez narzucania długości?
+Do końcówki `ek` może prowadzić dowolnie długi początek:
 
 ```sql
 SELECT nick
@@ -90,48 +94,17 @@ FROM turysci
 WHERE nick LIKE '%ek';
 ```
 
-Wynik: **Janek**, **Krzysiek**, **Piotrek**, **Tomek** i **Grzesiek**.
+| nick |
+| --- |
+| Janek |
+| Krzysiek |
+| Piotrek |
+| Tomek |
+| Grzesiek |
 
-Litery przed `ek` mogą być dowolne. Nick musi kończyć się dokładnie na `ek`. Różne długości nicków nie przeszkadzają, bo użyliśmy `%`.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Czy `Ewa` kończy się na `ek`?
-
-### 6. Fragment w środku
-
-Znak `%` może stać po obu stronach szukanego fragmentu:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE '%ow%';
-```
-
-Wynik: **Jowita**.
-
-Szukamy nicka zawierającego `ow`. Przed tym fragmentem i po nim może wystąpić dowolna liczba znaków, także zero.
-
-**Małe pytanie:** Czy `ow` musi być pierwszymi literami nicka?
-
-### 7. Porównaj dwa wzorce
-
-| Wzorzec | Co oznacza? | Pasuje | Nie pasuje i dlaczego |
-| --- | --- | --- | --- |
-| `LIKE 'J%'` | Zaczyna się od `J`; dalsza długość jest dowolna. | Janek, Jowita | Ewa - nie zaczyna się od `J`. |
-| `LIKE 'J____'` | Zaczyna się od `J` i ma dokładnie pięć znaków. | Janek | Jowita - ma sześć znaków. |
-
-`%` i `_` są znakami wzorca używanego przez `LIKE`. W zwykłym porównaniu przez `=` nie działają w ten sposób. Sprawdź:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick = 'J%';
-```
-
-Wynik: **0 rekordów**. W tabeli nie ma nicka zapisanego dosłownie jako `J%`.
-
-**Małe pytanie:** Którego zapisu użyjesz, gdy chcesz znaleźć początek nicka: `=` czy `LIKE`?
-
-Gdy chcesz wybrać nicki **niepasujące** do wzorca, użyj `NOT LIKE`:
+Jeśli pomijamy cały wzorzec, używamy `NOT LIKE`:
 
 ```sql
 SELECT nick
@@ -139,77 +112,56 @@ FROM turysci
 WHERE nick NOT LIKE 'J%';
 ```
 
-Wynik ma **11 rekordów**. Nie ma Janka ani Jowity.
+Wynik ma **11 nicków**, bez Janka i Jowity.
+`=` porównuje pełny napis: `nick = 'J%'` szukałoby dosłownego `J%` i w tej bazie nie znalazłoby nikogo.
+Typowy błąd to traktowanie `_` jak dowolnie długiego fragmentu albo użycie `=` zamiast `LIKE`.
 
-## Część II - Przypadki szczególne
+<details markdown="1" class="lesson-solution">
+<summary>Gdy szukasz dosłownego znaku % lub _</summary>
 
-### 8. Dosłowne znaki % i _
-
-Gdy szukasz znaku `%` jako części tekstu, poprzedź go znakiem ucieczki. Po `ESCAPE` podaj ten znak. Tutaj jest nim `!`:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE '%!%%' ESCAPE '!';
-```
-
-Pierwszy i ostatni `%` oznaczają dowolne znaki. Zapis `!%` oznacza dosłowny znak procentu. Wynik to **0 rekordów**, bo żaden nick go nie zawiera.
-
-Możesz sprawdzić samą zasadę bez zmiany tabeli:
+Gdy szukasz dosłownego `%` lub `_`, wskaż znak ucieczki przez `ESCAPE`.
+To krótkie doświadczenia na jawnych napisach, bez dopisywania rekordów:
 
 ```sql
 SELECT '50%' LIKE '%!%%' ESCAPE '!' AS pasuje;
 ```
 
-Wynik to `1`, czyli prawda.
-
-`SELECT` może obliczyć wyrażenie bez pobierania danych z tabeli. Dlatego nie ma tu `FROM`.
-Porównujemy tekst `50%` z podanym wzorcem.
-`AS pasuje` nadaje nazwę kolumnie z wynikiem.
-
-Tak samo wyszukasz dosłowny znak `_`:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE '%!_%' ESCAPE '!';
-```
-
-Zapis `!_` oznacza znak podkreślenia, a nie jedno dowolne miejsce. Wynik to **0 rekordów**.
-
 ```sql
 SELECT 'a_b' LIKE '%!_%' ESCAPE '!' AS pasuje;
 ```
 
-Wynik to `1`. Tekst `a_b` zawiera dosłowny znak `_`.
-
-Porównywanie tekstów zależy też od ustawień kolumny. `nick` w bazie Islandia ma ustawienie `utf8_polish_ci`, które nie rozróżnia wielkości liter. Dlatego w tej bazie `LIKE 'j%'` znajduje także Janka i Jowitę:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE 'j%';
-```
-
-W innej bazie wynik może być inny. Nie zakładaj, że `LIKE` zawsze odróżnia małą literę od wielkiej.
-
-## Ćwiczenia
-
-Najpierw przewidź wynik. Potem uruchom swoje zapytanie w phpMyAdmin i porównaj z rozwiązaniem.
-
-### Ćwiczenie 1 - początek M
-
-Wyświetl nicki zaczynające się od `M`. Dalsza długość ma być dowolna. Kogo znajdziesz?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Po literze `M` użyj znaku oznaczającego dowolną liczbę znaków.
+Oba wyniki to `1`, czyli prawda.
+`!%` i `!_` oznaczają dosłowne znaki, a skrajne `%` nadal pozwalają na inne znaki.
+`SELECT` może obliczyć wyrażenie bez `FROM`; `AS pasuje` nadaje nazwę kolumnie.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+## Ćwiczenia
+
+<a id="1-zaczyna-się-od-j"></a>
+<a id="2-dokładnie-cztery-znaki-po-j"></a>
+<a id="3-dokładnie-pięć-znaków-po-j"></a>
+<a id="4-dwa-dowolne-znaki-i-litera-a"></a>
+<a id="5-kończy-się-na-ek"></a>
+<a id="8-dosłowne-znaki--i-_"></a>
+<a id="ćwiczenie-2---dokładnie-trzy-znaki"></a>
+<a id="ćwiczenie-3---wybierz-właściwy-znak"></a>
+
+### Ćwiczenie 1 - dlaczego Moniki nie znaleziono?
+
+Szukasz nicków zaczynających się od `M`, o dowolnej dalszej długości.
+Zapytanie z `WHERE nick = 'M%'` daje pusty wynik.
+Napraw je bez zmiany wzorca i pokaż tylko kolumnę `nick`.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Czy znak procentu ma być częścią zapisanego nicka, czy ma pełnić rolę wzorca?
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick
@@ -217,56 +169,87 @@ FROM turysci
 WHERE nick LIKE 'M%';
 ```
 
-Wynik: **Monika** - jeden rekord.
+| nick |
+| --- |
+| Monika |
+Zmieniamy porównanie na `LIKE`.
+Monika pasuje do wzorca, ale jej nick nie jest dosłownie napisem `M%`.
 
 </details>
 
-### Ćwiczenie 2 - dokładnie trzy znaki
+### Ćwiczenie 2 - odczytaj długość wzorca
 
-Wyświetl wszystkie nicki mające dokładnie trzy znaki. Przewidź, ile ich jest.
+Porównaj `nick LIKE 'J%'` oraz `nick LIKE 'J____'`.
+Przewidź, które zapytanie znajdzie Janka, a które Jowitę, i zapisz długość obu nicków.
+Wykonaj dwa odczyty z jedną kolumną `nick`.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Potrzebujesz trzech miejsc. Każde ma oznaczać dokładnie jeden znak.
+Policz podkreślenia; litera przed nimi również zajmuje jedno miejsce.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
 SELECT nick
 FROM turysci
-WHERE nick LIKE '___';
+WHERE nick LIKE 'J%';
 ```
 
-Wynik: **Ewa**, **Ela** i **Ola** - trzy rekordy.
+| nick |
+| --- |
+| Janek |
+| Jowita |
 
-</details>
-
-### Ćwiczenie 3 - wybierz właściwy znak
-
-Znajdź nicki zaczynające się od `A` i mające dokładnie cztery znaki. Sam zdecyduj, czy potrzebujesz `%`, czy `_`.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Po literze `A` mają być dokładnie trzy miejsca. Długość nie może być dowolna.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+Kolejność tych wierszy nie jest ustalona.
 
 ```sql
 SELECT nick
 FROM turysci
-WHERE nick LIKE 'A___';
+WHERE nick LIKE 'J____';
 ```
 
-Wynik: **Ania** i **Adam** - dwa rekordy. Każdy `_` oznacza jeden znak.
+| nick |
+| --- |
+| Janek |
+Janek ma 5 znaków, Jowita 6.
+Procent nie narzuca dalszej długości, a cztery podkreślenia po `J` narzucają łącznie 5 znaków.
 
 </details>
 
-**Następny krok:** [SQL 0F - IN oraz NOT IN]({{ '/08-sql-od-zera/06-in-not-in.html' | relative_url }}).
+### Ćwiczenie 3 - końcówka i dokładna długość
+
+Wyświetl tylko nicki mające dokładnie pięć znaków i kończące się na `ek`.
+Nie wyliczaj gotowych nicków w warunku.
+Dobierz wzorzec, który odrzuci dłuższe nicki o tej samej końcówce.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Od całej długości odejmij dwa znaki znanej końcówki. Reszta to dokładna liczba miejsc.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick
+FROM turysci
+WHERE nick LIKE '___ek';
+```
+
+| nick |
+| --- |
+| Janek |
+| Tomek |
+
+Kolejność tych wierszy nie jest ustalona.
+Pasują Janek i Tomek.
+Piotrek, Krzysiek i Grzesiek też kończą się na `ek`, ale są dłużsi.
+Wzorzec `%ek` nie spełniałby wymagania długości.
+
+</details>

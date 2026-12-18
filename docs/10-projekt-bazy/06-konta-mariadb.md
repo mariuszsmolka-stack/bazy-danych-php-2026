@@ -1,9 +1,11 @@
 ---
-title: "Kto może czytać plan, a kto go zmieniać?"
+title: "Konta i uprawnienia - wprowadzenie w phpMyAdmin"
 mermaid: true
 ---
 
-# Kto może czytać plan, a kto go zmieniać?
+<a id="kto-może-czytać-plan-a-kto-go-zmieniać"></a>
+
+# Konta i uprawnienia - wprowadzenie w phpMyAdmin
 
 ## Jedna osoba czyta, druga zmienia
 

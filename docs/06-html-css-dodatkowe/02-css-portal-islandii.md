@@ -2,7 +2,9 @@
 title: CSS - wygląd portalu Islandii
 ---
 
-# CSS - odtwarzamy wygląd portalu Islandii
+<a id="css---odtwarzamy-wygląd-portalu-islandii"></a>
+
+# CSS - wygląd portalu Islandii
 
 > Materiał dodatkowy. Na lekcjach SQL i PHP korzystamy z gotowego arkusza stylów; tutaj możesz zrozumieć i samodzielnie zmodyfikować jego reguły.
 

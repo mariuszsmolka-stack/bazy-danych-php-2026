@@ -1,10 +1,12 @@
 ---
-title: Lekcja 7B - DISTINCT i DISTINCTROW. Kilka kolumn
+title: "DISTINCT i DISTINCTROW - rozwinięcie"
 ---
 
-# Lekcja 7B - DISTINCT i DISTINCTROW. Kilka kolumn
+<a id="lekcja-7b---distinct-i-distinctrow-kilka-kolumn"></a>
 
-W [lekcji 7A]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}) użyliśmy `DISTINCT`, aby otrzymać listę bez powtórzeń. Dane w tabeli się nie zmieniły.
+# DISTINCT i DISTINCTROW - rozwinięcie
+
+W materiale [Lista wartości czy podsumowanie grup?]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}) użyliśmy `DISTINCT`, aby otrzymać listę bez powtórzeń. Dane w tabeli się nie zmieniły.
 
 Wybieraliśmy wtedy jedną kolumnę. Teraz sprawdzimy, co dzieje się przy dwóch kolumnach. Pracuj w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 
@@ -102,7 +104,7 @@ W zapytaniu nie ma `ORDER BY`, więc kolejność wynikowych wierszy nie jest gwa
 
 ## 6. Lista czy jedna liczba?
 
-W lekcji 7A otrzymaliśmy listę 11 różnych wyników punktowych. A jeśli chcemy wiedzieć tylko, **ile** takich wyników występuje?
+W materiale „Lista wartości czy podsumowanie grup?” otrzymaliśmy listę 11 różnych wyników punktowych. A jeśli chcemy wiedzieć tylko, **ile** takich wyników występuje?
 
 ```sql
 SELECT COUNT(DISTINCT punkty)
@@ -193,4 +195,4 @@ Wynik to **5**. Tyle różnych identyfikatorów rodzaju występuje wśród islan
 
 W MariaDB `DISTINCTROW` daje ten sam wynik co `DISTINCT`. `DISTINCT *` nie usunie turystów, których różnią identyfikatory.
 
-`COUNT(DISTINCT kolumna)` zwraca jedną liczbę różnych wartości. Pełne opracowanie lekcji 7 zawiera więcej przykładów.
+`COUNT(DISTINCT kolumna)` zwraca jedną liczbę różnych wartości. Pełne opracowanie DISTINCT i DISTINCTROW zawiera więcej przykładów.

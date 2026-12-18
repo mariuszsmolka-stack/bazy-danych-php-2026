@@ -1,168 +1,137 @@
 ---
-title: Lekcja 7A - DISTINCT. Lista bez powtórzeń
+title: "Lista wartości czy podsumowanie grup?"
 ---
 
-# Lekcja 7A - DISTINCT. Lista bez powtórzeń
+<a id="lekcja-7a---distinct-lista-bez-powtórzeń"></a>
+<a id="1-zobacz-powtarzające-się-wartości"></a>
+<a id="3-lista-czy-liczenie"></a>
 
-Jakie liczby punktów zdobyli turyści z bazy `Islandia`? Sprawdźmy najpierw wszystkie zapisane wyniki. Pracuj w phpMyAdmin na danych z pliku `baza1.sql`.
+# Lista wartości czy podsumowanie grup?
 
-## 1. Zobacz powtarzające się wartości
+Jedna osoba chce listę dostępnych wartości państwa do formularza, a druga raport liczby obiektów w każdej z nich.
+Czy obie powinny dostać takie samo zapytanie?
+W danych jest 25 obiektów: m.in. 9 z Islandii, 4 z Polski i 3 z Tanzanii.
+Znany już DISTINCT usuwa powtórzone wiersze wyniku, a GROUP BY z COUNT liczy grupy.
+Tutaj dobierzesz konstrukcję do zamówionego **rodzaju odpowiedzi**.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`.
 
-```sql
-SELECT punkty
-FROM turysci
-ORDER BY punkty;
-```
+<a id="2-pokaż-każdą-wartość-tylko-raz"></a>
+<a id="4-rodzaje-obiektów-z-islandii"></a>
+<a id="6-co-warto-zapamiętać"></a>
 
-Wynik zawiera **13 wierszy**:
+## Najpierw ustal nagłówki raportu
 
-```text
-4, 5, 7, 11, 11, 12, 21, 23, 23, 31, 45, 46, 51
-```
-
-Liczba 11 pojawia się dwa razy. Tak samo jest z liczbą 23.
-
-To nie są błędne dane. Różni turyści mogli zdobyć tyle samo punktów.
-
-## 2. Pokaż każdą wartość tylko raz
-
-Chcemy zobaczyć listę wyników punktowych bez powtórzeń. Do zapytania dodajemy `DISTINCT`:
+Jeśli potrzebujesz wyłącznie dostępnych wartości `panstwo`, wybierz listę:
 
 ```sql
-SELECT DISTINCT punkty
-FROM turysci
-ORDER BY punkty;
+SELECT DISTINCT panstwo FROM obiekty ORDER BY panstwo;
 ```
 
-Otrzymujemy **11 wierszy**:
+| panstwo |
+| --- |
+| Chiny |
+| Islandia |
+| Japonia |
+| Laos |
+| Malezja |
+| Maroko |
+| Nairobi |
+| Nepal |
+| Pakistan |
+| Polska |
+| Tanzania |
+| USA |
 
-```text
-4, 5, 7, 11, 12, 21, 23, 31, 45, 46, 51
+To **12 wartości**, po jednej kolumnie.
+Wśród nich jest `Nairobi`, bo taki napis zapisano w imporcie; lista nie sprawdza jego poprawności geograficznej.
+
+Jeśli obok każdej wartości ma być liczba obiektów, zmienia się pytanie:
+
+```sql
+SELECT panstwo, COUNT(*) AS liczbaObiektow FROM obiekty GROUP BY panstwo ORDER BY panstwo;
 ```
 
-`DISTINCT` pozostawia każdą różną wartość tylko raz w wyniku zapytania. Nie usuwa rekordów z tabeli.
-
-W bazie nadal jest **13 turystów**. Dwie osoby nadal mają po 11 punktów, a kolejne dwie po 23.
-
-## 3. Lista czy liczenie?
-
-Zanim napiszesz zapytanie, przeczytaj pytanie. Te dwa pytania wymagają różnych odpowiedzi:
-
-| Pytanie | Czego potrzebujesz? |
+| panstwo | liczbaObiektow |
 | --- | --- |
-| Jakie różne liczby punktów występują w bazie? | Listy wartości bez powtórzeń - `DISTINCT`. |
-| Ilu turystów zdobyło każdą liczbę punktów? | Liczby osób dla każdej wartości - `GROUP BY` i `COUNT(*)`. |
+| Chiny | 1 |
+| Islandia | 9 |
+| Japonia | 1 |
+| Laos | 1 |
+| Malezja | 1 |
+| Maroko | 1 |
+| Nairobi | 1 |
+| Nepal | 1 |
+| Pakistan | 1 |
+| Polska | 4 |
+| Tanzania | 3 |
+| USA | 1 |
 
-Na pierwsze pytanie odpowiedziało zapytanie z punktu 2. Dało listę 11 różnych wartości.
+Wynik także ma 12 wierszy, ale teraz każdy zawiera **wartość i licznik**.
+Sama liczba wierszy nie wystarcza, żeby uznać raporty za równoważne.
+Przy Islandii jest 9, a przy Polsce 4; DISTINCT nie oblicza tych liczb.
+Typowy błąd to wybieranie konstrukcji po haśle „bez powtórzeń” bez sprawdzenia, czy zamówiono też obliczenie.
 
-Na drugie pytanie odpowie znane zapytanie:
+<a id="5-ćwiczenia"></a>
 
-```sql
-SELECT punkty, COUNT(*) AS liczbaTurystow
-FROM turysci
-GROUP BY punkty
-ORDER BY punkty;
-```
+## Ćwiczenia
 
-Wynik ma **11 grup**. Przy punktach 11 i 23 kolumna `liczbaTurystow` pokazuje `2`. Przy pozostałych wartościach pokazuje `1`.
+<a id="ćwiczenie-1---państwa-bez-powtórzeń"></a>
+<a id="ćwiczenie-2---wybierz-właściwe-zapytanie"></a>
 
-`DISTINCT` daje listę różnych wartości. `GROUP BY` z `COUNT(*)` mówi, ile rekordów należy do każdej grupy.
+### Ćwiczenie 1 - dwa zamówienia z tej samej tabeli
 
-## 4. Rodzaje obiektów z Islandii
+Dla `obiekty.idRodzaj` przygotuj dwa raporty.
+A ma zawierać tylko różne identyfikatory rodzaju, rosnąco.
+B ma podawać identyfikator oraz liczbę obiektów tego rodzaju, też rosnąco po identyfikatorze.
+Przed pisaniem SQL narysuj nagłówki obu wyników, potem sprawdź je w bazie.
 
-Jakie rodzaje obiektów występują w Islandii? W tabeli `obiekty` rodzaj jest zapisany jako `idRodzaj`.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-```sql
-SELECT DISTINCT idRodzaj
-FROM obiekty
-WHERE panstwo = 'Islandia'
-ORDER BY idRodzaj;
-```
-
-| idRodzaj |
-| ---: |
-| 10 |
-| 11 |
-| 13 |
-| 14 |
-| 15 |
-
-W Islandii jest **9 obiektów**, ale tylko **5 różnych identyfikatorów rodzaju**. `DISTINCT` pokazuje każdy identyfikator raz.
-
-## 5. Ćwiczenia
-
-Najpierw wybierz sposób rozwiązania. Potem uruchom swoje zapytanie w phpMyAdmin.
-
-### Ćwiczenie 1 - państwa bez powtórzeń
-
-Wyświetl alfabetyczną listę różnych wartości pola `panstwo` z tabeli `obiekty`. Ile wierszy otrzymasz?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Potrzebujesz listy różnych wartości, a nie liczby obiektów w każdym państwie. Uporządkuj wynik według `panstwo`.
+Pierwszy raport odpowiada „jakie?”, drugi „ile każdego?”.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT DISTINCT panstwo
-FROM obiekty
-ORDER BY panstwo;
+SELECT DISTINCT idRodzaj FROM obiekty ORDER BY idRodzaj;
 ```
 
-Wynik zawiera **12 różnych wartości**. Jedną z nich jest `Nairobi` - tak zapisano tę wartość w bazie.
+```sql
+SELECT idRodzaj, COUNT(*) AS liczbaObiektow FROM obiekty GROUP BY idRodzaj ORDER BY idRodzaj;
+```
+Oba raporty mają 8 wierszy.
+A ma jedną kolumnę, B dwie; w B dla rodzaju 10 licznik wynosi 12.
+Rzeka z ID 18 nie występuje w `obiekty`, więc nie tworzy tam grupy.
 
 </details>
 
-### Ćwiczenie 2 - wybierz właściwe zapytanie
+### Ćwiczenie 2 - nie zgub pytania po dodaniu filtra
 
-Rozważ dwa pytania dotyczące tabeli `obiekty`:
+Potrzebujesz listy różnych identyfikatorów rodzaju wyłącznie dla Islandii, bez liczników.
+Autor pokazał podsumowanie wszystkich rodzajów z poprzedniego ćwiczenia i stwierdził, że to wystarczy.
+Wskaż dwie rozbieżności z zamówieniem, zapisz poprawny SQL i porównaj nagłówki oraz liczbę wierszy.
 
-- A: Jakie rodzaje obiektów występują w bazie?
-- B: Ile obiektów należy do każdego rodzaju?
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Zapisz osobne zapytanie dla każdego pytania. Przewidź, co pokaże wynik każdego z nich.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Pytanie A wymaga listy identyfikatorów bez powtórzeń. Pytanie B wymaga policzenia obiektów w każdej grupie.
+Sprawdź osobno zakres wybranych obiektów i rodzaj odpowiedzi.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-Pytanie A - lista różnych identyfikatorów:
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT DISTINCT idRodzaj
-FROM obiekty
-ORDER BY idRodzaj;
+SELECT DISTINCT idRodzaj FROM obiekty WHERE panstwo = 'Islandia' ORDER BY idRodzaj;
 ```
-
-Wynik zawiera **8 różnych identyfikatorów rodzaju**: `10, 11, 12, 13, 14, 15, 16, 17`.
-
-Pytanie B - liczba obiektów każdego rodzaju:
-
-```sql
-SELECT idRodzaj, COUNT(*) AS liczbaObiektow
-FROM obiekty
-GROUP BY idRodzaj
-ORDER BY idRodzaj;
-```
-
-Wynik także ma **8 wierszy**, ale podaje dodatkowo liczbę obiektów. Na przykład rodzaj `10` ma ich `12`, a rodzaj `11` ma `4`.
+Trzeba ograniczyć obiekty przez WHERE i zrezygnować z licznika.
+Wynik ma jedną kolumnę i 5 wierszy: 10, 11, 13, 14 i 15.
+Nie wystarczy zmienić sam tytuł raportu.
 
 </details>
 
-## 6. Co warto zapamiętać?
-
-`DISTINCT` pozostawia różne wartości w wyniku. Nie usuwa rekordów z tabeli.
-
-Gdy potrzebujesz samej listy, użyj `DISTINCT`. Gdy musisz policzyć rekordy w grupach, użyj `GROUP BY` z `COUNT(*)`.
-
-Więcej przykładów znajdziesz w [pełnym opracowaniu lekcji 7]({{ '/04-grupowanie-danych/03-distinct-i-distinctrow.html' | relative_url }}).
+Materiał dodatkowy pomaga wybrać między już poznanymi konstrukcjami.
+Szczegóły kilku kolumn i liczenia różnych wartości znajdziesz w [rozwinięciu DISTINCT]({{ '/04-grupowanie-danych/03b-distinct-wiele-kolumn.html' | relative_url }}).

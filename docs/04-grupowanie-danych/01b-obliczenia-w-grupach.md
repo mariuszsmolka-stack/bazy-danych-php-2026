@@ -1,10 +1,12 @@
 ---
-title: Lekcja 5B - SUM, AVG, MIN i MAX
+title: "SUM, AVG, MIN i MAX"
 ---
 
-# Lekcja 5B - SUM, AVG, MIN i MAX
+<a id="lekcja-5b---sum-avg-min-i-max"></a>
 
-W [lekcji 5A]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) grupowaliśmy rekordy i liczyliśmy je za pomocą `COUNT(*)`. Wiemy też, że `WHERE` wybiera rekordy przed grupowaniem.
+# SUM, AVG, MIN i MAX
+
+W materiale [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) grupowaliśmy rekordy i liczyliśmy je za pomocą `COUNT(*)`. Wiemy też, że `WHERE` wybiera rekordy przed grupowaniem.
 
 Teraz wykonamy inne obliczenia. Pracuj w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 
@@ -54,7 +56,7 @@ Dotąd każde zapytanie obliczało wynik dla wszystkich turystów razem.
 
 ## 4. Policz osobno dla każdej grupy
 
-Możemy też wykonać obliczenia osobno dla grup. `GROUP BY` utworzy te grupy, tak jak w lekcji 5A.
+Możemy też wykonać obliczenia osobno dla grup. `GROUP BY` utworzy te grupy, tak jak w materiale „GROUP BY - liczenie rekordów w grupach”.
 
 Sprawdźmy wysokości wodospadów w Polsce i Islandii. W tabeli `obiekty` wodospad ma `idRodzaj = 10`.
 

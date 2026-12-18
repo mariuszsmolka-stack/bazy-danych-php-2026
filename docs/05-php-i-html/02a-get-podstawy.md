@@ -1,8 +1,10 @@
 ---
-title: Lekcja 9A - PHP i GET. Informacje w adresie
+title: "Podstawy GET"
 ---
 
-# Lekcja 9A - PHP i GET. Informacje w adresie
+<a id="lekcja-9a---php-i-get-informacje-w-adresie"></a>
+
+# Podstawy GET
 
 Czy jeden program PHP może otrzymywać różne informacje bez zmieniania kodu? Porównaj dwa adresy:
 

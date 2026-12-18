@@ -1,9 +1,11 @@
 ---
-title: SQL 1C - INNER JOIN
+title: "INNER JOIN"
 mermaid: true
 ---
 
-# SQL 1C - INNER JOIN
+<a id="sql-1c---inner-join"></a>
+
+# INNER JOIN
 
 ## Jak znaleźć nazwę rodzaju?
 
@@ -110,4 +112,4 @@ Zapytanie zwraca **12 wodospadów**. Rzeka nie spełnia warunku i nie ma przypis
 
 </details>
 
-[Dalej: SQL 1D - LEFT JOIN]({{ '/09-klucze-i-zlaczenia/04-left-join.html' | relative_url }}).
+[LEFT JOIN]({{ '/09-klucze-i-zlaczenia/04-left-join.html' | relative_url }}).

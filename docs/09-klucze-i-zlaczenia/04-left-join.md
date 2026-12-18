@@ -1,9 +1,11 @@
 ---
-title: SQL 1D - LEFT JOIN
+title: "LEFT JOIN"
 mermaid: true
 ---
 
-# SQL 1D - LEFT JOIN
+<a id="sql-1d---left-join"></a>
+
+# LEFT JOIN
 
 ## Zachowaj wszystkie rodzaje
 
@@ -109,4 +111,4 @@ Wynik ma 28 wierszy. `NULL` mają Ameryka Południowa, Antarktyda i Australia.
 
 </details>
 
-[Dalej: SQL 1E - RIGHT JOIN]({{ '/09-klucze-i-zlaczenia/05-right-join.html' | relative_url }}).
+[RIGHT JOIN]({{ '/09-klucze-i-zlaczenia/05-right-join.html' | relative_url }}).

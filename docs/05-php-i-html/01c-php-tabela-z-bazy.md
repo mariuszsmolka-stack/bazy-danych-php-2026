@@ -1,10 +1,12 @@
 ---
-title: Lekcja 8C - PHP i MariaDB. Tabela danych z bazy
+title: "Tabela danych z MariaDB"
 ---
 
-# Lekcja 8C - PHP i MariaDB. Tabela danych z bazy
+<a id="lekcja-8c---php-i-mariadb-tabela-danych-z-bazy"></a>
 
-W [lekcji 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) wyświetlaliśmy nicki turystów w liście. Teraz chcemy pokazać obok nicka także punkty. Każdy rekord stanie się jednym wierszem tabeli.
+# Tabela danych z MariaDB
+
+W materiale [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) wyświetlaliśmy nicki turystów w liście. Teraz chcemy pokazać obok nicka także punkty. Każdy rekord stanie się jednym wierszem tabeli.
 
 Mechanizm pozostaje ten sam: `SELECT` pobiera dane, `mysqli_query()` wykonuje zapytanie, `mysqli_fetch_array()` odczytuje kolejny rekord, `while` powtarza odczyt, a `echo` tworzy wynik.
 
@@ -12,7 +14,7 @@ Pracujemy z bazą `Islandia` z pliku `baza/baza1.sql`. Przed uruchomieniem PHP w
 
 ## 1. Pobierz dwie kolumny
 
-W lekcji 8B pobieraliśmy tylko `nick`. Teraz w phpMyAdmin wykonaj:
+W materiale „Lista danych z MariaDB” pobieraliśmy tylko `nick`. Teraz w phpMyAdmin wykonaj:
 
 ```sql
 SELECT nick, punkty
@@ -47,7 +49,7 @@ Za chwilę PHP utworzy podobny wiersz dla każdego turysty. Nie musimy wpisywać
 
 ## 3. Zastąp element listy wierszem
 
-W lekcji 8B pętla tworzyła element listy:
+W materiale „Lista danych z MariaDB” pętla tworzyła element listy:
 
 ```php
 echo "<li>" . $nick . "</li>";

@@ -2,7 +2,9 @@
 title: Podstawy PHP i pierwsze tablice
 ---
 
-# Lekcja 1 - Podstawy PHP i pierwsze tablice
+<a id="lekcja-1---podstawy-php-i-pierwsze-tablice"></a>
+
+# Podstawy PHP i pierwsze tablice
 
 Znasz już podstawy Pythona: zmienne, warunki, pętle i listy. Teraz poznasz PHP. Zobaczysz, jak zapisać podobne programy w nowym języku.
 

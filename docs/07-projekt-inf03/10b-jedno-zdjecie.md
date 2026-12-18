@@ -1,10 +1,12 @@
 ---
-title: Lekcja 10B - Jedna nazwa pliku, jedno zdjęcie
+title: "Jedna nazwa pliku, jedno zdjęcie"
 ---
 
-# Lekcja 10B - Jedna nazwa pliku, jedno zdjęcie
+<a id="lekcja-10b---jedna-nazwa-pliku-jedno-zdjęcie"></a>
 
-W [lekcji 10A]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) PHP pobierało nazwy z tabeli `obiekty` i tworzyło akapity. Teraz pobierzesz jeden rekord i pokażesz jedno zdjęcie.
+# Jedna nazwa pliku, jedno zdjęcie
+
+W materiale [Od SELECT do nazw obiektów]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) PHP pobierało nazwy z tabeli `obiekty` i tworzyło akapity. Teraz pobierzesz jeden rekord i pokażesz jedno zdjęcie.
 
 **Jeden rekord => jedna nazwa pliku => jedno zdjęcie.**
 
@@ -42,7 +44,7 @@ WHERE idObiekt = 46;
 
 Otrzymasz jeden rekord: `nazwa = Strokkur` i `plik = Strokkur.jpg`. Zapytanie wybiera dane, ale samo nie otwiera pliku zdjęcia.
 
-Otwórz lokalny `islandia.php` z lekcji 10A. Jeśli po ćwiczeniu z wodospadami masz inne zapytanie, teraz je zastąp. Zmień tylko przypisanie do `$zapytanie`:
+Otwórz lokalny `islandia.php` z materiału „Od SELECT do nazw obiektów”. Jeśli po ćwiczeniu z wodospadami masz inne zapytanie, teraz je zastąp. Zmień tylko przypisanie do `$zapytanie`:
 
 ```php
 $zapytanie = "SELECT nazwa, plik FROM obiekty WHERE idObiekt = 46;";

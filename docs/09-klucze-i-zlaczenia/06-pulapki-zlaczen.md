@@ -1,9 +1,11 @@
 ---
-title: SQL 1F - Pułapki złączeń SQL
+title: "Pułapki złączeń SQL"
 mermaid: true
 ---
 
-# SQL 1F - Pułapki złączeń SQL
+<a id="sql-1f---pułapki-złączeń-sql"></a>
+
+# Pułapki złączeń SQL
 
 ## 1. Warunek w ON albo w WHERE
 
@@ -134,4 +136,4 @@ Wynik: Ameryka Południowa, Antarktyda i Australia.
 
 </details>
 
-[Dalej: SQL 1G - Łączenie trzech tabel]({{ '/09-klucze-i-zlaczenia/07-trzy-tabele.html' | relative_url }}).
+[Łączenie trzech tabel]({{ '/09-klucze-i-zlaczenia/07-trzy-tabele.html' | relative_url }}).

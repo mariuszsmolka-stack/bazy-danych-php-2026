@@ -1,9 +1,11 @@
 ---
-title: "Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5"
+title: "SQL w szkolnej bazie - 30 zadań"
 mermaid: true
 ---
 
-# Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5
+<a id="zbiór-zadań-4---30-ćwiczeń-sql-na-bazie-uczniowie_zs5"></a>
+
+# SQL w szkolnej bazie - 30 zadań
 
 <link rel="stylesheet" href="{{ '/assets/css/sql-exercises.css' | relative_url }}">
 

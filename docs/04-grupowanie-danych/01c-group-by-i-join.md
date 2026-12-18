@@ -1,10 +1,12 @@
 ---
-title: Lekcja 5C - GROUP BY z dwiema kolumnami i JOIN
+title: "GROUP BY z dwiema kolumnami i JOIN"
 ---
 
-# Lekcja 5C - GROUP BY z dwiema kolumnami i JOIN
+<a id="lekcja-5c---group-by-z-dwiema-kolumnami-i-join"></a>
 
-W [lekcji 5A]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) tworzyliśmy grupy i liczyliśmy rekordy. Teraz utworzymy grupy według dwóch kolumn.
+# GROUP BY z dwiema kolumnami i JOIN
+
+W materiale [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) tworzyliśmy grupy i liczyliśmy rekordy. Teraz utworzymy grupy według dwóch kolumn.
 
 Potem połączymy dwie tabele, aby zamiast numerów rodzajów zobaczyć ich nazwy. Pracuj w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 

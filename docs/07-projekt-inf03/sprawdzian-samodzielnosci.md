@@ -1,8 +1,10 @@
 ---
-title: SPRAWDZIAN SAMODZIELNOŚCI - INF.03
+title: "Ranking turystów - sprawdzian samodzielności"
 ---
 
-# SPRAWDZIAN SAMODZIELNOŚCI - INF.03
+<a id="sprawdzian-samodzielności---inf03"></a>
+
+# Ranking turystów - sprawdzian samodzielności
 
 **To nie jest kolejna lekcja.**
 

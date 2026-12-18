@@ -1,10 +1,12 @@
 ---
-title: Lekcja 10 - Od zapytania SQL do galerii zdjęć
+title: "Galeria zdjęć - pełny przykład"
 ---
 
-# Lekcja 10 - Od zapytania SQL do galerii zdjęć
+<a id="lekcja-10---od-zapytania-sql-do-galerii-zdjęć"></a>
 
-Jeżeli dopiero uczysz się tworzyć galerię z danych MariaDB, rozpocznij od [lekcji 10A]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) i przejdź kolejno do lekcji 10E.
+# Galeria zdjęć - pełny przykład
+
+Jeżeli dopiero uczysz się tworzyć galerię z danych MariaDB, rozpocznij od materiału [Od SELECT do nazw obiektów]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) i przejdź kolejno do materiału „Od zdjęcia do szczegółów obiektu”.
 
 W tabeli `obiekty` są informacje o miejscach turystycznych. Kolumna `plik` zawiera nazwę zdjęcia. PHP może użyć tej nazwy w HTML. Przeglądarka pobierze wtedy obraz z odpowiedniego pliku.
 
@@ -12,7 +14,7 @@ W tabeli `obiekty` są informacje o miejscach turystycznych. Kolumna `plik` zawi
 
 Znasz już większość potrzebnych instrukcji. Teraz połączysz je małymi krokami: nazwy => jedno zdjęcie => galeria => linki.
 
-Powtórka: [połączenie z bazą - lekcja 2]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}), [zapytania SQL - lekcja 3]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}), [lista z danych - lekcja 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}), [rekord wybrany przez GET - lekcja 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) i [linki do rekordów - lekcja 9C]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}).
+Powtórka: [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}), [Cztery zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}), [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}), [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) i [Linki do rekordów]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}).
 
 Jeśli nie wiesz, od czego zacząć, wróć do [przewodnika planowania INF.03]({{ '/07-projekt-inf03/01-jak-zaplanowac-zadanie.html' | relative_url }}).
 
@@ -63,7 +65,7 @@ GitHub Pages wyświetla materiał dydaktyczny. Kod PHP uruchamiasz lokalnie w XA
 
 ### Najpierw same nazwy
 
-Zacznij od listy nazw. Dzięki temu sprawdzisz połączenie i odczyt danych przed dodaniem zdjęć. Użyj znanego wzorca z lekcji 8.
+Zacznij od listy nazw. Dzięki temu sprawdzisz połączenie i odczyt danych przed dodaniem zdjęć. Użyj znanego wzorca z materiału „PHP i HTML - pełne opracowanie”.
 
 Zapisz poniższy program w `islandia.php`:
 
@@ -180,9 +182,9 @@ Wynik: **9 elementów img i 9 zdjęć**, jeśli pliki znajdują się we właści
 
 ## 4. Zdjęcie staje się odnośnikiem
 
-W lekcji 9 przekazywaliśmy numer obiektu przez GET. Przykładowy adres portalu to `obiekty.php?id=46`.
+W materiale „GET - pełne opracowanie” przekazywaliśmy numer obiektu przez GET. Przykładowy adres portalu to `obiekty.php?id=46`.
 
-Uwaga na nazwę: w lekcji 9 używaliśmy `obiekt.php`. W portalu egzaminacyjnym plik szczegółów nazywa się **`obiekty.php`**. Linki w tej lekcji wskazują tę drugą nazwę.
+Uwaga na nazwę: w materiale „GET - pełne opracowanie” używaliśmy `obiekt.php`. W portalu egzaminacyjnym plik szczegółów nazywa się **`obiekty.php`**. Linki w tej lekcji wskazują tę drugą nazwę.
 
 Dla jednego rekordu docelowy HTML wygląda tak:
 
@@ -369,4 +371,4 @@ Powstanie 9 podpisów. Nie przenoś instrukcji poza pętlę, bo każdy rekord ma
 
 Umiesz przejść od wyniku SELECT do nazw, obrazów i linków. Wiesz, że nazwa zdjęcia w bazie i plik obrazu to dwie różne rzeczy. Jedna iteracja pętli zamienia jeden rekord w jeden element galerii.
 
-Identyfikator z linku wykorzystasz do pokazania szczegółów miejsca w [lekcji 10E]({{ '/07-projekt-inf03/10e-strona-szczegolow.html' | relative_url }}). Pomoc dotycząca wyglądu strony jest w [materiałach dodatkowych HTML i CSS]({{ '/06-html-css-dodatkowe/index.html' | relative_url }}).
+Identyfikator z linku wykorzystasz do pokazania szczegółów miejsca w materiale [Od zdjęcia do szczegółów obiektu]({{ '/07-projekt-inf03/10e-strona-szczegolow.html' | relative_url }}). Pomoc dotycząca wyglądu strony jest w [materiałach dodatkowych HTML i CSS]({{ '/06-html-css-dodatkowe/index.html' | relative_url }}).

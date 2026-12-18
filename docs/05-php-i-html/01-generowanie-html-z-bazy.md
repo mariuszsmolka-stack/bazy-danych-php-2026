@@ -1,14 +1,16 @@
 ---
-title: Lekcja 8 - PHP i dynamiczne generowanie HTML z danych MariaDB
+title: "PHP i HTML - pełne opracowanie"
 ---
 
-# Lekcja 8 - PHP i dynamiczne generowanie HTML z danych MariaDB
+<a id="lekcja-8---php-i-dynamiczne-generowanie-html-z-danych-mariadb"></a>
 
-Jeśli dopiero zaczynasz generować HTML za pomocą PHP, zacznij od [lekcji 8A]({{ '/05-php-i-html/01a-php-tworzy-html.html' | relative_url }}).
+# PHP i HTML - pełne opracowanie
 
-Następnie przejdź do [lekcji 8B - listy danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}).
+Jeśli dopiero zaczynasz generować HTML za pomocą PHP, zacznij od materiału [PHP generuje HTML]({{ '/05-php-i-html/01a-php-tworzy-html.html' | relative_url }}).
 
-W [lekcji 8C]({{ '/05-php-i-html/01c-php-tabela-z-bazy.html' | relative_url }}) utworzysz tabelę z rekordów bazy.
+Następnie przejdź do materiału [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}).
+
+W materiale [Tabela danych z MariaDB]({{ '/05-php-i-html/01c-php-tabela-z-bazy.html' | relative_url }}) utworzysz tabelę z rekordów bazy.
 
 Tutaj znajdziesz dalsze przykłady wyświetlania danych z bazy.
 
@@ -514,6 +516,6 @@ Jeden rekord trafia do `$rekord`. Jedno wykonanie ciała `while` tworzy jeden el
 
 Jeżeli pętla nie działa, sprawdź przypisanie `=` i pobieranie rekordu w warunku. Nie stawiaj średnika między warunkiem `while` a klamrą. Wyświetlaj pojedyncze pola, a nie całą tablicę przez `echo`. Domykaj `td`, `tr` i `table`.
 
-Powtórka: [lekcja 1]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}), [lekcja 2]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) i [lekcja 4]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
+Powtórka: [Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}), [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) i [Wykonanie zapytań SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
 
 Dokumentacja: [mysqli_fetch_array()](https://www.php.net/manual/en/mysqli-result.fetch-array.php) oraz [htmlspecialchars()](https://www.php.net/manual/en/function.htmlspecialchars.php).

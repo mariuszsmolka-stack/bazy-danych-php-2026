@@ -1,10 +1,12 @@
 ---
-title: Lekcja 9B - PHP i GET. Wybieramy rekord z bazy
+title: "Rekord z MariaDB"
 ---
 
-# Lekcja 9B - PHP i GET. Wybieramy rekord z bazy
+<a id="lekcja-9b---php-i-get-wybieramy-rekord-z-bazy"></a>
 
-W [lekcji 9A]({{ '/05-php-i-html/02a-get-podstawy.html' | relative_url }}) odczytywaliśmy `id` z adresu. W [lekcji 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) pobieraliśmy dane z MariaDB. Teraz numer z adresu pomoże nam wybrać jeden obiekt z bazy `Islandia`.
+# Rekord z MariaDB
+
+W materiale [Podstawy GET]({{ '/05-php-i-html/02a-get-podstawy.html' | relative_url }}) odczytywaliśmy `id` z adresu. W materiale [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) pobieraliśmy dane z MariaDB. Teraz numer z adresu pomoże nam wybrać jeden obiekt z bazy `Islandia`.
 
 **Adres URL => odczyt id => sprawdzenie numeru => SELECT => jeden rekord => wyświetlenie danych.**
 

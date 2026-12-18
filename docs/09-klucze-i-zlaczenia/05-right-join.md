@@ -1,9 +1,11 @@
 ---
-title: SQL 1E - RIGHT JOIN
+title: "RIGHT JOIN"
 mermaid: true
 ---
 
-# SQL 1E - RIGHT JOIN
+<a id="sql-1e---right-join"></a>
+
+# RIGHT JOIN
 
 ## Zmień strony złączenia
 
@@ -107,4 +109,4 @@ Nie. Oba zapytania zwracają 26 wierszy, łącznie z rzeką bez obiektu.
 
 </details>
 
-[Dalej: SQL 1F - Pułapki złączeń SQL]({{ '/09-klucze-i-zlaczenia/06-pulapki-zlaczen.html' | relative_url }}).
+[Pułapki złączeń SQL]({{ '/09-klucze-i-zlaczenia/06-pulapki-zlaczen.html' | relative_url }}).

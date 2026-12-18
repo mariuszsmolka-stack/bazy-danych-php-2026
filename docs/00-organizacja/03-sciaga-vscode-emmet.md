@@ -1,8 +1,10 @@
 ---
-title: Ściąga VS Code i Emmet - skróty przydatne na zajęciach
+title: "Ściąga VS Code i Emmet"
 ---
 
-# Ściąga VS Code i Emmet - Windows
+<a id="ściąga-vs-code-i-emmet---windows"></a>
+
+# Ściąga VS Code i Emmet
 
 **Do czego służy?** Do szybkiego pisania HTML, wygodnej edycji plików PHP i korzystania z terminala w Visual Studio Code.
 
@@ -142,4 +144,4 @@ Uruchamiaj je w katalogu, w którym znajduje się `index.php`. Aby przetestować
 - [VS Code - domyślne skróty klawiszowe](https://code.visualstudio.com/docs/reference/default-keybindings).
 - [VS Code - terminal](https://code.visualstudio.com/docs/terminal/getting-started).
 
-**Powiązane materiały:** [Lekcja 1 - podstawy PHP]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}) · [HTML - portal Islandii]({{ '/06-html-css-dodatkowe/01-html-portal-islandii.html' | relative_url }}).
+**Powiązane materiały:** [Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}) · [HTML - portal Islandii]({{ '/06-html-css-dodatkowe/01-html-portal-islandii.html' | relative_url }}).

@@ -1,10 +1,12 @@
 ---
-title: DISTINCT i DISTINCTROW - usuwanie powtórzeń w SQL
+title: "DISTINCT i DISTINCTROW - pełne opracowanie"
 ---
 
-# Lekcja 7 - DISTINCT i DISTINCTROW - usuwanie powtórzeń w SQL
+<a id="lekcja-7---distinct-i-distinctrow---usuwanie-powtórzeń-w-sql"></a>
 
-Jeśli dopiero poznajesz `DISTINCT`, zacznij od [krótkiej lekcji 7A]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}).
+# DISTINCT i DISTINCTROW - pełne opracowanie
+
+Jeśli dopiero poznajesz `DISTINCT`, zacznij od materiału [Lista wartości czy podsumowanie grup?]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}).
 
 Tutaj znajdziesz też trudniejsze przykłady i dodatkowe ćwiczenia.
 
@@ -539,8 +541,8 @@ Przed pisaniem SQL powiedz własnymi słowami, co ma oznaczać jeden wiersz odpo
 
 ## Materiały odniesienia
 
-- [Lekcja 5A - podstawy GROUP BY]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}).
-- [Lekcja 6A - podstawy HAVING]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}).
+- [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}).
+- [Podstawy HAVING]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}).
 - [MariaDB - SELECT, DISTINCT i DISTINCTROW](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/select#distinct).
 - [MariaDB - COUNT DISTINCT](https://mariadb.com/docs/server/reference/sql-functions/aggregate-functions/count-distinct).
 - [MariaDB - GROUP BY](https://mariadb.com/docs/server/reference/sql-statements/data-manipulation/selecting-data/group-by).

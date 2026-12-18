@@ -1,112 +1,49 @@
 ---
-title: SQL 0C - Kilka warunków i LIKE
+title: "Kilka warunków w WHERE"
 ---
 
-# SQL 0C - Kilka warunków i LIKE
+<a id="sql-0c---kilka-warunków-i-like"></a>
 
-W [SQL 0B]({{ '/08-sql-od-zera/02-where-podstawy.html' | relative_url }}) używaliśmy jednego warunku. Teraz połączymy dwa proste warunki.
+# Kilka warunków w WHERE
 
-## 1. AND - oba warunki
+Na listę zaproszeń trafiają osoby z co najmniej 23 punktami, ale Ewa już odebrała zaproszenie.
+Czy wystarczy spełnić jeden warunek, czy potrzebne są oba?
+W danych Ewa i Paula mają po 23, Piotrek 21, a Ela 51 punktów.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-Kto ma od 20 do 30 punktów? Obie granice mają należeć do wyniku.
+<a id="1-and---oba-warunki"></a>
+<a id="2-or---wystarczy-jeden"></a>
+<a id="3-like---fragment-tekstu"></a>
 
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty >= 20 AND punkty <= 30;
-```
+## Przetłumacz regułę, zanim napiszesz SQL
 
-Wynik ma **trzy rekordy**: Ewa (23), Paula (23) i Piotrek (21). Kolejność może być inna.
-
-`AND` znaczy „i”. Rekord zostaje tylko wtedy, gdy spełnia **oba** warunki.
-
-**Małe pytanie:** Czy Ola z 31 punktami spełnia drugi warunek?
-
-## 2. OR - wystarczy jeden
-
-Jak wybrać Ewę albo Elę? Sprawdź dwa nicki:
+Rozbij zamówienie na dwie decyzje o jednym wierszu: punkty są wystarczające i nick jest inny niż Ewa.
+Obie muszą być prawdziwe, więc łączymy je przez `AND`.
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE nick = 'Ewa' OR nick = 'Ela';
+WHERE punkty >= 23 AND nick <> 'Ewa';
 ```
 
-Wynik ma **dwa rekordy**: Ewa (23) i Ela (51).
+| nick | punkty |
+| --- | --- |
+| Paula | 23 |
+| Ela | 51 |
+| Tomek | 46 |
+| Grzesiek | 45 |
+| Ola | 31 |
 
-`OR` znaczy „lub”. Wystarczy, że rekord spełnia jeden z warunków. Nie łączymy tu więcej warunków.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Czy Paula pojawi się w wyniku?
+Wynik ma **5 osób**.
+Ewa odpada przez drugi warunek, a Piotrek przez pierwszy.
+To nie jest wyszukiwanie fragmentu nicka; wzorce `LIKE` poznasz osobno.
 
-## 3. LIKE - fragment tekstu
+## Dwie drogi wejścia do wyniku
 
-Jak znaleźć nicki zaczynające się od `E`? Użyj `LIKE`:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE 'E%';
-```
-
-Wynik to **Ewa** i **Ela**. Kolejność tych dwóch nicków nie jest ustalona.
-
-`%` oznacza dowolną liczbę znaków, także zero. Zapis `'E%'` pasuje do tekstów zaczynających się od `E`.
-
-Znak `_` oznacza **dokładnie jeden znak**. Sprawdź nicki z literą `A` i trzema kolejnymi znakami:
-
-```sql
-SELECT nick
-FROM turysci
-WHERE nick LIKE 'A___';
-```
-
-Wynik to **Ania** i **Adam**. Każdy z tych nicków ma cztery znaki.
-
-`=` sprawdza cały tekst, na przykład `nick = 'Ewa'`. `LIKE 'E%'` szuka tekstów pasujących do wzoru. Bez `%` lub `_` nie wyszukujesz fragmentu nazwy.
-
-To pierwsze wprowadzenie do `LIKE`. Znaki `%` i `_` omówimy dokładniej w [SQL 0E - LIKE, NOT LIKE i znaki wzorca]({{ '/08-sql-od-zera/05-like-maski.html' | relative_url }}).
-
-## 4. Ćwiczenia
-
-Przewidź wynik przed uruchomieniem zapytania. Potem sprawdź go w phpMyAdmin i porównaj z rozwiązaniem.
-
-### Ćwiczenie 1 - między 10 a 13
-
-Wyświetl `nick` i `punkty` osób, które mają więcej niż 10, ale mniej niż 13 punktów. Kto spełnia oba warunki?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Połącz `punkty > 10` z `punkty < 13` przez `AND`.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty > 10 AND punkty < 13;
-```
-
-Wynik ma **trzy rekordy**: Janek (12), Jowita (11) i Adam (11).
-
-</details>
-
-### Ćwiczenie 2 - 4 lub 5 punktów
-
-Wyświetl `nick` i `punkty` osób, które mają 4 lub 5 punktów. Przewidź liczbę rekordów.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Sprawdź `punkty = 4` oraz `punkty = 5`. Wystarczy jeden z tych warunków.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+W drugim zestawieniu chcemy osoby z dokładnie 4 lub dokładnie 5 punktami.
+Czy turysta musi mieć jednocześnie obie liczby?
 
 ```sql
 SELECT nick, punkty
@@ -114,32 +51,124 @@ FROM turysci
 WHERE punkty = 4 OR punkty = 5;
 ```
 
-Wynik ma **dwa rekordy**: Monika (4) i Krzysiek (5).
+| nick | punkty |
+| --- | --- |
+| Monika | 4 |
+| Krzysiek | 5 |
 
-</details>
+Kolejność tych wierszy nie jest ustalona.
 
-### Ćwiczenie 3 - nick na P
+`OR` dopuszcza wiersz, gdy spełnia przynajmniej jeden warunek.
+`AND` wymaga obu; przy `punkty = 4 AND punkty = 5` nie zostałby żaden wiersz.
+Na tej lekcji układamy krótkie reguły.
+Diagnozą mieszanki `AND` i `OR` z nawiasami zajmiemy się w lekcji „Kolejność warunków”.
 
-Wyświetl nicki zaczynające się od `P`. Zastanów się, ilu turystów znajdziesz.
+<a id="4-ćwiczenia"></a>
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
+## Ćwiczenia
 
-Użyj `LIKE`. Po literze `P` wstaw znak oznaczający dowolną liczbę znaków.
+<a id="ćwiczenie-1---między-10-a-13"></a>
+<a id="ćwiczenie-2---4-lub-5-punktów"></a>
+<a id="ćwiczenie-3---nick-na-p"></a>
 
-</details>
+### Ćwiczenie 1 - raport przepuszcza wszystkich
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+Raport ma pokazywać `nick, punkty` osób z co najmniej 45 punktami, z pominięciem Eli.
+Autor użył poniższego zapytania.
+Wskaż, dlaczego przechodzi np. Monika z 4 punktami, i popraw jedno połączenie warunków.
 
 ```sql
-SELECT nick
+SELECT nick, punkty
 FROM turysci
-WHERE nick LIKE 'P%';
+WHERE punkty >= 45 OR nick <> 'Ela';
 ```
 
-Wynik ma **dwa rekordy**: Paula i Piotrek. Kolejność nie jest ustalona.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Warunek o nicku jest prawdziwy dla prawie każdej osoby. Czy to ma wystarczyć do zaproszenia?
 
 </details>
 
-**Następny krok:** [SQL 0D - Sortowanie i ograniczanie wyników]({{ '/08-sql-od-zera/04-sortowanie-limit.html' | relative_url }}).
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE punkty >= 45 AND nick <> 'Ela';
+```
+
+| nick | punkty |
+| --- | --- |
+| Tomek | 46 |
+| Grzesiek | 45 |
+
+Kolejność tych wierszy nie jest ustalona.
+Błędna wersja zwraca wszystkich 13 turystów: także Ela ma dostatecznie dużo punktów.
+`AND` wymusza oba wymagania i pozostawia Tomka oraz Grześka.
+
+</details>
+
+### Ćwiczenie 2 - dwie oddzielne grupy wyników
+
+Organizujesz pomoc dla osób z najwyżej 5 punktami oraz wyróżnienie osób z co najmniej 45.
+W jednym wyniku pokaż `nick` i `punkty` obu grup.
+Zdecyduj, czy osoba ma spełniać oba wymagania, czy wystarczy jedno.
+Przewidź liczbę wierszy i sprawdź ją zapytaniem.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Przedziały nie nakładają się. Wymaganie obu naraz pozostawiłoby pusty wynik.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick, punkty
+FROM turysci
+WHERE punkty <= 5 OR punkty >= 45;
+```
+
+| nick | punkty |
+| --- | --- |
+| Monika | 4 |
+| Krzysiek | 5 |
+| Ela | 51 |
+| Tomek | 46 |
+| Grzesiek | 45 |
+
+Kolejność tych wierszy nie jest ustalona.
+Wynik ma **5 osób**.
+Punkty są niskie lub wysokie, a nie jednocześnie niskie i wysokie.
+
+</details>
+
+### Ćwiczenie 3 - sprawdź regułę dla jednego rekordu
+
+Wróć do reguły zaproszeń: co najmniej 23 punkty i nick inny niż Ewa.
+Dla Ewy (23), Pauli (23) i Piotrka (21) zapisz osobno wynik każdego warunku oraz decyzję całego `AND`.
+Nie wystarczy przepisać listy z ekranu; wyjaśnij różne powody odmowy.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Dwa odrzucone rekordy nie muszą odpadać przez ten sam fragment warunku.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+| Osoba | `punkty >= 23` | `nick <> 'Ewa'` | Całe AND |
+| --- | --- | --- | --- |
+| Ewa | Prawda | Fałsz | Fałsz |
+| Paula | Prawda | Prawda | Prawda |
+| Piotrek | Fałsz | Prawda | Fałsz |
+
+Ta sama odmowa może wynikać z różnych niespełnionych wymagań.
+
+</details>

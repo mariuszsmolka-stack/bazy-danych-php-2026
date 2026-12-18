@@ -1,27 +1,26 @@
 ---
-title: SQL 0A - Pierwsze zapytanie SELECT
+title: "Pierwszy SELECT"
 ---
 
-# SQL 0A - Pierwsze zapytanie SELECT
+<a id="sql-0a---pierwsze-zapytanie-select"></a>
 
-Masz już bazę `Islandia` w phpMyAdmin? Wybierz ją po lewej stronie, a potem otwórz zakładkę **SQL**.
+# Pierwszy SELECT
 
-Zapytanie SQL prosi bazę o wynik. Dzisiaj wybierzemy dane z tabeli `turysci`.
+Przygotowujesz listę uczestników wycieczki.
+Czy na kartce z samymi nickami potrzebujesz także numerów i punktów?
+Wybierz potrzebne informacje, zanim zapiszesz zapytanie.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-## 1. Zobacz całą tabelę
+<a id="1-zobacz-całą-tabelę"></a>
+<a id="2-wybierz-jedną-kolumnę"></a>
 
-Jak zobaczyć wszystkie kolumny tabeli? Wpisz i uruchom:
+## Dane, które już są w tabeli
 
-```sql
-SELECT * FROM turysci;
-```
-
-`SELECT` mówi, że wybierasz dane. Gwiazdka `*` oznacza wszystkie kolumny. `FROM turysci` wskazuje tabelę.
-
-Wynik ma **13 rekordów** i trzy kolumny:
+Tabela `turysci` zawiera 13 osób i trzy kolumny.
+Poniższe wiersze pochodzą z importu `baza1.sql`, nie z dodatkowej bazy.
 
 | idTurysta | nick | punkty |
-| ---: | --- | ---: |
+| --- | --- | --- |
 | 1 | Ewa | 23 |
 | 2 | Monika | 4 |
 | 3 | Janek | 12 |
@@ -36,102 +35,101 @@ Wynik ma **13 rekordów** i trzy kolumny:
 | 12 | Jowita | 11 |
 | 13 | Adam | 11 |
 
-W tabeli wynikowej widzisz numer osoby, jej nick i punkty. Kolejność rekordów na Twoim ekranie może być inna. Bez polecenia porządkowania SQL nie obiecuje stałej kolejności.
+Kolejność tych wierszy nie jest ustalona.
 
-**Małe pytanie:** Ile kolumn zobaczysz po użyciu `*`?
+## Wszystkie pola czy tylko potrzebne?
 
-## 2. Wybierz jedną kolumnę
-
-Co zrobić, gdy potrzebujesz tylko nicków? Zamiast gwiazdki wpisz nazwę kolumny:
+Najpierw obejrzyj całą tabelę:
 
 ```sql
-SELECT nick FROM turysci;
+SELECT * FROM turysci;
 ```
 
-Wynik ma **13 rekordów** i jedną kolumnę `nick`. Zawiera: Ewa, Monika, Janek, Krzysiek, Paula, Ania, Ela, Piotrek, Tomek, Grzesiek, Ola, Jowita i Adam. Kolejność na ekranie może być inna.
-
-Zmieniła się liczba kolumn, a nie liczba osób. Baza nadal odczytała rekordy wszystkich 13 turystów.
-
-**Małe pytanie:** Czy w tym wyniku zobaczysz liczbę punktów?
-
-## 3. Wybierz dwie kolumny
-
-Jak zobaczyć nick i punkty, ale bez numeru osoby? Wymień obie nazwy po przecinku:
+Wynik ma **13 wierszy i 3 kolumny**, jak w zestawieniu powyżej.
+`SELECT` wybiera kolumny, `FROM turysci` wskazuje tabelę, a `*` oznacza wszystkie jej kolumny.
+Na listę nicków wystarczy jedna z nich:
 
 ```sql
-SELECT nick, punkty FROM turysci;
+SELECT nick
+FROM turysci;
 ```
 
-Wynik ma **13 rekordów** i dwie kolumny:
+Wynik ma **13 wierszy i jedną kolumnę** `nick`, zawierającą wszystkie nicki z zestawienia.
+Nikt nie zniknął; zmieniło się tylko to, co pokazujesz o każdej osobie.
 
-| nick | punkty |
-| --- | ---: |
-| Ewa | 23 |
-| Monika | 4 |
-| Janek | 12 |
-| Krzysiek | 5 |
-| Paula | 23 |
-| Ania | 7 |
-| Ela | 51 |
-| Piotrek | 21 |
-| Tomek | 46 |
-| Grzesiek | 45 |
-| Ola | 31 |
-| Jowita | 11 |
-| Adam | 11 |
+Na innym wydruku potrzebujesz nicka i punktów, bez numeru osoby.
+Które nazwy wpiszesz po `SELECT`?
 
-Teraz widzisz dwie wybrane kolumny. Numer `idTurysta` nie pojawia się w wyniku. Kolejność rekordów może być inna niż w tabeli powyżej.
+```sql
+SELECT nick, punkty
+FROM turysci;
+```
 
-**Małe pytanie:** Co trzeba wpisać między nazwami dwóch kolumn?
+Otrzymasz **13 wierszy i 2 kolumny**: `nick`, potem `punkty`.
+Nazwy oddzielamy przecinkiem.
+Kolejność nazw w `SELECT` ustala kolejność kolumn.
+Nie ustala kolejności wierszy; bez `ORDER BY` nie zakładamy, kto będzie pierwszy.
+Typowy błąd to wpisanie nazwy tabeli zamiast kolumny albo użycie `*`, gdy potrzebne są tylko dwa pola.
 
-`*` wybiera wszystkie kolumny. Nazwa jednej kolumny wybiera jedną. Nazwy oddzielone przecinkiem wybierają kilka kolumn.
+<a id="4-ćwiczenia"></a>
 
-## 4. Ćwiczenia
+## Ćwiczenia
 
-Najpierw przewidź liczbę kolumn i rekordów. Potem wykonaj własne zapytanie w phpMyAdmin i porównaj wynik.
+<a id="ćwiczenie-1---same-punkty"></a>
+<a id="ćwiczenie-2---numer-i-nick"></a>
 
-### Ćwiczenie 1 - same punkty
+### Ćwiczenie 1 - czy powtarzające się punkty znikną?
 
-Wyświetl tylko kolumnę `punkty` z tabeli `turysci`. Ile będzie kolumn, a ile rekordów?
+Przewidź liczbę kolumn i wierszy po `SELECT punkty FROM turysci;`.
+Ewa i Paula mają po 23 punkty.
+Czy zobaczysz obie wartości, czy jedną?
+Uruchom zapytanie i porównaj z przewidywaniem.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Zamiast `*` wpisz jedną nazwę kolumny po `SELECT`.
+Oddziel wybór kolumn od usuwania powtórzeń. W tym zapytaniu nie ma polecenia usuwającego powtórzenia.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT punkty FROM turysci;
+SELECT punkty
+FROM turysci;
 ```
-
-Wynik ma **jedną kolumnę** i **13 rekordów**. Wśród wartości są `23`, `4` i `51`. Kolejność nie jest ustalona.
-
-</details>
-
-### Ćwiczenie 2 - numer i nick
-
-Wyświetl `idTurysta` oraz `nick` każdego turysty. Przewidź, czy zobaczysz punkty.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Wpisz dwie nazwy kolumn po `SELECT`. Oddziel je przecinkiem.
+Wynik ma **1 kolumnę i 13 wierszy**.
+Wartość `23` pojawia się dwa razy, tak samo `11`.
+Wybranie jednej kolumny nie scala osób.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<a id="3-wybierz-dwie-kolumny"></a>
+
+### Ćwiczenie 2 - tabela i kolumny zamieniły się rolami
+
+Chcesz otrzymać identyfikator i nick każdej osoby, bez punktów.
+Ktoś zapisał błędnie `SELECT turysci FROM idTurysta, nick;`.
+Nie zmieniaj danych ani nazw pól.
+Popraw zapytanie i sprawdź, czy wynik ma dwie właściwe kolumny i 13 wierszy.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Wskaż, która nazwa oznacza całą tabelę, a które nazwy są nagłówkami jej kolumn.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT idTurysta, nick FROM turysci;
+SELECT idTurysta, nick
+FROM turysci;
 ```
-
-Wynik ma **dwie kolumny** i **13 rekordów**. Pokazuje na przykład parę `1, Ewa`. Nie pokazuje punktów.
+Po `SELECT` znajdują się nazwy pól, a po `FROM` nazwa tabeli.
+Wynik nie zawiera punktów.
+Błędna wersja każe bazie szukać tabel o nazwach kolumn.
 
 </details>
-
-**Następny krok:** [SQL 0B - WHERE. Wybieramy rekordy]({{ '/08-sql-od-zera/02-where-podstawy.html' | relative_url }}).

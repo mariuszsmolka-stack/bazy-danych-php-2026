@@ -1,20 +1,22 @@
 ---
-title: Lekcja 10E - Od zdjęcia do szczegółów obiektu
+title: "Od zdjęcia do szczegółów obiektu"
 ---
 
-# Lekcja 10E - Od zdjęcia do szczegółów obiektu
+<a id="lekcja-10e---od-zdjęcia-do-szczegółów-obiektu"></a>
 
-W [lekcji 10D]({{ '/07-projekt-inf03/10d-zdjecia-jako-linki.html' | relative_url }}) zdjęcia w galerii stały się linkami. Po kliknięciu Strokkur przeglądarka otwiera `obiekty.php?id=46`. Teraz przygotujesz tę stronę szczegółów.
+# Od zdjęcia do szczegółów obiektu
 
-Znasz już wybieranie rekordu przez GET z [lekcji 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) oraz wyświetlanie zdjęcia z nazwy pliku z [lekcji 10B]({{ '/07-projekt-inf03/10b-jedno-zdjecie.html' | relative_url }}). Połączymy te części. Nie trzeba pisać całego programu od początku.
+W materiale [Zdjęcie jako link do obiektu]({{ '/07-projekt-inf03/10d-zdjecia-jako-linki.html' | relative_url }}) zdjęcia w galerii stały się linkami. Po kliknięciu Strokkur przeglądarka otwiera `obiekty.php?id=46`. Teraz przygotujesz tę stronę szczegółów.
+
+Znasz już wybieranie rekordu przez GET z materiału [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) oraz wyświetlanie zdjęcia z nazwy pliku z materiału [Jedna nazwa pliku, jedno zdjęcie]({{ '/07-projekt-inf03/10b-jedno-zdjecie.html' | relative_url }}). Połączymy te części. Nie trzeba pisać całego programu od początku.
 
 **Jedno zdjęcie => jeden link => jedno id => jeden rekord => szczegóły obiektu.**
 
 ## 1. Użyj właściwej nazwy pliku
 
-W lekcji 9B program szczegółów nazywał się `obiekt.php`. W projekcie INF.03 linki galerii wskazują `obiekty.php`. To dwa odrębne przykłady.
+W materiale „Rekord z MariaDB” program szczegółów nazywał się `obiekt.php`. W projekcie INF.03 linki galerii wskazują `obiekty.php`. To dwa odrębne przykłady.
 
-Utwórz nowy plik `obiekty.php` na podstawie znanego programu z lekcji 9B. Umieść go obok galerii:
+Utwórz nowy plik `obiekty.php` na podstawie znanego programu z materiału „Rekord z MariaDB”. Umieść go obok galerii:
 
 ```text
 C:\xampp\htdocs\kurs-php\
@@ -35,7 +37,7 @@ Galeria tworzy na przykład link `obiekty.php?id=46`. Program odczyta `id` przez
 $idObiekt = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 ```
 
-Użytkownik może zmienić adres. Dlatego zachowaj z lekcji 9B sprawdzenie braku parametru oraz odrzucenie wartości, która nie jest dodatnią liczbą całkowitą. Surowego `$_GET["id"]` nie wstawiaj do SQL.
+Użytkownik może zmienić adres. Dlatego zachowaj z materiału „Rekord z MariaDB” sprawdzenie braku parametru oraz odrzucenie wartości, która nie jest dodatnią liczbą całkowitą. Surowego `$_GET["id"]` nie wstawiaj do SQL.
 
 ## 3. Pobierz dane i nazwę zdjęcia
 

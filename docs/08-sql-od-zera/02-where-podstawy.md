@@ -1,16 +1,24 @@
 ---
-title: SQL 0B - WHERE. Wybieramy rekordy
+title: "Filtrowanie przez WHERE"
 ---
 
-# SQL 0B - WHERE. Wybieramy rekordy
+<a id="sql-0b---where-wybieramy-rekordy"></a>
 
-W [SQL 0A]({{ '/08-sql-od-zera/01-select-podstawy.html' | relative_url }}) wybieraliśmy kolumny. Teraz wybierzemy również rekordy.
+# Filtrowanie przez WHERE
 
-`SELECT` wskazuje potrzebne kolumny. `WHERE` pozostawia tylko te rekordy, które spełniają warunek.
+Na liście są wszyscy uczestnicy, ale potrzebujesz karty Ewy.
+Czy wystarczy usunąć kolumny z `SELECT`, żeby pozostała tylko ta osoba?
+W tabeli nadal jest 13 turystów; rekord Ewy ma `idTurysta = 1`, `nick = Ewa`, `punkty = 23`.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-## 1. Znajdź jedną osobę
+<a id="1-znajdź-jedną-osobę"></a>
+<a id="2-porównaj-liczby"></a>
+<a id="3-większe-i-mniejsze"></a>
 
-Jak znaleźć Ewę? Wybierz `nick` i `punkty`, a potem sprawdź jej nick:
+## Kolumny to nie wiersze
+
+Zdecyduj osobno, **co pokażesz** i **kogo wybierzesz**.
+Chcesz widzieć nick i punkty, ale tylko dla Ewy:
 
 ```sql
 SELECT nick, punkty
@@ -18,126 +26,99 @@ FROM turysci
 WHERE nick = 'Ewa';
 ```
 
-Wynik to **jeden rekord**:
-
 | nick | punkty |
-| --- | ---: |
+| --- | --- |
 | Ewa | 23 |
 
-Znak `=` oznacza „jest równe”. `Ewa` jest tekstem, więc w zapytaniu ujmujemy go w apostrofy: `'Ewa'`.
+`SELECT nick, punkty` wybiera kolumny.
+`WHERE nick = 'Ewa'` sprawdza każdy wiersz i pozostawia spełniający warunek.
+Tekst zapisujemy w apostrofach; liczba w prostym porównaniu ich nie potrzebuje.
 
-**Małe pytanie:** Czy w wyniku widać pozostałych 12 turystów?
+## Czy kolumna warunku musi być na wydruku?
 
-## 2. Porównaj liczby
-
-Możesz też sprawdzić liczbę punktów. Liczby w tym przykładzie nie wymagają apostrofów:
+Ewa i Paula mają po 23 punkty.
+Chcesz wypisać tylko ich nicki, a punkty wykorzystać do wyboru osób.
+Zdecyduj, gdzie umieścić nazwę `punkty`:
 
 ```sql
-SELECT nick, punkty
+SELECT nick
 FROM turysci
 WHERE punkty = 23;
 ```
 
-Wynik ma **dwa rekordy**: Ewa ma 23 punkty i Paula ma 23 punkty. Obie spełniają warunek `punkty = 23`.
+| nick |
+| --- |
+| Ewa |
+| Paula |
 
-**Małe pytanie:** Dlaczego tym razem otrzymujesz dwie osoby?
+Kolejność tych wierszy nie jest ustalona.
 
-Teraz znajdź osoby z co najmniej 20 punktami:
+Kolumna użyta w warunku nie musi występować w `SELECT`.
+Typowy błąd to zmiana samej listy kolumn z nadzieją, że odfiltruje osoby.
+`SELECT punkty FROM turysci;` nadal zwraca wszystkich 13 turystów.
+Na tej lekcji używamy jednego warunku równości.
+Granice typu „co najmniej” rozstrzygniesz w następnej lekcji o porównywaniu wartości.
+
+<a id="4-ćwiczenia"></a>
+
+## Ćwiczenia
+
+<a id="ćwiczenie-1---paula"></a>
+<a id="ćwiczenie-2---najwyżej-5-punktów"></a>
+<a id="ćwiczenie-3---więcej-niż-45-punktów"></a>
+
+### Ćwiczenie 1 - dwie różne poprawki
+
+Raport ma pokazywać tylko nicki osób z 23 punktami.
+Porównaj `SELECT nick FROM turysci;` z `SELECT nick, punkty FROM turysci WHERE punkty = 23;`.
+Wskaż, co każdy z nich robi niezgodnie z zamówieniem, i zapisz poprawne zapytanie.
+Sprawdź zarówno nagłówki, jak i osoby w wyniku.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Jedna wersja pomija ograniczenie wierszy, druga pokazuje dodatkową kolumnę.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+```sql
+SELECT nick
+FROM turysci
+WHERE punkty = 23;
+```
+Pierwsza wersja pokazuje 13 osób zamiast dwóch.
+Druga wybiera właściwe osoby, ale niepotrzebnie pokazuje punkty.
+Poprawny wynik to jedna kolumna z Ewą i Paulą, bez ustalonej kolejności.
+
+</details>
+
+### Ćwiczenie 2 - pusto nie znaczy błąd składni
+
+W zestawieniu danych nie ma nicka `Mewa`.
+Przewidź, co pokaże poniższe zapytanie, i uruchom je.
+Czy trzeba „naprawiać” `SELECT`, żeby poprawnie zgłosić brak takiej osoby?
 
 ```sql
 SELECT nick, punkty
 FROM turysci
-WHERE punkty >= 20;
+WHERE nick = 'Mewa';
 ```
 
-Wynik ma **7 rekordów**: Ewa (23), Paula (23), Ela (51), Piotrek (21), Tomek (46), Grzesiek (45) i Ola (31). Ich kolejność nie jest ustalona.
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-`>=` znaczy „większe lub równe”. Osoba z dokładnie 20 punktami też spełniłaby ten warunek. W naszej tabeli nie ma takiej osoby.
-
-**Małe pytanie:** Czy Monika z 4 punktami pojawi się w wyniku?
-
-## 3. Większe i mniejsze
-
-Do porównań liczb służą też `>` i `<`. Zapis `punkty > 20` oznacza więcej niż 20. Zapis `punkty < 20` oznacza mniej niż 20.
-
-`<=` oznacza mniejsze lub równe. Na przykład `punkty <= 5` wybierze Monikę (4) i Krzyśka (5).
-
-Zwróć uwagę na granicę. Przy `punkty > 5` osoba z 5 punktami odpada. Przy `punkty >= 5` zostaje.
-
-## 4. Ćwiczenia
-
-Najpierw przewidź wynik. Napisz zapytanie, uruchom je w phpMyAdmin i porównaj z rozwiązaniem.
-
-### Ćwiczenie 1 - Paula
-
-Wyświetl `nick` i `punkty` turysty o nicku `Paula`. Ile rekordów otrzymasz?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Sprawdzasz tekst w kolumnie `nick`. Użyj `=` i apostrofów.
+Sprawdź warunek w każdym z 13 wierszy, zamiast dopisywać brakującą osobę.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE nick = 'Paula';
-```
-
-Wynik ma **jeden rekord**: Paula, 23 punkty.
+Wynik ma **0 wierszy**.
+Zapytanie jest poprawne, ale żaden nick nie spełnia warunku.
+Nie dopisujemy danych, żeby uzyskać wynik.
 
 </details>
-
-### Ćwiczenie 2 - najwyżej 5 punktów
-
-Wyświetl `nick` i `punkty` osób, które mają najwyżej 5 punktów. Przewidź, kto się pojawi.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-„Najwyżej 5” obejmuje także 5. Użyj `<=`.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty <= 5;
-```
-
-Wynik ma **dwa rekordy**: Monika (4) i Krzysiek (5).
-
-</details>
-
-### Ćwiczenie 3 - więcej niż 45 punktów
-
-Wyświetl `nick` i `punkty` osób z wynikiem większym niż 45. Czy osoba z 45 punktami się pojawi?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-„Więcej niż” zapiszesz przez `>`. Wartość graniczna nie należy do wyniku.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
-
-```sql
-SELECT nick, punkty
-FROM turysci
-WHERE punkty > 45;
-```
-
-Wynik ma **dwa rekordy**: Ela (51) i Tomek (46). Grzesiek ma dokładnie 45 punktów, więc nie spełnia warunku.
-
-</details>
-
-**Następny krok:** [SQL 0C - Kilka warunków i LIKE]({{ '/08-sql-od-zera/03-warunki-i-like.html' | relative_url }}).

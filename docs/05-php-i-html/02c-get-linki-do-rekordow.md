@@ -1,10 +1,12 @@
 ---
-title: Lekcja 9C - PHP i GET. Od listy do szczegółów
+title: "Linki do rekordów"
 ---
 
-# Lekcja 9C - PHP i GET. Od listy do szczegółów
+<a id="lekcja-9c---php-i-get-od-listy-do-szczegółów"></a>
 
-W [lekcji 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) PHP tworzył listę z rekordów MariaDB. W [lekcji 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) adres z `id` wybierał jeden obiekt. Teraz każda nazwa na liście będzie prowadzić do strony tego obiektu.
+# Linki do rekordów
+
+W materiale [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) PHP tworzył listę z rekordów MariaDB. W materiale [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) adres z `id` wybierał jeden obiekt. Teraz każda nazwa na liście będzie prowadzić do strony tego obiektu.
 
 **SELECT pobiera numer i nazwę => PHP tworzy link => kliknięcie przekazuje id => drugi program pokazuje szczegóły.**
 
@@ -158,7 +160,7 @@ Otwórz `http://localhost/kurs-php/lista_obiektow.php`. Zobaczysz dziewięć naz
 
 ## 6. Przejdź od listy do szczegółów
 
-Umieść `lista_obiektow.php` i `obiekt.php` z lekcji 9B w tym samym katalogu. Nie przepisuj programu szczegółów i nie zmieniaj jego obsługi GET.
+Umieść `lista_obiektow.php` i `obiekt.php` z materiału „Rekord z MariaDB” w tym samym katalogu. Nie przepisuj programu szczegółów i nie zmieniaj jego obsługi GET.
 
 Otwórz listę i kliknij **Strokkur**. Przeglądarka przejdzie do `obiekt.php?id=46`. Program szczegółów sprawdzi numer, pobierze rekord i pokaże dane Strokkur.
 

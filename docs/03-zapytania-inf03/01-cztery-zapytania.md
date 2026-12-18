@@ -1,9 +1,11 @@
 ---
-title: Cztery zapytania SQL z arkusza INF.03
+title: "Cztery zapytania SQL"
 mermaid: true
 ---
 
-# Lekcja 3 - Cztery zapytania SQL z arkusza INF.03
+<a id="lekcja-3---cztery-zapytania-sql-z-arkusza-inf03"></a>
+
+# Cztery zapytania SQL
 
 Na egzaminie trzeba przełożyć polecenie na zapytanie SQL. W tej lekcji przećwiczysz cztery takie zapytania na bazie `Islandia` z pliku `baza1.sql`.
 
@@ -144,6 +146,6 @@ Suma wynosi 25 obiektów. Kolejność grup bez `ORDER BY` nie jest gwarantowana.
 
 ## Powiązany materiał w ścieżce PHP
 
-W ścieżce PHP możesz wykonać te same zapytania i sprawdzić ich wyniki: [Lekcja 4 - Wyniki SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
+W ścieżce PHP możesz wykonać te same zapytania i sprawdzić ich wyniki: [Wykonanie zapytań SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
 
 [Ściąga funkcji PHP z arkusza INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }})

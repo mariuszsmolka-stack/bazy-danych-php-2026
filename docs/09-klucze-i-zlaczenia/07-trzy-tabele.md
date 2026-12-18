@@ -1,9 +1,11 @@
 ---
-title: SQL 1G - Łączenie trzech tabel
+title: "Łączenie trzech tabel"
 mermaid: true
 ---
 
-# SQL 1G - Łączenie trzech tabel
+<a id="sql-1g---łączenie-trzech-tabel"></a>
+
+# Łączenie trzech tabel
 
 ## Trzy nazwy w jednym wierszu
 
@@ -136,4 +138,4 @@ Sprawdź liczbę wierszy tabeli pośredniej.
 
 </details>
 
-[Dalej: ZBIÓR ZADAŃ 2 - Klucze i JOIN]({{ '/09-klucze-i-zlaczenia/08-zadania-klucze-i-join.html' | relative_url }}).
+[Klucze i JOIN - 20 zadań]({{ '/09-klucze-i-zlaczenia/08-zadania-klucze-i-join.html' | relative_url }}).

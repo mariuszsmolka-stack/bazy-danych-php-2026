@@ -1,18 +1,20 @@
 ---
-title: Lekcja 9 - PHP i GET - parametry w adresie URL
+title: "GET - pełne opracowanie"
 ---
 
-# Lekcja 9 - PHP i GET - parametry w adresie URL
+<a id="lekcja-9---php-i-get---parametry-w-adresie-url"></a>
 
-Jeśli dopiero poznajesz parametry w adresie, zacznij od [lekcji 9A]({{ '/05-php-i-html/02a-get-podstawy.html' | relative_url }}).
+# GET - pełne opracowanie
 
-W [lekcji 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) zobaczysz, jak numer z adresu wybiera jeden rekord z MariaDB.
+Jeśli dopiero poznajesz parametry w adresie, zacznij od materiału [Podstawy GET]({{ '/05-php-i-html/02a-get-podstawy.html' | relative_url }}).
 
-W [lekcji 9C]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}) utworzysz listę linków do obiektów.
+W materiale [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) zobaczysz, jak numer z adresu wybiera jeden rekord z MariaDB.
+
+W materiale [Linki do rekordów]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}) utworzysz listę linków do obiektów.
 
 Jak sprawić, żeby ten sam plik pokazywał raz gejzer, a raz wodospad? Przekażemy numer obiektu w adresie. Cel lekcji: wyjaśnić i uruchomić drogę **kliknięcie linku => parametr id => SELECT => szczegóły obiektu**.
 
-Korzystamy z bazy `Islandia` oraz umiejętności z [lekcji 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}). Najpierw wykonaj część A. Część B dodaje listę linków do tego samego programu.
+Korzystamy z bazy `Islandia` oraz umiejętności z materiału [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}). Najpierw wykonaj część A. Część B dodaje listę linków do tego samego programu.
 
 ## Część A - podstawowa, obowiązkowa
 
@@ -46,7 +48,7 @@ echo htmlspecialchars($_GET["id"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 ?>
 ```
 
-Przeglądarka pokaże `46`. Znana z lekcji 8 funkcja `htmlspecialchars()` zapewnia, że wartość wyświetlamy jako tekst, a nie kod HTML. Ten fragment pokazuje sam odczyt przy podanym parametrze. Za chwilę dodamy sprawdzenia, aby obsłużyć też inne adresy.
+Przeglądarka pokaże `46`. Znana z materiału „PHP i HTML - pełne opracowanie” funkcja `htmlspecialchars()` zapewnia, że wartość wyświetlamy jako tekst, a nie kod HTML. Ten fragment pokazuje sam odczyt przy podanym parametrze. Za chwilę dodamy sprawdzenia, aby obsłużyć też inne adresy.
 
 **Ćwiczenie 1 - parametr w adresie.** Zapisz fragment jako `C:\xampp\htdocs\kurs-php\obiekt.php`. Włącz Apache w XAMPP. Otwórz kolejno `http://localhost/kurs-php/obiekt.php?id=46` oraz ten sam adres z `id=47`. Przewidź wynik przed odświeżeniem.
 
@@ -239,7 +241,7 @@ echo "<p>" . htmlspecialchars($rekord["opis"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF
 Czytaj program od góry:
 
 1. Sprawdzenie parametru kończy pracę dla brakującej lub niepoprawnej wartości.
-2. Znany z lekcji 8 blok łączy z bazą i ustawia `utf8mb4`. `MYSQLI_REPORT_OFF` oznacza, że sami sprawdzamy powodzenie operacji.
+2. Znany z materiału „PHP i HTML - pełne opracowanie” blok łączy z bazą i ustawia `utf8mb4`. `MYSQLI_REPORT_OFF` oznacza, że sami sprawdzamy powodzenie operacji.
 3. `mysqli_query()` wykonuje SELECT z poprawną liczbą. Niepowodzenie kończy pracę po zamknięciu połączenia.
 4. `mysqli_fetch_array(..., MYSQLI_ASSOC)` pobiera jeden rekord z kluczami `nazwa`, `panstwo`, `opis`. Nie potrzebujemy pętli: szukamy po unikalnym identyfikatorze.
 5. Po pobraniu zamykamy połączenie. Tablica `$rekord` nadal jest dostępna w PHP. Gotowe kontrole zatrzymują program, gdy odczyt się nie udał lub obiektu nie znaleziono.
@@ -331,7 +333,7 @@ SELECT idObiekt, nazwa FROM obiekty
 WHERE panstwo = 'Islandia' ORDER BY idObiekt;
 ```
 
-W znanej pętli z lekcji 8 połączymy numer z adresem, a nazwę wyświetlimy jako tekst:
+W znanej pętli z materiału „PHP i HTML - pełne opracowanie” połączymy numer z adresem, a nazwę wyświetlimy jako tekst:
 
 ```php
 echo "<ul>";

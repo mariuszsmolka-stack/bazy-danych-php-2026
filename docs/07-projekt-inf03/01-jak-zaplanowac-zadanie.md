@@ -1,8 +1,10 @@
 ---
-title: Od zadania do programu - jak zaplanować rozwiązanie INF.03?
+title: "Od zadania do programu - plan pracy"
 ---
 
-# Od zadania do programu - jak zaplanować rozwiązanie INF.03?
+<a id="od-zadania-do-programu---jak-zaplanować-rozwiązanie-inf03"></a>
+
+# Od zadania do programu - plan pracy
 
 Masz przed sobą kilka stron poleceń. Znasz SQL i podstawy PHP, ale nie wiesz, od czego zacząć. Zacznij od podziału pracy. Nie musisz od razu pisać całego programu.
 
@@ -51,17 +53,17 @@ Nie musisz pamiętać wszystkiego. Wybierz czynność i wróć do odpowiedniej l
 
 | Co trzeba wykonać? | Co muszę umieć? | Gdzie już się tego uczyłem? |
 | --- | --- | --- |
-| Uruchomić PHP i odczytać pole tablicy | Uruchamianie pliku, zmienne, tablice | [Lekcja 1]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}) |
+| Uruchomić PHP i odczytać pole tablicy | Uruchamianie pliku, zmienne, tablice | [Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}) |
 | Zaimportować bazę i obejrzeć relacje | Import oraz powiązania tabel | [Baza Islandia]({{ '/00-organizacja/01-baza-islandia.html' | relative_url }}) |
-| Połączyć PHP z bazą | `mysqli_connect()` | [Lekcja 2]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) |
-| Pobrać wybrane dane | `SELECT`, `WHERE` | [Lekcja 3 - zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}) |
-| Połączyć dane z dwóch tabel | `JOIN` i kolumny łączące tabele | [Lekcja 3 - zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}) |
-| Wykonać zapytanie w PHP | `mysqli_query()` i odczyt wyniku | [Lekcja 4]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}) |
-| Policzyć obiekty w grupach | `GROUP BY`, `COUNT()` | [Lekcja 5A]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) |
-| Wybrać grupy spełniające warunek | `HAVING` | [Lekcja 6A]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}) |
-| Usunąć powtórzenia z wyniku | `DISTINCT` | [Lekcja 7A]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}) |
-| Wyświetlić wiele rekordów na stronie | `while` i `mysqli_fetch_array()` | [Lekcja 8B]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) |
-| Wybrać obiekt przez adres | GET i sprawdzenie identyfikatora | [Lekcja 9B]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) |
+| Połączyć PHP z bazą | `mysqli_connect()` | [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) |
+| Pobrać wybrane dane | `SELECT`, `WHERE` | [Cztery zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}) |
+| Połączyć dane z dwóch tabel | `JOIN` i kolumny łączące tabele | [Cztery zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}) |
+| Wykonać zapytanie w PHP | `mysqli_query()` i odczyt wyniku | [Wykonanie zapytań SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}) |
+| Policzyć obiekty w grupach | `GROUP BY`, `COUNT()` | [GROUP BY - liczenie rekordów w grupach]({{ '/04-grupowanie-danych/01a-group-by-podstawy.html' | relative_url }}) |
+| Wybrać grupy spełniające warunek | `HAVING` | [Podstawy HAVING]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}) |
+| Usunąć powtórzenia z wyniku | `DISTINCT` | [Lista wartości czy podsumowanie grup?]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}) |
+| Wyświetlić wiele rekordów na stronie | `while` i `mysqli_fetch_array()` | [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}) |
+| Wybrać obiekt przez adres | GET i sprawdzenie identyfikatora | [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) |
 
 Nie każde zadanie wymaga wszystkich tych umiejętności. Dobierz je do poleceń w arkuszu.
 

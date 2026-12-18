@@ -1,9 +1,11 @@
 ---
-title: SQL 1B - Klucz obcy i relacje
+title: "Klucz obcy i relacje"
 mermaid: true
 ---
 
-# SQL 1B - Klucz obcy i relacje
+<a id="sql-1b---klucz-obcy-i-relacje"></a>
+
+# Klucz obcy i relacje
 
 ## Dwie tabele, jeden rodzaj
 
@@ -96,4 +98,4 @@ Tabela pośrednia łączy turystów z obiektami przez `idTurysta` i `idObiekt`. 
 
 </details>
 
-[Dalej: SQL 1C - INNER JOIN]({{ '/09-klucze-i-zlaczenia/03-inner-join.html' | relative_url }}).
+[INNER JOIN]({{ '/09-klucze-i-zlaczenia/03-inner-join.html' | relative_url }}).

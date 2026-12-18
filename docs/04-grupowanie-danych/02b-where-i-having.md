@@ -1,10 +1,12 @@
 ---
-title: Lekcja 6B - WHERE i HAVING. Dwa różne warunki
+title: "WHERE i HAVING"
 ---
 
-# Lekcja 6B - WHERE i HAVING. Dwa różne warunki
+<a id="lekcja-6b---where-i-having-dwa-różne-warunki"></a>
 
-W [lekcji 6A]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}) używaliśmy `GROUP BY` do tworzenia grup. `COUNT(*)` liczył rekordy, a `HAVING` wybierał grupy.
+# WHERE i HAVING
+
+W materiale [Podstawy HAVING]({{ '/04-grupowanie-danych/02a-having-podstawy.html' | relative_url }}) używaliśmy `GROUP BY` do tworzenia grup. `COUNT(*)` liczył rekordy, a `HAVING` wybierał grupy.
 
 Teraz dodamy znane już `WHERE`. Będziemy pracować w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 

@@ -1,124 +1,169 @@
 ---
-title: SQL 0K - DISTINCT. Usuwamy powtórzenia
+title: "Unikalne wyniki z DISTINCT"
 ---
 
-# SQL 0K - DISTINCT. Usuwamy powtórzenia
+<a id="sql-0k---distinct-usuwamy-powtórzenia"></a>
 
-Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`.
+# Unikalne wyniki z DISTINCT
 
-## Jedna kolumna
+Tworzysz listę występujących wyników punktowych, a nie listę osób.
+Czy 23 punkty trzeba na niej pokazać dwa razy tylko dlatego, że zdobyły je Ewa i Paula?
+W tabeli jest 13 turystów; wartości 11 oraz 23 powtarzają się po dwa razy.
+Pracuj w phpMyAdmin na niezmienionej bazie `Islandia`, w zakładce **SQL**.
 
-Wyświetl punkty wszystkich turystów:
+<a id="jedna-kolumna"></a>
 
-```sql
-SELECT punkty
-FROM turysci;
-```
+## Zmieniasz wynik, nie tabelę
 
-Wynik ma **13 wierszy**. Niektóre wartości się powtarzają. Punkty `11` i `23` występują więcej niż raz.
-
-Jeśli chcesz zobaczyć każdą wartość tylko raz, użyj `DISTINCT`:
+Zwykły `SELECT punkty FROM turysci;` pokazuje 13 wierszy.
+Jeżeli każda różna liczba ma wystąpić tylko raz, zdecyduj się na `DISTINCT`:
 
 ```sql
 SELECT DISTINCT punkty
 FROM turysci;
 ```
 
-Wynik ma **11 wierszy**. `DISTINCT` usuwa powtarzające się wiersze z wyniku zapytania. Nie usuwa danych z tabeli.
+| punkty |
+| --- |
+| 23 |
+| 4 |
+| 12 |
+| 5 |
+| 7 |
+| 51 |
+| 21 |
+| 46 |
+| 45 |
+| 31 |
+| 11 |
 
-## Dwie kolumny
+Kolejność tych wierszy nie jest ustalona.
 
-Sprawdź różne pary państwa i rodzaju obiektu:
+Wynik ma **11 wierszy**.
+Nie kasujesz żadnej osoby; usuwane są wyłącznie powtórzone wiersze wyniku zapytania.
+Nie otrzymujesz jeszcze informacji, ile osób ma daną liczbę punktów.
+Do liczenia grup wrócimy po lekcjach o złączeniach.
+
+<a id="dwie-kolumny"></a>
+
+## Co się stanie po dodaniu drugiej kolumny?
+
+Ewa i Paula mają tę samą punktację, ale różne nicki.
+Czy te dwa wiersze nadal są identyczne, gdy pokażesz także nick?
 
 ```sql
-SELECT DISTINCT panstwo, idRodzaj
-FROM obiekty
-ORDER BY panstwo, idRodzaj;
+SELECT DISTINCT nick, punkty
+FROM turysci;
 ```
 
-Teraz `DISTINCT` porównuje **całą parę**: `panstwo` oraz `idRodzaj`. To samo państwo może wystąpić w kilku wierszach, jeśli rodzaje obiektów są różne. Powtórzona para pojawi się tylko raz.
+Wynik ma **13 wierszy**, bo każda para `nick, punkty` jest w tych danych inna.
+`Ewa, 23` różni się od `Paula, 23`.
+`DISTINCT` porównuje cały wybrany zestaw kolumn, a nie każdą kolumnę osobno.
 
-W MariaDB `DISTINCTROW` jest synonimem `DISTINCT`. Działa tak samo; do tych przykładów wystarczy `DISTINCT`.
-
-`DISTINCT` usuwa powtarzające się wiersze. `GROUP BY` tworzy grupy, na których można wykonywać obliczenia. Nie musisz używać `GROUP BY`, gdy chcesz tylko usunąć powtórzenia.
-
-W późniejszych [lekcjach 7A]({{ '/04-grupowanie-danych/03a-distinct-podstawy.html' | relative_url }}) i [7B]({{ '/04-grupowanie-danych/03b-distinct-wiele-kolumn.html' | relative_url }}) poznasz więcej przykładów.
+Sprawdź potem `SELECT idTurysta, nick, punkty FROM turysci;`.
+Nadal zobaczysz 13 osób, w tym obie z wynikiem 23.
+Bez ORDER BY żaden z tych odczytów nie gwarantuje kolejności wierszy.
+Typowy błąd to oczekiwanie, że DISTINCT zmieni tabelę albo usunie powtórzone punkty pomimo pokazania różnych nicków.
 
 ## Ćwiczenia
 
-Najpierw napisz zapytanie i sprawdź wynik w phpMyAdmin. Dopiero potem rozwiń rozwiązanie.
+<a id="ćwiczenie-1"></a>
+<a id="ćwiczenie-2"></a>
+<a id="ćwiczenie-3"></a>
 
-### Ćwiczenie 1
+### Ćwiczenie 1 - lista do wyboru państwa
 
-Wyświetl państwa zapisane w tabeli `obiekty`. Każde państwo pokaż tylko raz. Posortuj wynik alfabetycznie.
+Z tabeli `obiekty` przygotuj alfabetyczną listę różnych wartości `panstwo`, po jednej kolumnie i bez powtórzeń.
+Nie poprawiaj importu.
+W danych występuje także `Nairobi`; w raporcie pokaż wartość zapisaną w bazie, nawet jeśli nie jest nazwą państwa.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Wybierz jedną kolumnę i usuń powtarzające się wiersze.
+Pytanie dotyczy listy dostępnych wartości, a nie liczby obiektów w każdej z nich.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT DISTINCT panstwo
-FROM obiekty
-ORDER BY panstwo;
+SELECT DISTINCT panstwo FROM obiekty ORDER BY panstwo;
 ```
 
-Wynik zawiera **12 państw**, w tym Islandię i Polskę.
+| panstwo |
+| --- |
+| Chiny |
+| Islandia |
+| Japonia |
+| Laos |
+| Malezja |
+| Maroko |
+| Nairobi |
+| Nepal |
+| Pakistan |
+| Polska |
+| Tanzania |
+| USA |
+To 12 różnych wartości kolumny, nie gwarancja 12 poprawnych nazw państw.
 
 </details>
 
-### Ćwiczenie 2
+### Ćwiczenie 2 - dlaczego znów jest trzynaście?
 
-Pokaż różne wyniki punktowe turystów. Posortuj je od największego do najmniejszego. Ile wartości otrzymasz?
+Przewidź liczbę wierszy po `SELECT DISTINCT idTurysta, punkty FROM turysci;`.
+Nie usuwaj ID z zapytania tylko po to, żeby otrzymać mniej wierszy.
+Wyjaśnij, co sprawia, że dwa wiersze z punktacją 11 są tu różne.
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
 
-Wybierz kolumnę `punkty`. Użyj sortowania malejącego.
+Zidentyfikuj obie osoby i porównaj wszystkie wybrane kolumny, nie samą punktację.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT DISTINCT punkty
-FROM turysci
-ORDER BY punkty DESC;
+SELECT DISTINCT idTurysta, punkty
+FROM turysci;
 ```
-
-Wynik ma **11 różnych wartości**.
-
-</details>
-
-### Ćwiczenie 3
-
-Wyświetl różne pary `panstwo` i `idRodzaj` tylko dla obiektów z Islandii. Posortuj pary według identyfikatora rodzaju. Ile ich jest?
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Wybierz dwie kolumny. Warunkiem ogranicz wynik do jednego państwa.
+Otrzymasz **13 wierszy**.
+Jowita ma ID 12, a Adam 13; pary `(12, 11)` i `(13, 11)` są różne.
+Jedna liczba punktów może więc pozostać w wielu wynikowych wierszach.
 
 </details>
 
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
+### Ćwiczenie 3 - różne pary po filtrowaniu
+
+Pokaż różne pary `panstwo, idRodzaj` tylko dla obiektów z Islandii.
+Uporządkuj je rosnącym `idRodzaj`.
+Nie zastępuj oznaczenia rodzaju nazwą z innej tabeli; łączenie tabel będzie kolejnym etapem.
+Przewidź, czy dziewięć obiektów musi dać dziewięć par.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Najpierw ogranicz obiekty do państwa. Potem usuń identyczne pary wybranych wartości.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
 
 ```sql
-SELECT DISTINCT panstwo, idRodzaj
-FROM obiekty
-WHERE panstwo = 'Islandia'
-ORDER BY idRodzaj;
+SELECT DISTINCT panstwo, idRodzaj FROM obiekty WHERE panstwo = 'Islandia' ORDER BY idRodzaj;
 ```
 
-Wynik zawiera **5 różnych par**.
+| panstwo | idRodzaj |
+| --- | --- |
+| Islandia | 10 |
+| Islandia | 11 |
+| Islandia | 13 |
+| Islandia | 14 |
+| Islandia | 15 |
+Wynik ma 5 par, choć obiektów Islandii jest 9.
+Kilka obiektów należy do tego samego rodzaju.
 
 </details>
-
-**Następny krok:** [ZBIÓR ZADAŃ 1 - SELECT. 20 zadań]({{ '/08-sql-od-zera/11-zadania-select.html' | relative_url }}).

@@ -2,7 +2,9 @@
 title: Wykonanie zapytań SQL w PHP
 ---
 
-# Lekcja 4 - Wykonanie czterech zapytań SQL w PHP
+<a id="lekcja-4---wykonanie-czterech-zapytań-sql-w-php"></a>
+
+# Wykonanie zapytań SQL w PHP
 
 W powiązanym materiale SQL uruchamialiśmy cztery zapytania w phpMyAdmin. Teraz wykonamy je w PHP i obejrzymy wyniki.
 
@@ -16,7 +18,7 @@ Potrzebujesz czterech zapytań z [materiału „Cztery zapytania SQL” w ście�
 mysqli_connect() => mysqli_query() => mysqli_fetch_all() => print_r() => mysqli_close()
 ```
 
-Ten sposób pracy znasz z lekcji 2. Po połączeniu z bazą PHP wysyła zapytanie SQL. Potem pobiera rekordy i pokazuje je przez `print_r()`.
+Ten sposób pracy znasz z materiału „Odczytywanie danych z bazy Islandia”. Po połączeniu z bazą PHP wysyła zapytanie SQL. Potem pobiera rekordy i pokazuje je przez `print_r()`.
 
 Na razie oglądamy dane. Portal ze zdjęciami zbudujemy później.
 

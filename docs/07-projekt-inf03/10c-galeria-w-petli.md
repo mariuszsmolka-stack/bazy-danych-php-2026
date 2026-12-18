@@ -1,14 +1,16 @@
 ---
-title: Lekcja 10C - Galeria zdjęć z pętli
+title: "Galeria zdjęć z pętli"
 ---
 
-# Lekcja 10C - Galeria zdjęć z pętli
+<a id="lekcja-10c---galeria-zdjęć-z-pętli"></a>
 
-W [lekcji 10A]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) pętla pobierała kolejne rekordy i tworzyła akapity. W [lekcji 10B]({{ '/07-projekt-inf03/10b-jedno-zdjecie.html' | relative_url }}) PHP pobrało nazwę pliku z jednego rekordu i pokazało jedno zdjęcie.
+# Galeria zdjęć z pętli
+
+W materiale [Od SELECT do nazw obiektów]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) pętla pobierała kolejne rekordy i tworzyła akapity. W materiale [Jedna nazwa pliku, jedno zdjęcie]({{ '/07-projekt-inf03/10b-jedno-zdjecie.html' | relative_url }}) PHP pobrało nazwę pliku z jednego rekordu i pokazało jedno zdjęcie.
 
 Co zrobić, żeby zobaczyć wszystkie zdjęcia Islandii? W każdej iteracji znanej pętli utworzysz jeden obraz.
 
-**Jedna iteracja pętli => jeden rekord => jedno zdjęcie.**
+**W każdej iteracji pobierasz jeden rekord i tworzysz dla niego jedno zdjęcie.**
 
 ## Zobacz dane w phpMyAdmin
 
@@ -47,7 +49,7 @@ Nie zmieniaj wielkości liter. Nazwa w `src` musi wskazywać istniejący plik.
 
 ## Zmień dwa miejsca w islandia.php
 
-Otwórz program z lekcji 10B. Jeśli w ćwiczeniu wybierałeś obiekt 47, teraz wróć do wszystkich obiektów Islandii. Nie przepisuj programu od początku. Zachowaj połączenie z bazą, kodowanie `utf8mb4` i sprawdzanie zapytania.
+Otwórz program z materiału „Jedna nazwa pliku, jedno zdjęcie”. Jeśli w ćwiczeniu wybierałeś obiekt 47, teraz wróć do wszystkich obiektów Islandii. Nie przepisuj programu od początku. Zachowaj połączenie z bazą, kodowanie `utf8mb4` i sprawdzanie zapytania.
 
 Pierwsza zmiana to przypisanie do `$zapytanie`:
 
@@ -71,7 +73,7 @@ if ($rekord === false) {
 
 Pierwszy przebieg pobiera Strokkur i tworzy obraz z `src="Strokkur.jpg"`. Drugi pobiera Skogafoss i tworzy kolejny obraz. Trzeci pobiera Seljalandsfoss. Pętla działa dalej, aż skończą się rekordy. Wtedy na stronie jest dziewięć elementów `img`.
 
-`src` wskazuje zdjęcie. `alt` i `title` zawierają nazwę obiektu. `htmlspecialchars()` przygotowuje wartości z bazy do HTML, tak jak w 10B. `width="200"` zmniejsza rozmiar wyświetlanego obrazu. Sprawdzenie po pętli pokaże komunikat, jeśli odczyt zakończy się błędem.
+`src` wskazuje zdjęcie. `alt` i `title` zawierają nazwę obiektu. `htmlspecialchars()` przygotowuje wartości z bazy do HTML, tak jak przy pojedynczym zdjęciu. `width="200"` zmniejsza rozmiar wyświetlanego obrazu. Sprawdzenie po pętli pokaże komunikat, jeśli odczyt zakończy się błędem.
 
 Jeśli chcesz porównać cały program po tych dwóch zmianach, rozwiń przykład:
 
@@ -133,6 +135,8 @@ Dlaczego powstało dziewięć obrazów? Zapytanie zwróciło dziewięć rekordó
 
 ## Spróbuj sam
 
+<a id="ćwiczenie-2---tylko-wodospady"></a>
+
 ### Ćwiczenie 1 - policz obrazy
 
 Przed uruchomieniem przewidź liczbę zdjęć. Otwórz stronę i policz je. W źródle HTML znajdź wartości `alt` i `title` dla Strokkur i Hekli.
@@ -151,26 +155,41 @@ Powstaje 9 obrazów. Pierwszy ma `alt="Strokkur"` i `title="Strokkur"`. Obraz He
 
 </details>
 
-### Ćwiczenie 2 - tylko wodospady
+### Ćwiczenie 2 - dziewięć obrazów, ten sam plik
 
-Zmień tylko warunek SQL: wybierz wodospady Islandii o `idRodzaj = 10`. Przewidź liczbę zdjęć, a potem sprawdź wynik. Nie zmieniaj pętli PHP.
+W kopii `islandia.php` autor zastąpił w pętli odczyt pola `plik` takim przypisaniem:
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
+```php
+$plik = "Strokkur.jpg";
+```
 
-Połącz warunek państwa i rodzaju przez `AND`. Zachowaj sortowanie po `idObiekt`.
+Zapytanie nadal zwraca dziewięć obiektów Islandii, a nazwy `alt` i `title` pochodzą z bieżącego rekordu.
+Przewidź, co będzie wspólne, a co różne w dziewięciu znacznikach `img`.
+Uruchom kopię, obejrzyj wygenerowany HTML i popraw źródło nazwy pliku.
+Nie zmieniaj SQL ani nie wpisuj ręcznie dziewięciu nazw.
+Warunek zaliczenia: `src`, `alt` i `title` opisują ten sam obiekt, także dla Hekli.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Porównaj stałą wartość przypisywaną przy każdym przebiegu z polem aktualnie odczytanego rekordu.
 
 </details>
 
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Dziewięć razy pojawia się `src="Strokkur.jpg"`, choć nazwy obiektów w alt i title są różne.
+Liczba rekordów nie gwarantuje dziewięciu różnych nazw plików, jeśli sam zastępujesz je stałą.
+Wewnątrz pętli przywróć:
 
 ```php
-$zapytanie = "SELECT nazwa, plik FROM obiekty
-WHERE panstwo = 'Islandia' AND idRodzaj = 10 ORDER BY idObiekt;";
+$plik = htmlspecialchars($rekord["plik"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 ```
 
-Powstaną 4 obrazy: Skogafoss, Seljalandsfoss, Godafoss i Dettifoss. Pętla działa tak samo, ale zapytanie zwraca mniej rekordów.
+Pozostałe linie pełnego programu zostają bez zmian.
+Teraz Hekla ma `src="hekla.jpg"` oraz `alt="Hekla"`, a Strokkur ma `src="Strokkur.jpg"` i `alt="Strokkur"`.
+Wszystkie trzy wartości pochodzą z właściwego rekordu.
 
 </details>
 

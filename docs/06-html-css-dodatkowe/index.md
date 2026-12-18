@@ -1,8 +1,10 @@
 ---
-title: HTML i CSS - materiały dodatkowe INF.03
+title: "Wprowadzenie i gotowe przykłady"
 ---
 
-# HTML i CSS - materiały dodatkowe INF.03
+<a id="html-i-css---materiały-dodatkowe-inf03"></a>
+
+# Wprowadzenie i gotowe przykłady
 
 Ten dział jest **uzupełnieniem dla zainteresowanych uczniów**, a nie obowiązkową częścią kursu SQL, MariaDB i PHP. W tym dziale ćwiczymy strukturę i wygląd portalu Islandii zgodnie z wymaganiami arkusza INF.03-01-26.06-SG.
 

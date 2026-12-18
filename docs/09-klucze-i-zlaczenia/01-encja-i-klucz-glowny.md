@@ -1,9 +1,11 @@
 ---
-title: SQL 1A - Encja, atrybut i klucz główny
+title: "Encja, atrybut i klucz główny"
 mermaid: true
 ---
 
-# SQL 1A - Encja, atrybut i klucz główny
+<a id="sql-1a---encja-atrybut-i-klucz-główny"></a>
+
+# Encja, atrybut i klucz główny
 
 ## Od osoby do rekordu
 
@@ -91,4 +93,4 @@ Nie. `AUTO_INCREMENT` nadaje kolejne liczby. `PRIMARY KEY` wymaga jednoznacznej,
 
 </details>
 
-[Dalej: SQL 1B - Klucz obcy i relacje]({{ '/09-klucze-i-zlaczenia/02-klucz-obcy-i-relacje.html' | relative_url }}).
+[Klucz obcy i relacje]({{ '/09-klucze-i-zlaczenia/02-klucz-obcy-i-relacje.html' | relative_url }}).

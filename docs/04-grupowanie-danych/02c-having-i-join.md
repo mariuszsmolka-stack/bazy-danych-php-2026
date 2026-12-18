@@ -1,12 +1,14 @@
 ---
-title: Lekcja 6C - HAVING i JOIN. Pokazujemy nazwy rodzajów
+title: "HAVING i JOIN"
 ---
 
-# Lekcja 6C - HAVING i JOIN. Pokazujemy nazwy rodzajów
+<a id="lekcja-6c---having-i-join-pokazujemy-nazwy-rodzajów"></a>
+
+# HAVING i JOIN
 
 Umiemy już znaleźć rodzaje obiektów, które występują w Islandii więcej niż raz. Wynik pokazuje jednak numery rodzajów. Jak zastąpić je nazwami, które zrozumie czytelnik?
 
-W [lekcji 5C]({{ '/04-grupowanie-danych/01c-group-by-i-join.html' | relative_url }}) poznaliśmy `JOIN`, a w [lekcji 6B]({{ '/04-grupowanie-danych/02b-where-i-having.html' | relative_url }}) połączyliśmy `WHERE` z `HAVING`. Teraz użyjemy tych samych instrukcji razem.
+W materiale [GROUP BY z dwiema kolumnami i JOIN]({{ '/04-grupowanie-danych/01c-group-by-i-join.html' | relative_url }}) poznaliśmy `JOIN`, a w materiale [WHERE i HAVING]({{ '/04-grupowanie-danych/02b-where-i-having.html' | relative_url }}) połączyliśmy `WHERE` z `HAVING`. Teraz użyjemy tych samych instrukcji razem.
 
 Pracuj w phpMyAdmin na bazie `Islandia` z pliku `baza1.sql`.
 
@@ -153,4 +155,4 @@ Potrafisz wyjaśnić, skąd pochodzi nazwa rodzaju? Która część zapytania wy
 
 `JOIN` daje nam nazwę z drugiej tabeli. `GROUP BY` tworzy grupy, a `HAVING` pozostawia te, które spełniają warunek.
 
-[ZBIÓR ZADAŃ 3 - GROUP BY I HAVING. 20 zadań]({{ '/04-grupowanie-danych/04-zadania-group-by-having.html' | relative_url }}).
+[GROUP BY i HAVING - 20 zadań]({{ '/04-grupowanie-danych/04-zadania-group-by-having.html' | relative_url }}).
