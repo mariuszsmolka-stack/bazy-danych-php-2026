@@ -10,6 +10,9 @@ Znasz już odczyt, formularz `POST`, token i zapis z parametrem.
 Teraz złożysz je w edycję jednego istniejącego rekordu.
 Pracuj na własnej sali `LAB-` w kopii `uczniowie_ZS5_php`.
 
+<a id="ćwiczenie-1-które-wiersze-obejmie-zmiana"></a>
+<a id="zadanie-trzy-testy-i-trzy-oczekiwane-stany"></a>
+
 ## Co dokładnie ma zmienić SQL?
 
 Administrator lokalnej kopii dodaje prawo zmiany jednej kolumny:
@@ -181,85 +184,416 @@ Ta sama wartość również może dać zero zmian.
 Tutaj istnienie sprawdzamy osobnym odczytem, a niezmienioną wartość rozpoznajemy przed `UPDATE`.
 Drugi błąd to usunięcie `WHERE`; bez niego polecenie obejmuje wszystkie wiersze.
 
-## Ćwiczenie 1. Które wiersze obejmie zmiana?
 
-Rozważ tylko na kartce tabelę z wierszami `(4, LAB-A)`, `(9, 32)` i `(12, 205)`.
-Pierwsza wartość to ID, druga oznaczenie.
-Porównaj `UPDATE sale SET numer_sali = 'LAB-X' WHERE id_sali = 4` z tym samym poleceniem bez `WHERE`.
-Nie uruchamiaj wersji bez warunku.
-Celem jest wskazanie zakresu, a nie poleganie na błędzie bazy.
-Zaliczenie: zaznaczasz wiersze wskazane przez oba polecenia i wyjaśniasz osobno wpływ `UNIQUE`.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - skąd pochodzi ID przy zapisie?
+
+Wybierzesz właściwe źródło identyfikatora zależnie od żądania, aby formularz edytował właściwy istniejący wiersz.
+Zacznij od `rozszerzenia/e10.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/e10.php`.
+Przy GET ID przychodzi w adresie, przy POST jest w gotowym ukrytym polu.
+Napraw PHP, które zawsze szuka go w adresie; nie zmieniaj formularza ani gotowego UPDATE.
+Otwórz własną LAB-A po ID, zmień ją na wolne LAB-A1.
+Po zapisie ID jest takie samo, liczba sal się nie zmieniła, a zwykła sala 205 pozostała nietknięta.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Warunek wybiera wiersze. Ograniczenie unikalności sprawdza, czy ich nowe wartości mogą zostać zapisane.
+Sprawdź metodę i parametr wejścia przekazany do filter_input.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Z `WHERE` wskazany jest tylko wiersz o ID `4`; ID `9` i `12` pozostają poza zmianą.
-Bez `WHERE` polecenie próbuje nadać `LAB-X` wszystkim trzem wierszom.
-Unikalność oznaczenia odrzuciłaby taki zapis w tej tabeli.
-To dodatkowa reguła, nie zastępstwo poprawnego zakresu aktualizacji.
+Pełny kod `rozszerzenia/e10.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+
+function pobierzNumerSali($db, $id)
+{
+    $stmt = mysqli_prepare($db, "SELECT numer_sali FROM sale WHERE id_sali = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $numer);
+    $wynik = null;
+    if (mysqli_stmt_fetch($stmt) === true) {
+        $wynik = $numer;
+    }
+    mysqli_stmt_close($stmt);
+    return $wynik;
+}
+
+$czyZapis = $_SERVER["REQUEST_METHOD"] === "POST";
+$wejscie = INPUT_GET;
+if ($czyZapis) {
+    $wejscie = INPUT_POST;
+}
+$id = filter_input($wejscie, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+if ($id === false || $id === null) {
+    http_response_code(400);
+    exit("Podaj poprawny identyfikator sali.");
+}
+if ($czyZapis) {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+}
+$komunikat = "";
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $zapisanyNumer = pobierzNumerSali($db, $id);
+    if ($zapisanyNumer === null) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    $numer = $zapisanyNumer;
+} catch (mysqli_sql_exception $blad) {
+    http_response_code(500);
+    exit("Nie udało się odczytać sali.");
+}
+if ($czyZapis) {
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } elseif ($numer === $zapisanyNumer) {
+        header("Location: e10.php?id=" . $id . "&wynik=bez-zmian", true, 303);
+        exit;
+    } else {
+        try {
+            $stmt = mysqli_prepare($db, "UPDATE sale SET numer_sali = ? WHERE id_sali = ?");
+            mysqli_stmt_bind_param($stmt, "si", $numer, $id);
+            mysqli_stmt_execute($stmt);
+            header("Location: e10.php?id=" . $id . "&wynik=zapisano", true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Inna sala ma już takie oznaczenie.";
+            } else {
+                $komunikat = "Nie udało się zmienić sali.";
+            }
+        }
+    }
+} else {
+    if (($_GET["wynik"] ?? "") === "zapisano") {
+        $komunikat = "Zapisano zmianę. Poniżej jest aktualna wartość z bazy.";
+    } elseif (($_GET["wynik"] ?? "") === "bez-zmian") {
+        $komunikat = "Przesłano bez zmian.";
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Edytuj salę</title></head>
+<body>
+<h1>Edytuj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="e10.php" method="post">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Zapisz zmiany</button>
+</form>
+</body>
+</html>
+```
+
+INPUT_POST jest wybierane dla zapisu, INPUT_GET dla otwarcia karty.
+Oznaczenie jest wartością do zmiany, nie nowym ID.
 
 </details>
 
-## Ćwiczenie 2. To samo czy konflikt?
+<a id="ćwiczenie-2-to-samo-czy-konflikt"></a>
 
-Masz własną salę `LAB-A1`, a inny wiersz ma `32`.
-Najpierw wyślij w edycji `LAB-A1` bez zmiany, potem spróbuj zapisać `32`.
-Celem jest odróżnienie dwóch prób bez skutecznej zmiany wartości.
-Zaliczenie: zapisujesz dwa komunikaty i stan tego samego ID w bazie po każdej próbie; wskazujesz, w której próbie wykonano SQL aktualizacji.
+## Zastosowanie - bez zmian to nie konflikt
+
+Oddzielisz świadomy brak aktualizacji od odrzuconego zapisu, aby poprawnie wyjaśnić stan danych.
+Zacznij od `rozszerzenia/edytuj.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/edytuj.php`.
+Użyj własnej sali LAB-A1.
+Przewidź i sprawdź wysłanie tej samej wartości, potem zajętego 32; przed drugą próbą nie zmieniaj danych w bazie.
+Pierwsza próba: Przesłano bez zmian, bez UPDATE.
+Druga: Inna sala ma już takie oznaczenie, odrzucony UPDATE.
+To samo ID w obu przypadkach nadal ma LAB-A1; pole formularza po drugim błędzie zachowuje 32.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Pierwszą sytuację rozstrzyga porównanie w PHP. W drugiej dopiero baza sprawdza unikalność.
+Nie utożsamiaj treści pola formularza ze stanem bazy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Pierwsza próba daje „Przesłano bez zmian”; program nie wykonuje `UPDATE`.
-Druga daje „Inna sala ma już takie oznaczenie”; wykonanie `UPDATE` zostaje odrzucone przez bazę.
-W obu przypadkach to samo ID nadal ma `LAB-A1`.
-W drugim formularz zachowuje wpisane `32`, żeby dało się je poprawić; pole formularza nie jest dowodem stanu bazy.
+Pełny kod `rozszerzenia/edytuj.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+
+function pobierzNumerSali($db, $id)
+{
+    $stmt = mysqli_prepare($db, "SELECT numer_sali FROM sale WHERE id_sali = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $numer);
+    $wynik = null;
+    if (mysqli_stmt_fetch($stmt) === true) {
+        $wynik = $numer;
+    }
+    mysqli_stmt_close($stmt);
+    return $wynik;
+}
+
+$czyZapis = $_SERVER["REQUEST_METHOD"] === "POST";
+$wejscie = INPUT_GET;
+if ($czyZapis) {
+    $wejscie = INPUT_POST;
+}
+$id = filter_input($wejscie, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+if ($id === false || $id === null) {
+    http_response_code(400);
+    exit("Podaj poprawny identyfikator sali.");
+}
+if ($czyZapis) {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+}
+$komunikat = "";
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $zapisanyNumer = pobierzNumerSali($db, $id);
+    if ($zapisanyNumer === null) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    $numer = $zapisanyNumer;
+} catch (mysqli_sql_exception $blad) {
+    http_response_code(500);
+    exit("Nie udało się odczytać sali.");
+}
+if ($czyZapis) {
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } elseif ($numer === $zapisanyNumer) {
+        header("Location: edytuj.php?id=" . $id . "&wynik=bez-zmian", true, 303);
+        exit;
+    } else {
+        try {
+            $stmt = mysqli_prepare($db, "UPDATE sale SET numer_sali = ? WHERE id_sali = ?");
+            mysqli_stmt_bind_param($stmt, "si", $numer, $id);
+            mysqli_stmt_execute($stmt);
+            header("Location: edytuj.php?id=" . $id . "&wynik=zapisano", true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Inna sala ma już takie oznaczenie.";
+            } else {
+                $komunikat = "Nie udało się zmienić sali.";
+            }
+        }
+    }
+} else {
+    if (($_GET["wynik"] ?? "") === "zapisano") {
+        $komunikat = "Zapisano zmianę. Poniżej jest aktualna wartość z bazy.";
+    } elseif (($_GET["wynik"] ?? "") === "bez-zmian") {
+        $komunikat = "Przesłano bez zmian.";
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Edytuj salę</title></head>
+<body>
+<h1>Edytuj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="edytuj.php" method="post">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Zapisz zmiany</button>
+</form>
+</body>
+</html>
+```
+
+Pierwsza próba jest rozpoznana w PHP przed aktualizacją.
+Druga dochodzi do bazy, ale konflikt nie zmienia wiersza.
 
 </details>
 
-## Zadanie. Trzy testy i trzy oczekiwane stany
+## Zastosowanie - następny test zaczyna się od nowego stanu
 
-Przygotuj testy dla własnego ID `LAB-A1`: zmiana na wolne `LAB-A2`, niedozwolone `LAB A2` oraz adres z `id[]=1`.
-Celem jest sprawdzenie zapisu, walidacji oznaczenia i walidacji identyfikatora.
-Przed każdą próbą zapisz oczekiwany komunikat, oczekiwane oznaczenie w bazie, ID i liczbę wierszy.
-Wykonuj próby w podanej kolejności w `edytuj.php`, używając dla pierwszych dwóch normalnego formularza.
-Dla trzeciej otwórz `http://localhost/zs5-php/edytuj.php?id[]=1`.
-Zaliczenie: tabela testów ma przewidywania i wyniki z phpMyAdmin; żadna próba nie tworzy nowego wiersza.
+Ułożysz testy zmiany rekordu we właściwej kolejności, żeby błędna próba nie była mylona z cofnięciem poprzedniej.
+Zacznij od `rozszerzenia/edytuj.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/edytuj.php`.
+Dla własnego ID z LAB-A1 zapisz przewidywania, potem wykonaj zmianę na wolne LAB-A2, próbę LAB A2 oraz wejście id[]=1.
+Pierwsza zmienia oznaczenie przy tym samym ID.
+Druga daje błąd formatu, trzecia 400; po obu nadal LAB-A2 i ta sama liczba wierszy.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Po pierwszym sukcesie bazą dla następnych oczekiwań jest już nowa wartość. Błędne wejście nie cofa poprzedniej poprawnej zmiany.
+Po sukcesie punkt odniesienia do następnej próby już się zmienił.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-| Próba | Ekran | Stan własnego wiersza |
-| --- | --- | --- |
-| Wolne `LAB-A2` | „Zapisano zmianę” po przekierowaniu | `LAB-A2`, dotychczasowe ID |
-| `LAB A2` | „Podaj poprawne oznaczenie sali” | Nadal `LAB-A2`, to samo ID |
-| `id[]=1` | `400`, „Podaj poprawny identyfikator sali” | Nadal `LAB-A2`, to samo ID |
+Pełny kod `rozszerzenia/edytuj.php`:
 
-Liczba wszystkich wierszy jest stała.
-W pierwszej próbie SQL zmienia jeden istniejący wiersz, w pozostałych dwóch walidacja zatrzymuje zapis.
-Stan sprawdź przez `SELECT id_sali, numer_sali FROM sale ORDER BY id_sali;` w phpMyAdmin.
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+
+function pobierzNumerSali($db, $id)
+{
+    $stmt = mysqli_prepare($db, "SELECT numer_sali FROM sale WHERE id_sali = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $numer);
+    $wynik = null;
+    if (mysqli_stmt_fetch($stmt) === true) {
+        $wynik = $numer;
+    }
+    mysqli_stmt_close($stmt);
+    return $wynik;
+}
+
+$czyZapis = $_SERVER["REQUEST_METHOD"] === "POST";
+$wejscie = INPUT_GET;
+if ($czyZapis) {
+    $wejscie = INPUT_POST;
+}
+$id = filter_input($wejscie, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+if ($id === false || $id === null) {
+    http_response_code(400);
+    exit("Podaj poprawny identyfikator sali.");
+}
+if ($czyZapis) {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+}
+$komunikat = "";
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $zapisanyNumer = pobierzNumerSali($db, $id);
+    if ($zapisanyNumer === null) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    $numer = $zapisanyNumer;
+} catch (mysqli_sql_exception $blad) {
+    http_response_code(500);
+    exit("Nie udało się odczytać sali.");
+}
+if ($czyZapis) {
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } elseif ($numer === $zapisanyNumer) {
+        header("Location: edytuj.php?id=" . $id . "&wynik=bez-zmian", true, 303);
+        exit;
+    } else {
+        try {
+            $stmt = mysqli_prepare($db, "UPDATE sale SET numer_sali = ? WHERE id_sali = ?");
+            mysqli_stmt_bind_param($stmt, "si", $numer, $id);
+            mysqli_stmt_execute($stmt);
+            header("Location: edytuj.php?id=" . $id . "&wynik=zapisano", true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Inna sala ma już takie oznaczenie.";
+            } else {
+                $komunikat = "Nie udało się zmienić sali.";
+            }
+        }
+    }
+} else {
+    if (($_GET["wynik"] ?? "") === "zapisano") {
+        $komunikat = "Zapisano zmianę. Poniżej jest aktualna wartość z bazy.";
+    } elseif (($_GET["wynik"] ?? "") === "bez-zmian") {
+        $komunikat = "Przesłano bez zmian.";
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Edytuj salę</title></head>
+<body>
+<h1>Edytuj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="edytuj.php" method="post">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Zapisz zmiany</button>
+</form>
+</body>
+</html>
+```
+
+Walidacja nie wycofuje poprzedniego, poprawnego żądania.
+Wszystkie oczekiwania odnoszą się do jednego rzeczywistego ID.
 
 </details>
-
-Zapisz własnym zdaniem, dlaczego zmiana napisu z drzwi nie powinna zmieniać ID sali.

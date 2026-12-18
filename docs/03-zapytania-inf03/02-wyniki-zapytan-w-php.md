@@ -16,6 +16,8 @@ Użyjemy bazy `Islandia`, XAMPP i VS Code. Nie zmieniamy bazy ani jej danych.
 
 Potrzebujesz czterech zapytań z [materiału „Cztery zapytania SQL” w ścieżce SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}). Jeśli nie pamiętasz składni funkcji, otwórz [ściągę INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}).
 
+<a id="3-ćwiczenia---zamieniaj-tylko-zapytanie"></a>
+
 ## 1. Co już znamy?
 
 ```text
@@ -69,20 +71,11 @@ C:\xampp\php\php.exe zapytania_inf03.php
 
 Zapytanie nie zawiera `ORDER BY`, więc `Strokkur` nie musi być pierwszy. Sprawdzaj zawartość wyniku, a nie pozycję rekordu.
 
-## 3. Ćwiczenia - zamieniaj tylko zapytanie
+## Pokaz odczytu, nie osobny zestaw podmian SQL
 
-1. Wstaw do `$zapytanie` SQL z zadania 2 materiału „Cztery zapytania SQL”. Uruchom program. Sprawdź, czy wynik zawiera `Strokkur` i `gorące źródło`.
-2. Wstaw SQL z zadania 3 i uruchom program. Sprawdź, czy pobrano 4 wodospady z Islandii.
-3. Wstaw SQL z zadania 4 i uruchom program. Sprawdź, czy wynik ma 8 grup. Porównaj liczby obiektów z wynikiem w phpMyAdmin.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - gdzie zmienić program?</summary>
-
-Nie zmieniaj `mysqli_connect()`, `mysqli_query()`, `mysqli_fetch_all()` ani `print_r()`. Zmień tylko tekst SQL przypisany do zmiennej `$zapytanie`.
-
-Jeżeli w SQL używasz apostrofów, możesz zachować podwójne cudzysłowy wokół całego zapytania PHP.
-
-</details>
+Zmiana samego zapytania nie jest tutaj dodatkowym zadaniem PHP.
+Do pokazu użyj gotowego polecenia SELECT idTurysta,nick,punkty FROM turysci ORDER BY idTurysta.
+Pełny program powyżej pokazuje odebranie wyniku; samodzielną ocenę braku danych i błędu wykonasz poniżej.
 
 ## 4. Wynik w przeglądarce (opcjonalnie)
 
@@ -110,3 +103,15 @@ Ten sposób służy do sprawdzenia pobranych danych. Nie tworzy jeszcze element�
 - Czy rozumiesz, że `mysqli_fetch_all(..., MYSQLI_ASSOC)` zamienia wynik SQL w tablicę rekordów PHP?
 
 Nie przechodzimy jeszcze do formularzy, `GET` ani generowania zdjęć. Do tych elementów wrócimy na dalszych zajęciach.
+
+## Pierwsza samodzielna próba
+
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
+
+## Zastosuj w innym przypadku
+
+[Wykonaj zadanie zastosowania]({{ '/05-php-i-html/01c-php-tabela-z-bazy.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

@@ -5,6 +5,8 @@ title: "Od zadania do programu - plan pracy"
 <a id="9-ten-plan-przyda-się-też-później"></a>
 <a id="od-zadania-do-programu---jak-zaplanować-rozwiązanie-inf03"></a>
 
+<a id="ćwiczenie-najpierw-plan-potem-kilka-skryptów"></a>
+
 # Od zadania do programu - plan pracy
 
 Masz już odczyt, parametry, formularze i zapis.
@@ -40,24 +42,47 @@ Nie zmieniaj tych pięciu rzeczy naraz.
 <a id="pytanie-4---nazwa-jest-zdjęcia-nie-ma"></a>
 <a id="czy-wiem-od-czego-zacząć"></a>
 
-## Ćwiczenie. Najpierw plan, potem kilka skryptów
 
-Wejście: galeria z GET i karta obiektu oraz dwie niezależne listy na obu stronach.
-Przed następną lekcją zapisz pliki, wejścia, miejsca wyników i test dla każdej części.
-Zaliczenie: plan obejmuje także pierwsze wejście i zły identyfikator.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Zastosowanie - zaplanuj nową witrynę
+
+Przygotujesz podział odpowiedzialności przed pisaniem, potrzebny w nieznanym zadaniu egzaminacyjnym.
+Zacznij od `plan.html` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/plan.html`.
+Najpierw planujesz działanie nowych części witryny, żeby nie układać kodu metodą prób przypadkowych.
+Masz gotowy plan.html: szkic dwóch plików, katalog.php i koszt.php, oraz pola liczba i wariant w formularzu.
+Katalog ma pokazać wszystkie oferty z tablicy, a koszt.php ma po POST sprawdzić pola, obliczyć koszt i wpisać go do gotowej sekcji wynik.
+Bez wysłania formularza ta sekcja pozostaje pusta; błędna liczba ma dać komunikat bez kosztu.
+Zapisz dla każdego pliku wejście, czynność PHP, miejsce wyniku i dwa testy, następnie wybierz kolejność uruchamiania.
+Zaliczenie: plan oddziela pokazanie katalogu od obsługi żądania i obejmuje GET, poprawny POST oraz odrzucony POST.
+
+Zaliczenie: tabela planu zawiera oba pliki, nazwy pól, właściwą sekcję i oczekiwane wyniki 40 oraz błąd dla 0.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Oddziel części bezwarunkowe od karty zależnej od id.
+Oddziel źródła danych od momentu uruchomienia skryptu.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Galeria: brak formularza, trzy niezależne odczyty, listy i obrazy.
-Karta: id z GET, walidacja, odczyt z parametrem, dwie listy i wybrany obiekt przechowywany osobno.
-Testy: 9 obrazów, 4 i 2 nazwy na obu stronach, kliknięcie id 46, wejścia bez id, abc i 999.
+| Plik | Wejście i wynik | Próby |
+| --- | --- | --- |
+| katalog.php | Tablica ofert, każdy wpis w gotowym miejscu listy | Wszystkie wpisy, potem zmieniona cena jednego wpisu |
+| koszt.php | POST: liczba i wariant; walidacja, obliczenie, sekcja wynik | 2 zwykłe po 20 zł dają 40; liczba 0 daje błąd |
+
+Najpierw uruchom katalog, potem puste GET kalkulatora, potem poprawny POST i walidację.
+Przy braku wyniku sprawdzaj kolejno żądanie, warunek i sekcję, zamiast zmieniać wszystkie naraz.
+Plan dobiera test do zachowania, nie tylko do nazwy pliku.
 
 </details>

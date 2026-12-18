@@ -13,6 +13,8 @@ Dostajesz kompletne formularze i układ strony.
 Nie pisz HTML od początku i nie zmieniaj wyglądu.
 Pracujesz nad odczytem, walidacją i umieszczeniem wyniku.
 
+<a id="ćwiczenie-2-ustal-granice"></a>
+
 ## Najpierw zobacz, co wysyła formularz
 
 Włącz Apache w XAMPP.
@@ -151,87 +153,143 @@ Dla `12` otrzymasz liczbę `12`, dla `4abc` lub `41` wartość `false`, a przy b
 Sprawdzaj `=== false` oraz `=== null`, żeby nie mieszać błędu z wartością liczbową.
 Do odtworzenia pola po błędzie zachowaj także pierwotny napis z `$_POST`.
 
-## Ćwiczenie 1. Pole znika po wysłaniu
 
-Masz formularz z `id="numer_sali" name="sala"` oraz odbiornik czytający `$_POST["numer_sali"] ?? ""`.
-Celem jest naprawa przesyłania danych, bez zmieniania walidacji.
-W kopii `pierwszy-formularz.html` odtwórz błąd, potem popraw jeden atrybut i wyślij `205` do dotychczasowego `odbierz.php`.
-Zaliczenie: zapisujesz przyczynę błędu, poprawioną linię i widzisz `Odebrano: 205`.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+<a id="ćwiczenie-1-pole-znika-po-wysłaniu"></a>
+
+## Pierwsza próba - pole nie dociera do programu
+
+Rozpoznasz przerwaną drogę pola formularza, żeby nie zmieniać walidacji, która jeszcze nie dostała wartości.
+Zacznij od `post1-formularz.html` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/post1-formularz.html`.
+Otwórz gotowy post1-formularz.html; wysyła POST do post1.php.
+Napraw wyłącznie odczyt PHP, aby odebrać numer_sali z istniejącego formularza.
+Wyślij 205 i 32A: zobacz odpowiednio Odebrano: 205 oraz Odebrano: 32A.
+W karcie Sieć wykaż, że pole dochodziło do serwera także przed poprawką.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Który atrybut jest kluczem w danych żądania, a który łączy pole z etykietą?
+Porównaj klucz w danych żądania z kluczem czytanym przez PHP.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-```html
-<input id="numer_sali" name="numer_sali">
+Pełny kod `post1.php`:
+
+```php
+<?php
+header("Content-Type: text/html; charset=UTF-8");
+$pole = $_POST["numer_sali"] ?? "";
+if (!is_string($pole)) {
+    exit("Oczekiwano jednego napisu.");
+}
+echo "Odebrano: " . htmlspecialchars($pole, ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 ```
 
-PHP nie znajduje klucza `numer_sali`, jeśli formularz wysyła klucz `sala`.
-Poprawiamy `name`; samo `id` nie decyduje o nazwie przesłanej wartości.
+PHP czyta numer_sali, które faktycznie wysyła gotowy formularz.
+Samo id kontrolki nie decyduje o nazwie pola.
 
 </details>
 
-## Ćwiczenie 2. Ustal granice
+## Zastosowanie - sprawdzaj obie strony granicy
 
-Celem jest sprawdzenie reguły oznaczenia, nie samego przykładu `32A`.
-Zapisz własnymi słowami dopuszczalne dane, a następnie przypisz „przyjmij” lub „odrzuć” do: `A`, `ABCDEFGHIJ`, `ABCDEFGHIJK`, `32 A`, `Ż1` i pustego napisu.
-Przewiduj wynik **po `trim()`**.
-Sprawdź przypadki w `formularz.php`; dla długości ponad limit i pustej wartości chwilowo usuń `maxlength` oraz `required` w narzędziach przeglądarki.
-Zaliczenie: masz sześć wyników zgodnych z regułą, w tym obie strony granicy długości.
+Dobierzesz przypadki graniczne walidacji, żeby poprawne 32A nie było jedynym dowodem działania reguły.
+Zacznij od `post2.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/post2.php`.
+Gotowy post2.php nie ogranicza wpisu po stronie przeglądarki; sprawdzasz PHP, nie required.
+Przed wysłaniem przewidź akceptację A, ABCDEFGHIJ, ABCDEFGHIJK, 32 A, Ż1 i pustej wartości.
+Pierwsze dwa wpisy przechodzą, pozostałe nie.
+Dodaj własny test 10 znaków z łącznikiem oraz taki sam napis wydłużony do 11; wyjaśnij różnicę.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Sprawdź osobno długość i zbiór znaków. Jedna poprawna cecha nie wystarcza.
+Rozpatrz długość i dozwolone znaki niezależnie.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-| Dane po `trim()` | Wynik |
-| --- | --- |
-| `A` | Przyjmij: jeden dozwolony znak. |
-| `ABCDEFGHIJ` | Przyjmij: dokładnie 10 znaków. |
-| `ABCDEFGHIJK` | Odrzuć: 11 znaków. |
-| `32 A` | Odrzuć: spacja w środku. |
-| `Ż1` | Odrzuć: znak spoza umówionego zestawu. |
-| Pusty napis | Odrzuć: mniej niż jeden znak. |
+Pełny kod `post2.php`:
 
-Reguła dopuszcza 1-10 znaków z podanego zestawu, a nie każdy krótki napis.
+```php
+<?php
+header("Content-Type: text/html; charset=UTF-8");
+$numer = "";
+$komunikat = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $pole = $_POST["numer_sali"] ?? "";
+    if (!is_string($pole)) {
+        $komunikat = "Oczekiwano jednego napisu.";
+    } else {
+        $numer = trim($pole);
+        if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) === 1) {
+            $komunikat = "Sprawdzony numer: " . $numer;
+        } else {
+            $komunikat = "Wpisz od 1 do 10 liter A-Z, cyfr lub łączników.";
+        }
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Sprawdź salę</title></head>
+<body>
+<h1>Sprawdź salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="post2.php" method="post">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali"
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Sprawdź</button>
+</form>
+</body>
+</html>
+```
+
+Walidacja po trim wymaga 1-10 znaków z podanego zestawu.
+Przejście jednego przykładu nie sprawdza górnej granicy ani błędnego znaku.
 
 </details>
 
-## Zadanie. Popraw jedno pole bez utraty drugiego
+<a id="zadanie-popraw-jedno-pole-bez-utraty-drugiego"></a>
 
-Dyżurny pomylił liczbę miejsc, ale numer sali wpisał dobrze.
-Pobierz [gotowy formularz miejsc]({{ '/12-php-inf03/pliki/miejsca.zip' | relative_url }}).
-Rozpakuj go do `C:\xampp\htdocs\zs5-php` i uzupełnij PHP w `miejsca.php`; oba pola i układ są gotowe.
-Numer sprawdzaj według poznanej reguły, liczbę miejsc jako liczbę całkowitą 1-40.
-Nie dodawaj kolumny do bazy; ta strona niczego nie zapisuje.
-Po błędzie pokaż przy danym polu, co poprawić, oraz odtwórz oba wpisane napisy bezpiecznie w HTML.
-Przy obu poprawnych polach pokaż potwierdzenie z numerem i liczbą miejsc.
-Otwórz `http://localhost/zs5-php/miejsca.php`.
-Zaliczenie: po `32A` i `4abc` numer pozostaje `32A`, komunikat dotyczy miejsc, a po poprawce na `12` pojawia się potwierdzenie.
-Sprawdź także błędny numer z poprawną liczbą oraz granice `1`, `40`, `0`, `41`.
+## Zastosowanie - popraw jedno pole bez utraty drugiego
+
+Zachowasz wpis użytkownika po błędzie drugiego pola, żeby poprawka nie wymagała ponownego wypełnienia formularza.
+Zacznij od `post3.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/post3.php`.
+Gotowy post3.php ma oba pola i miejsca komunikatów.
+Napraw PHP tak, aby błąd miejsc nie usuwał numeru sali, a każdy komunikat dotyczył właściwego pola.
+Dla 32A i 4abc zachowaj oba napisy, pokaż tylko błąd miejsc.
+Po zmianie na 12: Sala 32A: 12 miejsc.
+Dla 32 A i 12 zachowaj 12 oraz pokaż tylko błąd numeru.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Przygotuj dwie zmienne na komunikaty. Wartość pola i wynik jego walidacji nie muszą być tą samą zmienną.
+Sprawdź, skąd widok bierze odtwarzane wartości, niezależnie od wyniku walidacji.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-**Plik `miejsca.php` (pełny kod):**
+Pełny kod `post3.php`:
 
 ```php
 <?php
@@ -270,7 +328,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 <body>
 <h1>Miejsca w sali</h1>
 <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
-<form action="miejsca.php" method="post">
+<form action="post3.php" method="post">
     <label for="numer_sali">Numer sali</label>
     <input id="numer_sali" name="numer_sali" maxlength="10" required
            value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
@@ -285,12 +343,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </html>
 ```
 
-Dla `32A` i `4abc` pojawia się tylko błąd miejsc; żadne pole nie znika.
-Po poprawce dostajesz `Sala 32A: 12 miejsc.`.
-Wartości `1` i `40` przechodzą, `0` i `41` nie przechodzą.
-Osobne komunikaty pozwalają poprawić dokładnie to, co jest błędne.
+Pierwotne napisy pozostają w zmiennych formularza.
+Ocena poprawności steruje komunikatem, nie kasowaniem drugiego pola.
 
 </details>
-
-Zapisz jedną różnicę między walidacją a bezpiecznym wyświetlaniem.
-W następnej lekcji połączysz kilka pól i wybór z listy z obliczeniem, nadal bez bazy.

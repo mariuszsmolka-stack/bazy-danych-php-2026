@@ -4,55 +4,52 @@ title: "Sprawdzian autorski - odczyt i obliczenie"
 
 # Sprawdzian autorski - odczyt i obliczenie
 
-To autorski sprawdzian PHP, nie arkusz CKE.
-Recepcja chce zobaczyć, ile punktów brakuje każdemu turyście do progu 20, oraz osobno nazwę polecanego obiektu.
-Korzystasz z niezmienionej bazy `Islandia`; niczego nie zapisujesz.
-[Pobierz gotowy szkielet]({{ '/12-php-inf03/pliki/sprawdzian-odczyt.zip' | relative_url }}).
-Rozpakuj go do `C:\xampp\htdocs\sprawdzian-odczyt`.
-Nie zmieniaj przygotowanego wyglądu.
-Otwieraj `http://localhost/sprawdzian-odczyt/raport.php`.
 
-## Dane i gotowe polecenia
+<a id="dane-i-gotowe-polecenia"></a>
+<a id="kryteria-przed-otwarciem-rozwiązania"></a>
+<a id="raportphp"></a>
 
-```sql
-SELECT idTurysta, nick, punkty FROM turysci ORDER BY idTurysta
-```
+## Pliki do samodzielnej pracy
 
-```sql
-SELECT idObiekt,nazwa FROM obiekty WHERE idObiekt=46
-```
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
 
-Napisz funkcję `doProgu`, która dla 20 lub więcej zwraca 0, a poniżej 20 różnicę do 20.
-W pętli pokaż 13 turystów w przygotowanej tabeli, z obliczeniem dla każdego.
-W aside pokaż nazwę z drugiego wyniku.
-Nie odejmuj punktów w SQL i nie wpisuj nazwy obiektu na stałe.
+## Sprawdzian autorski - rozliczenie i podsumowanie
 
-## Kryteria przed otwarciem rozwiązania
+Połączysz obliczenie dla pojedynczej osoby z podsumowaniem całej grupy, potrzebnym w raporcie z wielu wierszy.
+Zacznij od `sprawdzian-a.php` z paczki warsztatu, na kopii `Islandia`.
+Otwórz `http://localhost/warsztat-php/sprawdzian-a.php`.
+To zadanie autorskie, nie arkusz CKE.
+Biuro pobiera 5 zł za każdy punkt brakujący do 20; dla 20 lub więcej dopłata wynosi 0.
+Masz gotowy odczyt turystów, niezależny odczyt polecanego obiektu, tabelę i sekcję podsumowanie.
+Sam zaplanuj kolejność wykonania, napisz funkcję dopłaty i pokaż dla każdej osoby kwotę oraz łączną kwotę i liczbę płacących.
+Nie zmieniaj zapytań i nie dopisuj SUM w SQL.
+Zaliczenie wymaga wszystkich punktów:
 
-- [ ] Połączenie i oba odczyty mają obsługę błędu, a połączenie zostaje zamknięte.
-- [ ] Tabela ma 13 wierszy, trzy komórki na osobę, dane bez pomieszania rekordów.
-- [ ] Funkcja daje dla 19, 20, 21 odpowiednio 1, 0, 0.
-- [ ] Ania: 7 i brakujące 13; Monika: 4 i brakujące 16; Ela: 51 i brakujące 0.
-- [ ] Aside pokazuje Strokkur z drugiego wyniku, nie nick ostatniego turysty.
-- [ ] Zmiana kolejności wyników nie wpływa na obliczenie osoby.
-- [ ] Tekst z bazy jest przygotowany do HTML; błędny odczyt nie jest opisany jako pusta lista.
+- [ ] 13 wierszy tabeli; Monika ma dopłatę 80, Ania 65, Ela 0.
+- [ ] Dla 19, 20, 21 punktów funkcja daje 5, 0, 0.
+- [ ] Podsumowanie: 6 płacących, razem 350 zł, nie kwota ostatniej osoby.
+- [ ] Aside polecany pokazuje Strokkur z drugiego wyniku.
+- [ ] Odczyty mają kontrolę błędów; dane są bezpiecznie wyświetlone.
+- [ ] Połączenie zostaje zamknięte, a niezmienny import pozostaje bez zmian.
 
-Wejście: świeży import i dwa gotowe polecenia.
-Oczekiwany efekt: raport w sekcji raport, polecany obiekt w aside polecany.
-Zaliczenie wymaga wszystkich powyższych punktów; wygląd nie jest oceniany.
-Zapisz w notatce jedną przyczynę, dla której wynik pobierasz do dwóch różnych zmiennych.
+Zapisz, który test wykrywa niepoprawne zerowanie sumy wewnątrz pętli.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Uruchom samą funkcję na trzech granicznych liczbach, potem tabelę, na końcu drugi wynik.
+Najpierw sprawdź funkcję na granicy, potem pojedynczy wiersz, na końcu sumę całej grupy.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-### raport.php
+Pełny kod `sprawdzian-a.php`:
 
 ```php
 <?php
@@ -67,33 +64,37 @@ if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
 function h($tekst) {
     return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-function doProgu($punkty) {
+function doplata($punkty) {
     if ($punkty >= 20) { return 0; }
-    return 20 - $punkty;
+    return (20 - $punkty) * 5;
 }
 $turysci = mysqli_query($polaczenie, "SELECT idTurysta, nick, punkty FROM turysci ORDER BY idTurysta");
 if ($turysci === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
 $obiekty = mysqli_query($polaczenie, "SELECT idObiekt,nazwa FROM obiekty WHERE idObiekt=46");
 if ($obiekty === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
 $obiekt = mysqli_fetch_array($obiekty, MYSQLI_ASSOC);
+$suma = 0;
+$platneOsoby = 0;
 ?>
 <!doctype html>
 <html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Autorski sprawdzian - raport punktów</title><link rel="stylesheet" href="styl.css"></head>
 <body><h1>Autorski sprawdzian - raport punktów</h1>
-<section id="raport"><table><thead><tr><th>Turysta</th><th>Punkty</th><th>Brakuje do 20</th></tr></thead><tbody><?php
+<section id="raport"><table><thead><tr><th>Turysta</th><th>Punkty</th><th>Dopłata</th></tr></thead><tbody><?php
 while ($turysta = mysqli_fetch_array($turysci, MYSQLI_ASSOC)) {
-    echo "<tr><td>" . h($turysta["nick"]) . "</td><td>" . (int)$turysta["punkty"] . "</td><td>" . doProgu((int)$turysta["punkty"]) . "</td></tr>";
+    $kwota = doplata((int)$turysta["punkty"]);
+    $suma += $kwota;
+    if ($kwota > 0) { $platneOsoby++; }
+    echo "<tr><td>" . h($turysta["nick"]) . "</td><td>" . (int)$turysta["punkty"] . "</td><td>" . doplata((int)$turysta["punkty"]) . "</td></tr>";
 }
 ?></tbody></table></section><aside id="polecany"><?php
 if ($obiekt === null) { echo "Brak polecanego obiektu."; }
 else { echo "Polecany obiekt: " . h($obiekt["nazwa"]); }
 mysqli_close($polaczenie);
-?></aside>
+?></aside><section id="podsumowanie">Osoby z dopłatą: <?= $platneOsoby ?>, razem: <?= $suma ?> zł</section>
 </body></html>
 ```
 
-Wyniki kontrolne: Ania 13, Monika 16, Ela 0; aside Strokkur.
+Suma i licznik są inicjowane przed pętlą.
+Każda osoba wnosi do nich swój wynik, więc ostatni rekord nie zastępuje całej grupy.
 
 </details>
-
-**Typowe błędy:** ujemna wartość dla Eli, wynik obiektu nadpisany pętlą turystów, funkcja obliczona tylko raz po pętli.

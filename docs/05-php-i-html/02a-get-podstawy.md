@@ -45,24 +45,60 @@ if (!is_string($jezyk) || !in_array($jezyk, ["pl", "en"], true)) { exit("Nieznan
 <a id="ćwiczenie-2---zmień-nazwę-parametru"></a>
 <a id="6-zapamiętaj"></a>
 
-## Ćwiczenie. Brak pola a pusta wartość
 
-Wejście: kolejno brak parametrów, `?jezyk=`, `?jezyk=en`, `?jezyk[]=pl`.
-Przewidź wynik przed otwarciem adresów.
-Zaliczenie: rozróżniasz domyślną wartość od błędnej przesłanej wartości.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+<a id="ćwiczenie-brak-pola-a-pusta-wartość"></a>
+
+## Pierwsza próba - brak pola nie oznacza pustego pola
+
+Oddzielisz wartość domyślną od przesłanego błędu, żeby strona nie akceptowała dowolnego parametru.
+Zacznij od `q1.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/q1.php`.
+Przewidź wynik czterech wejść do gotowego programu, zanim je otworzysz.
+Uzasadnij, w którym przypadku użyta jest wartość domyślna.
+Bez parametru: pl; przy ?jezyk=en: en.
+Dla ?jezyk= i ?jezyk[]=pl: Nieznany język.
+Wyjaśnij, dlaczego pusty napis nie otrzymuje automatycznie wartości pl.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-`??` nie zamienia pustego napisu na pl.
+Oddziel brak klucza od istniejącego klucza z błędną wartością.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Bez parametru otrzymasz `pl`.
-Dla pustej wartości i tablicy komunikat `Nieznany język.`.
-Dla `en` otrzymasz `en`; wartość należy do dozwolonego zestawu.
+Pełny kod `q1.php`:
+
+```php
+<?php
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+$jezyk = $_GET["jezyk"] ?? "pl";
+if (!is_string($jezyk) || !in_array($jezyk, ["pl", "en"], true)) { exit("Nieznany język."); }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><?php echo "Wybrany język: " . h($jezyk); ?></section>
+</body></html>
+```
+
+Operator ?? reaguje na brak pola, nie na pusty napis.
+Lista dozwolonych wartości odrzuca puste wejście i tablicę.
 
 </details>
+
+Po pierwszej próbie przejdź do [karty rekordu]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}).
+Zastosujesz kontrolę adresu w innym przypadku: poprawna liczba może przejść walidację, a mimo to nie wskazywać obiektu.

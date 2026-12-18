@@ -16,6 +16,10 @@ Teraz połączysz te umiejętności. Z tabeli `obiekty` pokażesz na stronie dzi
 
 **SELECT wybiera rekordy => PHP pobiera je kolejno => pętla tworzy akapity HTML => przeglądarka pokazuje nazwy.**
 
+<a id="spróbuj-sam"></a>
+<a id="ćwiczenie-1---dziewięć-akapitów"></a>
+<a id="ćwiczenie-2---cztery-wodospady"></a>
+
 ## Najpierw zobacz wynik w phpMyAdmin
 
 Uruchom MariaDB w XAMPP. W phpMyAdmin otwórz bazę `Islandia` i wykonaj zapytanie:
@@ -105,47 +109,17 @@ Na stronie powinno być dziewięć nazw. Pierwsza to **Strokkur**, ostatnia to *
 
 Jeśli `SELECT` wybierze mniej rekordów, strona pokaże mniej akapitów. Nie trzeba zmieniać pętli. Jeśli strona nie pokazuje nazw, najpierw sprawdź wynik zapytania w phpMyAdmin, a potem komunikat programu.
 
-## Spróbuj sam
+## Przejdź do samodzielnej pracy
 
-### Ćwiczenie 1 - dziewięć akapitów
 
-Przed uruchomieniem programu przewidź liczbę akapitów. Sprawdź pierwszą i ostatnią nazwę. Wyjaśnij, dlaczego powstało właśnie tyle akapitów.
+## Pierwsza samodzielna próba
 
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
 
-Policz rekordy wyniku zapytania. Każdy przebieg pętli tworzy jeden akapit.
+## Zastosuj w innym przypadku
 
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-Powstaje 9 akapitów. Pierwszy zawiera Strokkur, a ostatni Dettifoss. Zapytanie zwraca 9 rekordów. Pętla wykonuje się raz dla każdego z nich.
-
-</details>
-
-### Ćwiczenie 2 - cztery wodospady
-
-W zapytaniu wewnątrz programu dodaj warunek wyboru wodospadów Islandii. W bazie kursowej wodospady mają `idRodzaj = 10`. Przewidź liczbę nazw, a potem sprawdź zapytanie w phpMyAdmin i stronę. Nie zmieniaj pętli PHP.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Połącz warunek państwa z warunkiem rodzaju za pomocą `AND`. Pozostaw `ORDER BY idObiekt`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-Zmień tylko przypisanie do zmiennej `$zapytanie`:
-
-```php
-$zapytanie = "SELECT nazwa FROM obiekty
-WHERE panstwo = 'Islandia' AND idRodzaj = 10 ORDER BY idObiekt;";
-```
-
-Wynik to 4 nazwy: Skogafoss, Seljalandsfoss, Godafoss i Dettifoss. Pętla utworzy 4 akapity, bo zapytanie zwraca 4 rekordy.
-
-</details>
+[Wykonaj zadanie zastosowania]({{ '/07-projekt-inf03/10c-galeria-w-petli.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

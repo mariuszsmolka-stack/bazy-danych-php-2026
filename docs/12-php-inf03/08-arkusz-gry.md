@@ -41,6 +41,8 @@ Nie przerabiamy importu, żeby uzyskać obrazek z dokumentu.
 | Formularz w stopce | POST akcja=opis i id | Odczyt parametryzowany, nagłówek i krótki opis | Dla 6 Mag, 357 punktów, 150 zł; opis 100 znaków |
 | Formularz dodawania | POST akcja=dodaj i 4 pola | Walidacja, parametry zapisu, punkty zawsze 0 | Nowy wiersz ma przesłane pola i punkty 0 |
 
+<a id="przenieś-mechanizm"></a>
+
 ## Dostajesz polecenia
 
 ```sql
@@ -208,24 +210,145 @@ Sprawdzaj każde zachowanie osobno, nie sam brak błędów składni.
 Przekierowanie i parametryzacja to dodatkowe dobre praktyki w rozwiązaniu.
 W naszym układzie `akcja=opis` jest wysyłana tylko z formularza opisu, a `akcja=dodaj` z formularza dodania.
 
-## Przenieś mechanizm
 
-Wejście: wyszukaj po ID grę dopisaną w kroku 4, następnie wyszukaj Mag.
-Zaliczenie: oba opisy poprawne, liczba wierszy nie rośnie przy wyszukiwaniu.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Autorskie zastosowanie po arkuszu
+
+Dopasujesz wartości do gotowych parametrów zapisu, aby dodatkowe pole żądania nie zmieniało danych kontrolowanych przez serwer.
+Zacznij od `arkusz-gry/gry.php` z paczki warsztatu, na kopii `gry`.
+Otwórz `http://localhost/warsztat-php/arkusz-gry/gry.php`.
+To autorska próba po wymaganiach arkusza.
+Gotowy INSERT nadaje punkty 0; użytkownik podaje cenę osobno.
+Napraw PHP wiążące parametry tak, aby wysłane dodatkowo punkty nie zastępowały ceny; SQL pozostaje bez zmian.
+Z formularza proba-punkty.html wyślij nową grę z ceną 0 i punkty=999.
+W nowym wierszu zarówno cena, jak i punkty mają wynosić 0.
+Kontrolnie cena 12 ma zostać zapisana jako 12, punkty wciąż 0.
 
 <details markdown="1" class="lesson-hint">
-<summary>Podpowiedź do przeniesienia</summary>
+<summary>Podpowiedź</summary>
 
-Odczytaj nowe ID z potwierdzenia lub tabeli; nie zakładaj, że zawsze wynosi 9.
+Porównaj kolejność czterech miejsc w INSERT z czterema przekazanymi wartościami.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Rozwiązanie testu przeniesienia</summary>
+<summary>Rozwiązanie</summary>
 
-Wpisz prawdziwe ID nowej gry w formularzu stopki.
-Zobaczysz Próba, 0 punktów, 0 zł i opis Test.
-Potem ID 6 pokaże Mag.
-Oba POST mają akcję opis, więc nie dochodzi do INSERT.
+Pełny kod `arkusz-gry/gry.php`:
+
+```php
+<?php
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+mysqli_report(MYSQLI_REPORT_OFF);
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "gry");
+if (!$polaczenie) { exit("Błąd połączenia."); }
+if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
+    mysqli_close($polaczenie);
+    exit("Błąd kodowania.");
+}
+$komunikat = "";
+$szczegoly = null;
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $akcja = $_POST["akcja"] ?? "";
+    if ($akcja === "opis") {
+        $id = filter_input(INPUT_POST, "id", FILTER_VALIDATE_INT);
+        if ($id === false || $id === null || $id <= 0) { $komunikat = "Podaj dodatnie ID gry."; }
+        else {
+$polecenie = mysqli_prepare($polaczenie, "SELECT nazwa,LEFT(opis,100) AS opis,punkty,cena FROM gry WHERE id=?");
+if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania."); }
+if (!mysqli_stmt_bind_param($polecenie, "i", $id) || !mysqli_stmt_execute($polecenie)) {
+    mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wykonania.");
+}
+$wynik = mysqli_stmt_get_result($polecenie);
+if ($wynik === false) { mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wyniku."); }
+mysqli_stmt_close($polecenie);
+            $szczegoly = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
+            if ($szczegoly === null) { $komunikat = "Nie znaleziono gry."; }
+        }
+    } elseif ($akcja === "dodaj") {
+        $pola = [];
+        foreach (["nazwa","opis","cena","zdjecie"] as $klucz) {
+            $wartosc = $_POST[$klucz] ?? "";
+            $pola[$klucz] = is_string($wartosc) ? trim($wartosc) : "";
+        }
+        $nazwa = $pola["nazwa"]; $opis = $pola["opis"]; $zdjecie = $pola["zdjecie"];
+        $cena = filter_var($pola["cena"], FILTER_VALIDATE_FLOAT);
+        if ($nazwa === "" || mb_strlen($nazwa,"UTF-8") > 20 || $opis === "" ||
+            $pola["cena"] === "" || $cena === false || !is_finite($cena) || $cena < 0 || $cena > 1000000 ||
+            strlen($zdjecie) > 50 || preg_match('/\A[A-Za-z0-9_-]+\.jpg\z/', $zdjecie) !== 1 || !is_file(__DIR__ . "/" . $zdjecie)) {
+            $komunikat = "Popraw cztery pola gry; zdjęcie musi istnieć obok programu.";
+        } else {
+            $polecenie = mysqli_prepare($polaczenie, "INSERT INTO gry(nazwa,opis,punkty,cena,zdjecie) VALUES(?,?,0,?,?)");
+            if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania zapisu."); }
+            if (!mysqli_stmt_bind_param($polecenie,"ssds",$nazwa,$opis,$cena,$zdjecie) || !mysqli_stmt_execute($polecenie)) {
+                mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd zapisu.");
+            }
+            $noweId = mysqli_insert_id($polaczenie);
+            mysqli_stmt_close($polecenie); mysqli_close($polaczenie);
+            header("Location: gry.php?dodano=" . $noweId, true, 303); exit;
+        }
+    } else { $komunikat = "Nieznana operacja."; }
+} else {
+    $id = filter_input(INPUT_GET, "dodano", FILTER_VALIDATE_INT);
+    if ($id !== false && $id !== null && $id > 0) {
+$polecenie = mysqli_prepare($polaczenie, "SELECT nazwa,punkty FROM gry WHERE id=?");
+if (!$polecenie) { mysqli_close($polaczenie); exit("Błąd przygotowania."); }
+if (!mysqli_stmt_bind_param($polecenie, "i", $id) || !mysqli_stmt_execute($polecenie)) {
+    mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wykonania.");
+}
+$wynik = mysqli_stmt_get_result($polecenie);
+if ($wynik === false) { mysqli_stmt_close($polecenie); mysqli_close($polaczenie); exit("Błąd wyniku."); }
+mysqli_stmt_close($polecenie);
+        $potwierdzenie = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
+        $komunikat = $potwierdzenie === null ? "Brak rekordu potwierdzenia." : "Odczytano: " . $potwierdzenie["nazwa"] . ", punkty: " . $potwierdzenie["punkty"];
+    }
+}
+$ranking = mysqli_query($polaczenie, "SELECT nazwa,punkty FROM gry ORDER BY punkty DESC LIMIT 5");
+if ($ranking === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+$galeria = mysqli_query($polaczenie, "SELECT id,nazwa,zdjecie FROM gry");
+if ($galeria === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Ranking gier komputerowych</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Ranking gier komputerowych</h1>
+<main><aside><h2>Top 5 gier</h2><ul id="ranking"><?php
+while ($gra = mysqli_fetch_array($ranking, MYSQLI_ASSOC)) {
+    echo "<li>" . h($gra["nazwa"]) . ' <span class="punkty">' . (int)$gra["punkty"] . "</span></li>";
+}
+?></ul></aside>
+<section id="galeria"><?php
+while ($gra = mysqli_fetch_array($galeria, MYSQLI_ASSOC)) {
+    echo '<figure><img src="' . h($gra["zdjecie"]) . '" alt="' . h($gra["nazwa"]) . '" title="' . (int)$gra["id"] . '"><p>' . h($gra["nazwa"]) . '</p></figure>';
+}
+?></section>
+<aside><h2>Dodaj grę</h2><form method="post" action="gry.php">
+<input type="hidden" name="akcja" value="dodaj">
+<label>Nazwa <input name="nazwa" maxlength="20" required></label>
+<label>Opis <input name="opis" required></label>
+<label>Cena <input name="cena" type="number" min="0" max="1000000" step="0.01" required></label>
+<label>Zdjęcie <input name="zdjecie" maxlength="50" required></label><button>DODAJ</button></form></aside></main>
+<footer><form method="post" action="gry.php"><input type="hidden" name="akcja" value="opis"><label>ID gry <input name="id" type="number" min="1" required></label><button>Pokaż opis</button></form>
+<section id="szczegoly"><?php
+if ($szczegoly !== null) {
+    echo "<h2>" . h($szczegoly["nazwa"]) . ", " . (int)$szczegoly["punkty"] . " punktów, " . h($szczegoly["cena"]) . " zł</h2><p>" . h($szczegoly["opis"]) . "</p>";
+}
+?></section><p id="komunikat"><?= h($komunikat) ?></p></footer>
+<?php mysqli_close($polaczenie); ?>
+</body></html>
+```
+
+Do trzeciego parametru trafia zweryfikowana cena, a punkty pozostają stałym zerem z gotowego polecenia.
+Dodatkowe pole POST nie staje się automatycznie wartością bazy.
 
 </details>

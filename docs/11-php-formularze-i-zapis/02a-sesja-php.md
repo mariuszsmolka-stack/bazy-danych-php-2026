@@ -10,6 +10,10 @@ A co, jeśli chcesz zapamiętać liczbę odwiedzin między dwoma otwarciami stro
 Zanim wrócimy do bazy, sprawdźmy taki mały licznik.
 Znasz już zmienne, tablice oraz osobne żądania `GET` i `POST`.
 
+<a id="ćwiczenie-1-czy-liczniki-będą-wspólne"></a>
+<a id="ćwiczenie-2-druga-strona-tylko-odczytuje"></a>
+<a id="zadanie-wyzeruj-tylko-licznik"></a>
+
 ## Dwa żądania, dwie różne pamięci
 
 Zapisz `sesja.php` w `C:\xampp\htdocs\zs5-php`.
@@ -82,49 +86,75 @@ To ochrona przed wysłaniem obcego formularza w tej sesji, nazywana ochroną CSR
 Nie sprawdza, czy użytkownik ma uprawnienia do sali.
 Na razie ćwiczymy samą pamięć, bez tokenu, bazy i logowania.
 
-## Ćwiczenie 1. Czy liczniki będą wspólne?
 
-Celem jest przewidzenie stanu w dwóch sesjach.
-Zacznij z pustą sesją zwykłą i nową prywatną, bez innych otwartych prywatnych okien.
-W zwykłej karcie A otwórz `sesja.php`, odśwież raz, a następnie otwórz ten sam adres w zwykłej karcie B.
-Na koniec otwórz go raz w nowym oknie prywatnym.
-Przed próbą zapisz parę „zmienna, sesja” dla każdego z czterech żądań.
-Zaliczenie: cztery przewidywania porównane z ekranem i wyjaśnienie, skąd różnica między B a oknem prywatnym.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - karta a osobna sesja
+
+Przewidzisz, które żądania współdzielą pamięć, żeby nie uznawać nowej karty za nowego użytkownika.
+Zacznij od `rozszerzenia/sesja.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/sesja.php`.
+Zacznij z pustą sesją zwykłą i nowym kontekstem prywatnym.
+Zapisz przewidywania dla zwykłej karty, odświeżenia, drugiej zwykłej karty i pierwszej prywatnej.
+Pary zmienna/sesja to 1/1, 1/2, 1/3 i 1/1.
+Wyjaśnij różnicę między drugą kartą zwykłą a prywatną.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Karta B nie oznacza nowego zestawu ciasteczek. Nowy prywatny kontekst zaczyna oddzielnie.
+Porównaj ciasteczka kontekstów, nie same tytuły kart.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Kolejne pary to `(1, 1)`, `(1, 2)`, `(1, 3)` i `(1, 1)`.
-Karty A i B korzystają z tej samej sesji zwykłej.
-Nowa sesja prywatna nie odtwarza jej licznika.
+Pełny kod `rozszerzenia/sesja.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/plain; charset=UTF-8");
+$lokalnie = 0;
+$lokalnie++;
+$_SESSION["odczyty"] = ($_SESSION["odczyty"] ?? 0) + 1;
+echo "Zmienna: " . $lokalnie . PHP_EOL;
+echo "Sesja: " . $_SESSION["odczyty"] . PHP_EOL;
+```
+
+Zwykłe karty korzystają z tego samego ID sesji.
+Prywatny kontekst zaczyna osobno; lokalna zmienna jest odtwarzana od początku.
 
 </details>
 
-## Ćwiczenie 2. Druga strona tylko odczytuje
+## Zastosowanie - odczyt nie powinien zwiększać stanu
 
-Utwórz `stan-sesji.php` obok `sesja.php`.
-Ma pokazywać `Zapamiętane odczyty: N`, ale nie zwiększać licznika.
-W tej samej przeglądarce otwórz `sesja.php` dwa razy, potem dwa razy `http://localhost/zs5-php/stan-sesji.php`.
-Zaliczenie: obie wizyty na drugiej stronie pokazują tę samą zapamiętaną liczbę; nowa pusta sesja na tej stronie pokazuje `0`.
+Oddzielisz odtworzenie sesji od jej zmiany, przydatne na stronach podglądu.
+Zacznij od `rozszerzenia/e5.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/e5.php`.
+W świeżej sesji odwiedź sesja.php dwa razy.
+Napraw podgląd tak, żeby odczytywał licznik, ale go nie zmieniał.
+Dwa otwarcia podglądu pokazują 2 i 2.
+Nowy prywatny kontekst pokazuje 0, bez błędu nieistniejącego klucza.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Odtwórz sesję, ale nie kopiuj instrukcji zwiększającej licznik.
+Samo session_start nie wykonuje zwiększenia; znajdź instrukcję zmiany.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-**Plik `stan-sesji.php` (pełny kod):**
+Pełny kod `rozszerzenia/e5.php`:
 
 ```php
 <?php
@@ -133,34 +163,32 @@ header("Content-Type: text/plain; charset=UTF-8");
 echo "Zapamiętane odczyty: " . ($_SESSION["odczyty"] ?? 0);
 ```
 
-Przy starcie od pustej sesji oba odczyty pokazują `2`.
-Samo `session_start()` nie zwiększa licznika; robił to kod w pierwszym pliku.
+Podgląd tylko czyta klucz z domyślnym zerem.
+Zwiększanie należy do pierwszej strony.
 
 </details>
 
-## Zadanie. Wyzeruj tylko licznik
+## Zastosowanie - reset jednej informacji
 
-W sesji są dwie informacje: `odczyty` i `kolor` o początkowej wartości `zielony`.
-Utwórz w tym samym folderze `reset-sesji.php` z przyciskiem wysyłanym przez `POST`.
-Pierwsze otwarcie ma utworzyć kolor, jeśli jeszcze go nie ma.
-Przycisk ma ustawić tylko `odczyty` na `0`, przekierować na własny `GET` i zakończyć obsługę `POST`.
-Użyj `header("Location: reset-sesji.php", true, 303);` oraz `exit;` przed HTML.
-Kod `303` poleca przeglądarce otworzyć podany adres przez `GET`.
-Otwórz stronę, potem `sesja.php`, wróć i wyzeruj licznik.
-Zaliczenie: ekran pokazuje `0` i nadal `zielony`, a ponowne wejście na `sesja.php` zwiększa licznik do `1`.
-Nie usuwaj całej sesji.
+Zmienisz jeden element sesji bez kasowania pozostałych, potrzebne przy resetowaniu wybranej części formularza.
+Zacznij od `rozszerzenia/reset-sesji.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/reset-sesji.php`.
+Formularz resetu jest gotowy.
+Spraw, żeby POST zerował wyłącznie odczyty i wracał na własny GET; kolor ma zostać zielony.
+Po dwóch odczytach sesja.php wyzeruj licznik: 0 i zielony.
+Następne wejście sesja.php daje 1; ponowne otwarcie resetu bez POST nie zeruje samo.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Zmieniaj jeden klucz tablicy. Kolor ustawiaj tylko wtedy, gdy jeszcze go nie zapisano.
+Zajrzyj, czy usuwany jest klucz, czy cała tablica sesji.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-**Plik `reset-sesji.php` (pełny kod):**
+Pełny kod `rozszerzenia/reset-sesji.php`:
 
 ```php
 <?php
@@ -188,10 +216,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 </html>
 ```
 
-`isset()` sprawdza, czy wskazany element jest ustawiony i różny od `null`.
-Zerowanie nie dotyka klucza `kolor`.
-Odświeżenie strony po przekierowaniu jest zwykłym odczytem i nie powtarza wysłania formularza.
+Zmiana klucza odczyty pozostawia kolor.
+Przekierowanie oddziela zmianę od późniejszego podglądu.
 
 </details>
-
-Zapisz jeden przykład wartości, którą warto pamiętać między żądaniami, oraz jedną, która wystarczy jako zmienna lokalna.

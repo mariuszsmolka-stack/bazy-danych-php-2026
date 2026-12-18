@@ -58,6 +58,8 @@ Znasz już proste działania i warunki z wcześniejszego programowania.
 <a id="najważniejsze-polecenia-i-konstrukcje"></a>
 <a id="14-co-będzie-dalej"></a>
 
+<a id="ćwiczenie-co-rzeczywiście-otrzymuje-przeglądarka"></a>
+
 ## Uruchom przez serwer
 
 Włącz Apache w XAMPP.
@@ -70,6 +72,8 @@ Otwarcie pliku przez `file:///C:/...` omija PHP.
 Żądanie na `localhost` trafia do Apache, który uruchamia PHP i odsyła wynik.
 W „Wyświetl źródło strony” zobaczysz wynikowe znaczniki, nie kod pomiędzy `<?php` a `?>`.
 Na GitHub Pages czytasz lekcję, a program uruchamiasz lokalnie.
+
+<a id="ćwiczenie-wynik-w-wyznaczonym-miejscu"></a>
 
 ## Jeden wynik w gotowym miejscu
 
@@ -111,93 +115,219 @@ Zapisz w notatce drogę ceny jednej wycieczki od pola tablicy do akapitu.
 
 **Typowe błędy:** otwieranie pliku z dysku, brak średnika, pomylenie `=` z porównaniem oraz wypisywanie przed początkiem właściwej sekcji.
 
-## Ćwiczenie. Co rzeczywiście otrzymuje przeglądarka?
 
-Wejście: kompletny przykład i dwa adresy: `file:///.../strona.php` oraz `http://localhost/pierwszy-skrypt/strona.php`.
-Przewidź, który wykona PHP, a potem sprawdź źródło odpowiedzi.
-Zaliczenie: wskaż dwa akapity i wyjaśnij brak kodu PHP w odpowiedzi serwera.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - kod czy wynik?
+
+Odróżnisz plik programu od odpowiedzi serwera, żeby nie szukać błędu PHP w przeglądarce, która go nie uruchomiła.
+Zacznij od `b1.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/b1.php`.
+Przed otwarciem przewidź, co dostaniesz przez localhost, a co przy otwarciu tego samego pliku z dysku.
+Wyjaśnij, gdzie wykonano obliczenie.
+W odpowiedzi localhost znajdź kwoty 20 i 35 oraz sprawdź źródło: nie ma instrukcji PHP.
+Otwarcie pliku z dysku nie jest testem działania PHP.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Porównaj sposób otwarcia, zanim zmienisz kod.
+Sprawdź początek adresu, zanim zmienisz instrukcje.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Tylko żądanie przez localhost uruchamia PHP.
-Źródło odpowiedzi zawiera `Gejzer: 20 zł, niższa opłata` oraz `Wodospad: 35 zł, wyższa opłata`.
-Są to wyniki `echo`, nie instrukcje dla przeglądarki.
+Pełny kod `b1.php`:
+
+```php
+<?php
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 20, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5]
+];
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><h2>Wyniki</h2>
+<?php
+foreach ($wycieczki as $wycieczka) {
+    $oplata = $wycieczka["cena"] + $wycieczka["doplata"];
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
+}
+?>
+</section><aside id="podsumowanie"><h2>Podsumowanie</h2></aside>
+</body></html>
+```
+
+Obliczenie nastąpiło na serwerze.
+Przeglądarka otrzymała gotowe akapity z 20 i 35; nie ma w niej definicji tablicy ani pętli.
 
 </details>
 
-## Ćwiczenie. Granica warunku
+<a id="ćwiczenie-granica-warunku"></a>
+<a id="ćwiczenie-każdy-wpis-ma-swój-wynik"></a>
 
-Wejście: pierwszy wpis otrzymuje cenę `30` i dopłatę `0`.
-Przewidź opis i sprawdź go na stronie.
-Zaliczenie: cena równa granicy trafia do właściwej gałęzi.
+## Granica ma znaczenie
+
+Sprawdzisz obie strony granicy warunku, żeby komunikat nie mylił się dla kwoty równej progowi.
+Zacznij od `b2.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/b2.php`.
+Dla opłaty co najmniej 30 zł komunikat ma brzmieć „wyższa opłata”.
+Napraw regułę, nie kwoty w danych.
+Pierwsza oferta kosztuje 30: oczekujesz wyższej opłaty.
+Zmień jej cenę na 29, przy dopłacie 0: teraz niższa opłata.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Odczytaj znak porównania, nie tylko liczbę.
+Sprawdź wartość dokładnie na granicy, nie tylko powyżej niej.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-W pierwszym wpisie ustaw `"cena" => 30`.
-Wynik: `Gejzer: 30 zł, wyższa opłata`.
-Warunek `>= 30` obejmuje także równość.
+Pełny kod `b2.php`:
+
+```php
+<?php
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 30, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5]
+];
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><h2>Wyniki</h2>
+<?php
+foreach ($wycieczki as $wycieczka) {
+    $oplata = $wycieczka["cena"] + $wycieczka["doplata"];
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
+}
+?>
+</section><aside id="podsumowanie"><h2>Podsumowanie</h2></aside>
+</body></html>
+```
+
+Warunek obejmuje równość: 30 jest przyjęte, 29 nie.
+Zmiana danych na stały oczekiwany wynik ukryłaby błąd.
 
 </details>
 
-## Ćwiczenie. Każdy wpis ma swój wynik
+## Dane rosną, program nadal je obsługuje
 
-Wejście: ta sama tablica, bez bazy.
-Dodaj trzeci wpis: Most, cena 10, dopłata 2.
-Zaliczenie: trzy akapity, trzeci z kwotą 12; nie dopisuj trzeciego `echo`.
+Usuniesz założenie o stałej liczbie ofert, potrzebne przy późniejszym odczycie dowolnej liczby wierszy.
+Zacznij od `b3.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/b3.php`.
+Plik ma już trzy wpisy, w tym Most; niczego nie dopisujesz do HTML ani do tablicy.
+Spraw, żeby każda oferta dostała własny wynik, bez ręcznego wypisywania nazw.
+Powinny powstać trzy akapity, w tym Most: 12 zł.
+Potem ustaw cenę Mostu na 0: jego wynik ma wynosić 2 zł, a pozostałe nie mogą się zmienić.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Dane powtarzają się, instrukcja pętli już istnieje.
+Porównaj zakres danych z tym, po czym naprawdę przechodzi program.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Dopisz do tablicy wpis ` ["nazwa" => "Most", "cena" => 10, "doplata" => 2]`, oddzielony przecinkiem od poprzedniego.
-Ta sama pętla utworzy trzeci akapit: `Most: 12 zł, niższa opłata`.
+Pełny kod `b3.php`:
+
+```php
+<?php
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 20, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5],
+    ["nazwa" => "Most", "cena" => 10, "doplata" => 2]
+];
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><h2>Wyniki</h2>
+<?php
+foreach ($wycieczki as $wycieczka) {
+    $oplata = $wycieczka["cena"] + $wycieczka["doplata"];
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
+}
+?>
+</section><aside id="podsumowanie"><h2>Podsumowanie</h2></aside>
+</body></html>
+```
+
+Pętla przechodzi po całej tablicy.
+Dlatego trzeci wpis działa bez dodatkowego echo; cudzysłowy w poniższym kodzie są zwykłymi znakami PHP.
 
 </details>
 
 <a id="113-co-zrobić-jeśli-wynik-pojawia-się-dwa-razy"></a>
 <a id="program-wyświetla-poprzedni-wynik"></a>
 
-## Ćwiczenie. Wynik w wyznaczonym miejscu
+## Zastosowanie - wynik w podsumowaniu
 
-Wejście: program z dwoma wpisami.
-Przenieś cały blok `foreach` z sekcji `wynik` do nowej gotowej sekcji `<aside id="podsumowanie"></aside>`, wstawionej po niej.
-Danych i warunku nie zmieniaj.
-Zaliczenie: `wynik` jest pusty, a oba akapity należą do `podsumowanie`.
+Ustalisz, co wybiera miejsce wyniku PHP, aby obliczenia nie pojawiały się w przypadkowej części gotowej strony.
+Zacznij od `b4.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/b4.php`.
+Obie sekcje, Wyniki i Podsumowanie, są już w pliku.
+Kwoty mają pojawić się wyłącznie w Podsumowaniu; nie zmieniaj danych, obliczeń ani gotowych znaczników.
+Zobacz 20 i 35 tylko w Podsumowaniu.
+W sekcji Wyniki nie może zostać żaden akapit kwoty; po zmianie ceny Gejzeru na 21 podsumowanie ma się przeliczyć.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Przenieś blok PHP z pętlą, nie deklarację danych.
+Sprawdź, w którym miejscu dokumentu wykonuje się wypisywanie.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Sekcja `wynik` ma pozostać bez pętli.
-Pomiędzy znacznikami gotowego `aside` umieść `<?php`, całą dotychczasową pętlę i `?>`.
-Kwoty pozostają 20 i 35; zmienia się rodzic akapitów w narzędziach przeglądarki.
+Pełny kod `b4.php`:
+
+```php
+<?php
+$wycieczki = [
+    ["nazwa" => "Gejzer", "cena" => 20, "doplata" => 0],
+    ["nazwa" => "Wodospad", "cena" => 30, "doplata" => 5]
+];
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><h2>Wyniki</h2>
+
+</section><aside id="podsumowanie"><h2>Podsumowanie</h2><?php
+foreach ($wycieczki as $wycieczka) {
+    $oplata = $wycieczka["cena"] + $wycieczka["doplata"];
+    if ($oplata >= 30) { $opis = "wyższa opłata"; }
+    else { $opis = "niższa opłata"; }
+    echo "<p>" . $wycieczka["nazwa"] . ": " . $oplata . " zł, " . $opis . "</p>";
+}
+?></aside>
+</body></html>
+```
+
+Miejsce wykonania echo decyduje o położeniu wyniku.
+Przeniesiono gotowy blok PHP, a obliczenie nadal korzysta z tych samych pól.
 
 </details>

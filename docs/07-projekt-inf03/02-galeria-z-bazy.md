@@ -4,6 +4,8 @@ title: "Galeria zdjęć - pełny przykład"
 
 <a id="lekcja-10---od-zapytania-sql-do-galerii-zdjęć"></a>
 
+<a id="ćwiczenie-3---galeria"></a>
+
 # Galeria zdjęć - pełny przykład
 
 Jeżeli dopiero uczysz się tworzyć galerię z danych MariaDB, rozpocznij od materiału [Od SELECT do nazw obiektów]({{ '/07-projekt-inf03/10a-nazwy-z-bazy.html' | relative_url }}) i przejdź kolejno do materiału „Od zdjęcia do szczegółów obiektu”.
@@ -17,6 +19,9 @@ Znasz już większość potrzebnych instrukcji. Teraz połączysz je małymi kro
 Powtórka: [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}), [Cztery zapytania SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}), [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}), [Rekord z MariaDB]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}) i [Linki do rekordów]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}).
 
 Jeśli nie wiesz, od czego zacząć, wróć do [przewodnika planowania INF.03]({{ '/07-projekt-inf03/01-jak-zaplanowac-zadanie.html' | relative_url }}).
+
+<a id="6-cztery-ćwiczenia-obowiązkowe"></a>
+<a id="7-dwa-ćwiczenia-dodatkowe"></a>
 
 ## 1. Pobieramy nazwy obiektów
 
@@ -38,6 +43,11 @@ Wynik ma **9 rekordów**. Każda kolumna ma inne zadanie:
 | `nazwa` | Nazwa miejsca i opis zdjęcia | Strokkur |
 
 `WHERE` wybiera Islandię. `ORDER BY` ustala kolejność według identyfikatora. Bez sortowania nie zakładamy określonej kolejności wyników.
+
+<a id="ćwiczenie-2---jeden-obraz"></a>
+<a id="ćwiczenie-4---tylko-wodospady"></a>
+<a id="ćwiczenie-5---linki-galerii"></a>
+<a id="ćwiczenie-6---podpis-pod-linkiem"></a>
 
 ### Pliki na komputerze
 
@@ -62,6 +72,8 @@ C:\xampp\htdocs\kurs-php\
 Kod zapisuj w VS Code jako UTF-8. Stronę uruchamiaj pod adresem `http://localhost/kurs-php/islandia.php`.
 
 GitHub Pages wyświetla materiał dydaktyczny. Kod PHP uruchamiasz lokalnie w XAMPP. Otwarcie pliku z dysku przez `file://` nie uruchamia PHP.
+
+<a id="ćwiczenie-1---nazwy"></a>
 
 ### Najpierw same nazwy
 
@@ -242,133 +254,20 @@ Jeśli nazwa jest widoczna, a zdjęcia brakuje, sprawdź plik obrazu i ścieżk�
 
 Jeśli widzisz tylko jedno zdjęcie, sprawdź, czy używasz pętli z kroku 3 lub 4. Jeśli nie ma żadnych danych, wróć do kroku 1. Pusty wynik nie wykona ciała pętli ani razu.
 
-## 6. Cztery ćwiczenia obowiązkowe
-
-Pracuj na jednej kopii `islandia.php`. Zmieniaj tylko wskazane fragmenty. Przed uruchomieniem przewidź wynik.
-
-### Ćwiczenie 1 - nazwy
-
-Uruchom program z kroku 1. Ile akapitów powinno powstać? Podaj pierwszą i ostatnią nazwę według idObiekt.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Porównaj wynik SQL z tabelą nazw. Jeden rekord tworzy jeden akapit.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-Powstanie 9 akapitów. Pierwszy pokaże Strokkur, ostatni Dettifoss. Wykorzystaj program z kroku 1 bez zmian.
-
-</details>
-
-### Ćwiczenie 2 - jeden obraz
-
-Zastąp blok WIDOK fragmentem z kroku 2. Przewidź, które zdjęcie zobaczysz i dlaczego tylko jedno. Sprawdź wynik w przeglądarce.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Zapytanie jest sortowane po idObiekt. Fragment wykonuje tylko jeden odczyt rekordu.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-Zobaczysz Strokkur. Pierwszy rekord wskazuje `Strokkur.jpg`. Nie ma pętli, więc pozostałe osiem rekordów nie utworzy obrazów.
-
-</details>
-
-### Ćwiczenie 3 - galeria
-
-Zamień pojedynczy odczyt na blok WIDOK z kroku 3. Przewidź liczbę obrazów. Sprawdź `alt` i `title` pierwszego obrazu w źródle strony.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Pętla pobiera wszystkie rekordy. Oba atrybuty korzystają ze zmiennej `$nazwa`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
-
-Powstanie 9 obrazów. Pierwszy ma `alt="Strokkur"` oraz `title="Strokkur"`. Kod pętli z kroku 3 zastępuje cały dotychczasowy blok WIDOK.
-
-</details>
-
-### Ćwiczenie 4 - tylko wodospady
-
-W galerii z kroku 3 zmień warunek SQL. Wybierz tylko wodospady z Islandii. W tabeli `rodzaje` wodospad ma `idRodzaj = 10`. Przewidź liczbę zdjęć. Zachowaj sortowanie po idObiekt.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 4</summary>
-
-Połącz warunek państwa i rodzaju przez AND. Nie zmieniaj pętli PHP.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 4</summary>
-
-
-```php
-$zapytanie = "SELECT idObiekt, plik, nazwa FROM obiekty
-WHERE panstwo = 'Islandia' AND idRodzaj = 10 ORDER BY idObiekt;";
-```
-
-Wynik: 4 zdjęcia - Skogafoss, Seljalandsfoss, Godafoss i Dettifoss. Zmień tę instrukcję przed wykonaniem `mysqli_query()`.
-
-</details>
-
-## 7. Dwa ćwiczenia dodatkowe
-
-### Ćwiczenie 5 - linki galerii
-
-Przywróć zapytanie dla wszystkich obiektów Islandii. Wstaw blok WIDOK z kroku 4. Przewidź adres linku Hekli. Sprawdź go bez pisania strony szczegółów.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 5</summary>
-
-Numer Hekli to 52. Link wskazuje `obiekty.php`, a nie `obiekt.php`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 5</summary>
-
-W galerii będzie 9 linków. Hekla prowadzi do `http://localhost/kurs-php/obiekty.php?id=52`. Do przywrócenia wszystkich obiektów usuń wyłącznie `AND idRodzaj = 10` z zapytania ćwiczenia 4.
-
-</details>
-
-### Ćwiczenie 6 - podpis pod linkiem
-
-W pętli z kroku 4 dopisz nazwę obiektu po zamknięciu jego linku. Użyj zmiennej `$nazwa`. Przewidź liczbę podpisów dla wszystkich obiektów Islandii.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 6</summary>
-
-Zmienna `$nazwa` jest już przygotowana do wyświetlenia w HTML. Dopisz akapit wewnątrz pętli, po `echo '</a>';`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 6</summary>
-
-
-```php
-echo "<p>" . $nazwa . "</p>";
-```
-
-Powstanie 9 podpisów. Nie przenoś instrukcji poza pętlę, bo każdy rekord ma własną nazwę.
-
-</details>
-
 ## 8. Co już potrafisz?
 
 Umiesz przejść od wyniku SELECT do nazw, obrazów i linków. Wiesz, że nazwa zdjęcia w bazie i plik obrazu to dwie różne rzeczy. Jedna iteracja pętli zamienia jeden rekord w jeden element galerii.
 
 Identyfikator z linku wykorzystasz do pokazania szczegółów miejsca w materiale [Od zdjęcia do szczegółów obiektu]({{ '/07-projekt-inf03/10e-strona-szczegolow.html' | relative_url }}). Pomoc dotycząca wyglądu strony jest w [materiałach dodatkowych HTML i CSS]({{ '/06-html-css-dodatkowe/index.html' | relative_url }}).
+
+## Pierwsza samodzielna próba
+
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/07-projekt-inf03/10c-galeria-w-petli.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
+
+## Zastosuj w innym przypadku
+
+[Wykonaj zadanie zastosowania]({{ '/07-projekt-inf03/10d-zdjecia-jako-linki.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

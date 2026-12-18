@@ -108,50 +108,134 @@ Zapisz, dlaczego pozostałe osoby nie pojawiły się automatycznie.
 <a id="14-podsumowanie"></a>
 <a id="15-materiały-odniesienia"></a>
 
-## Ćwiczenie. Pusty wynik czy błąd?
 
-Wejście: kolejno gotowe polecenia `SELECT nick, punkty FROM turysci WHERE idTurysta=999` oraz `SELECT brakujaca_kolumna FROM turysci`.
-Podstaw każde jako napis przekazany do `mysqli_query`.
-Zaliczenie: pierwszy daje Brak danych, drugi Błąd zapytania.
-
-<details markdown="1" class="lesson-hint">
-<summary>Podpowiedź</summary>
-
-Sprawdzenie `=== false` musi poprzedzać liczenie wierszy.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Rozwiązanie</summary>
-
-Nie zmieniaj obsługi wyniku.
-Pierwsze polecenie działa, ale nic nie znajduje.
-Drugie nie zwraca zestawu rekordów.
-Nie wywołuj `mysqli_num_rows(false)`.
-
-</details>
-
+<a id="ćwiczenie-pusty-wynik-czy-błąd"></a>
+<a id="ćwiczenie-drugi-odczyt-to-następny-wiersz"></a>
 <a id="8-drugi-parametr-mysqli_fetch_all"></a>
 <a id="ćwiczenie-3---pierwszy-i-drugi-turysta"></a>
 
-## Ćwiczenie. Drugi odczyt to następny wiersz
+## Pliki do samodzielnej pracy
 
-Wejście: oryginalne gotowe polecenie z 13 turystami.
-Przed pokazaniem rekordu pobierz jeszcze jeden rekord do `$pierwszy`.
-Zaliczenie: wyświetlona Monika ma 4 punkty; wyjaśnij, gdzie podziała się Ewa.
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - brak danych czy awaria?
+
+Oddzielisz brak pasujących danych od nieudanego odczytu, żeby pusty ekran nie ukrywał błędu programu.
+Zacznij od `r1.php` z paczki warsztatu, na kopii `Islandia`.
+Otwórz `http://localhost/warsztat-php/r1.php`.
+Masz dwa gotowe pliki: r1.php i r1-blad.php, z dostarczonymi poleceniami.
+Przed uruchomieniem ustal, który wynik oznacza poprawny odczyt bez rekordu, a który błąd.
+Nie zmieniaj SQL.
+Pierwszy pokazuje Brak danych, drugi Błąd zapytania.
+Wskaż kontrolę, która rozpoznaje każdą sytuację, i uzasadnij, dlaczego obu nie wolno opisać jako pustej listy.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Każdy fetch zużywa jeden wiersz bieżącego wyniku.
+Porównaj typ wyniku wykonania z liczbą wierszy poprawnego wyniku.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-W gałęzi `else`, przed dotychczasowym fetch, wstaw `$pierwszy = mysqli_fetch_array($wynik, MYSQLI_ASSOC);`.
-Dotychczasowy fetch pobierze Monikę.
-Ewa jest w `$pierwszy`, nie została skasowana z bazy.
+Pełny kod `r1.php`:
+
+```php
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
+if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
+    mysqli_close($polaczenie);
+    exit("Błąd kodowania.");
+}
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+$wynik = mysqli_query($polaczenie, "SELECT nick, punkty FROM turysci WHERE idTurysta=999");
+if ($wynik === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik">
+<?php
+if (mysqli_num_rows($wynik) === 0) { echo "<p>Brak danych.</p>"; }
+else {
+    $rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC);
+    echo "<p>" . h($rekord["nick"]) . ": " . (int)$rekord["punkty"] . "</p>";
+}
+mysqli_close($polaczenie);
+?>
+</section>
+</body></html>
+```
+
+Zero rekordów nadal jest poprawnym wynikiem.
+false nie jest zestawem wierszy i nie wolno go przekazać do liczenia rekordów.
+
+</details>
+
+## Zastosowanie - zniknęła pierwsza osoba
+
+Rozpoznasz zużycie rekordu podczas podglądu, przydatne przy diagnozowaniu niepełnej listy.
+Zacznij od `r2.php` z paczki warsztatu, na kopii `Islandia`.
+Otwórz `http://localhost/warsztat-php/r2.php`.
+Gotowe polecenie zwraca 13 osób, ale w liście jest 12.
+Ustal przyczynę i przywróć wszystkich turystów bez ponownego zapytania i bez zmian SQL.
+Po naprawie lista ma 13 pozycji: pierwsza Ewa, ostatni Adam.
+Monika nie może zastępować Ewy na początku, a żadna osoba nie może wystąpić dwa razy.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Sprawdź odczyty wykonane przed pętlą.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `r2.php`:
+
+```php
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
+if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
+    mysqli_close($polaczenie);
+    exit("Błąd kodowania.");
+}
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+$wynik = mysqli_query($polaczenie, "SELECT idTurysta, nick, punkty FROM turysci ORDER BY idTurysta");
+if ($wynik === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="wynik"><ul>
+<?php
+while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
+    echo "<li>" . h($rekord["nick"]) . "</li>";
+}
+mysqli_close($polaczenie);
+?>
+</ul></section>
+</body></html>
+```
+
+Usunięto nieużywany odczyt podglądu.
+Każdy fetch przesuwa wynik; dodatkowy przed pętlą zużywał Ewę.
 
 </details>

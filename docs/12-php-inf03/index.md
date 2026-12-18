@@ -51,7 +51,8 @@ Nie przedstawiamy ich jako osobnego kryterium każdego arkusza.
 Najpierw uruchom dostarczony pusty szkielet.
 Dodawaj jeden fragment PHP i po nim wykonuj test podany w lekcji.
 Przed podpowiedzią zapisz przewidywany wynik; po poprawce sprawdź go na localhost.
-Ścieżka zawiera 34 różne ćwiczenia poza trzema przypadkami egzaminacyjnymi oraz dwa autorskie sprawdziany łączące umiejętności.
+W całym zakresie PHP pozostało 58 samodzielnych pozycji: 34 próby w sześciu etapach, 18 w rozszerzeniach, 3 autorskie zastosowania po arkuszach, ranking i 2 sprawdziany.
+Starsze opracowania odsyłają do tych prób; powtórzonych pokazów i czynności technicznych nie liczymy ponownie.
 Stary ranking pozostaje dodatkowym punktem kontrolnym, a nie pełnym sprawdzianem końcowym.
 Sesje, edycja, usuwanie oraz podział na pliki są dostępne w rozszerzeniach PHP.
 Nie są warunkiem przejścia do dwóch prób końcowych.

@@ -11,6 +11,10 @@ Teraz po poprawnym formularzu powstanie jeden wiersz, a przeglądarka przejdzie 
 Korzystaj wyłącznie z kopii `uczniowie_ZS5_php` i działającego `sala.php` z lekcji o parametrach.
 Jeśli `LAB-A` już istnieje po Twoich próbach, wybierz wolne oznaczenie `LAB-` z 1-6 literami, cyframi lub łącznikami po prefiksie.
 
+<a id="ćwiczenie-1-dwa-różne-identyfikatory"></a>
+<a id="ćwiczenie-2-czy-odświeżenie-dopisało-wiersz"></a>
+<a id="zadanie-duplikat-ma-dać-możliwość-poprawki"></a>
+
 ## Co wpisujesz, a co nadaje baza?
 
 Formularz przekazuje oznaczenie `LAB-A`.
@@ -165,92 +169,271 @@ Gdy treść już wyszła, przekierowanie może się nie udać.
 Dlatego cała obsługa `POST` jest przed `<!doctype html>`.
 Nie pomijaj też `exit` po przekierowaniu.
 
-## Ćwiczenie 1. Dwa różne identyfikatory
 
-Ktoś proponuje pola `id_sali` i `numer_sali`, oba wpisywane przez użytkownika.
-Celem jest zdecydowanie, kto nadaje każdą wartość.
-Dane: nowa sala ma oznaczenie `LAB-B`, a tabela ma klucz główny z `AUTO_INCREMENT`.
-Zapisz listę potrzebnych pól formularza, SQL dodawania i sposób odczytania ID po sukcesie.
-Zaliczenie: użytkownik nie zgaduje ID, a link do karty pochodzi z wyniku bieżącego zapisu.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - karta nowo dodanego wiersza
+
+Wybierzesz ID bieżącego zapisu, aby po dodaniu nie otwierać karty innej sali.
+Zacznij od `rozszerzenia/e7.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/e7.php`.
+Gotowy formularz nie pyta użytkownika o id_sali; ma tylko oznaczenie i token.
+Napraw wybór ID do przekierowania, bez zmieniania dostarczonego INSERT.
+Dodaj dwa wolne oznaczenia LAB-B i LAB-C.
+Każde otwiera swoją kartę, a ID zgadza się z nowym wierszem w Przeglądaj; nie zakładaj kolejnych liczb.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Oddziel oznaczenie widoczne na drzwiach od technicznego klucza wiersza.
+Sprawdź źródło ID po udanym execute, nie napis w formularzu.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Pola to `numer_sali` oraz techniczne ukryte `token`; użytkownik wpisuje tylko oznaczenie.
-SQL: `INSERT INTO sale (numer_sali) VALUES (?)`.
-Po `execute` odczytujemy `$id = mysqli_insert_id($db);` i używamy go w adresie karty.
-Nie wysyłamy własnego ID do bazy.
-
-</details>
-
-## Ćwiczenie 2. Czy odświeżenie dopisało wiersz?
-
-Wybierz wolne `LAB-B` i upewnij się w phpMyAdmin, że licznik dla niego wynosi `0`.
-Dodaj je przez `dodaj.php`, zapisz ID i adres po przekierowaniu, a potem odśwież tę kartę dwa razy.
-Celem jest sprawdzenie danych, nie tylko obserwowanie komunikatu.
-Zaliczenie: notatka ma liczby przed dodaniem, po dodaniu i po odświeżeniach oraz wskazuje, który plik wykonał SQL dodawania.
-
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
-
-Sprawdź metodę ostatniego żądania w narzędziach przeglądarki. Karta wykonuje odczyt.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
-
-Liczby to `0`, `1`, `1`.
-`dodaj.php` wykonał `INSERT` podczas `POST`.
-Adres kończy się na `sala.php?id=...`; kolejne odświeżenia wysyłają `GET` do karty i nie dopisują wierszy.
-Odczyt tego samego ID nadal pokazuje `LAB-B`.
-
-</details>
-
-## Zadanie. Duplikat ma dać możliwość poprawki
-
-W kopii ćwiczeniowej istnieje już sala `32`.
-Zaprojektuj zachowanie formularza po próbie jej ponownego dodania: krótki komunikat, zachowana wartość i możliwość poprawienia jej bez zaczynania od początku.
-Sprawdź w `dodaj.php`, czy działa tak, jak zaplanowano; w razie potrzeby popraw obsługę błędu i pole `value`.
-Następnie zmień `32` na wolne `LAB-C` i wyślij ponownie.
-Zaliczenie: pierwsza próba pozostawia dokładnie jeden wiersz `32`, nie przekierowuje na nową kartę, a druga tworzy dokładnie jeden `LAB-C` i otwiera jego kartę.
-Zapisz oba wyniki SQL i własną propozycję komunikatu.
-
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
-
-Poprawny format nie gwarantuje wolnego oznaczenia. O unikalności rozstrzyga baza; komunikat należy do formularza.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
-
-W pełnym `dodaj.php` obsługa jest już przygotowana.
-Ten fragment zastępuje wnętrze `catch`, jeśli przygotowujesz własny komunikat:
+Pełny kod `rozszerzenia/e7.php`:
 
 ```php
-if ($blad->getCode() === 1062) {
-    $komunikat = "Taka sala już istnieje. Zmień oznaczenie i wyślij ponownie.";
-} else {
-    $komunikat = "Nie udało się dodać sali.";
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
 }
+$numer = "";
+$komunikat = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } else {
+        try {
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+            mysqli_set_charset($db, "utf8mb4");
+            $stmt = mysqli_prepare($db, "INSERT INTO sale (numer_sali) VALUES (?)");
+            mysqli_stmt_bind_param($stmt, "s", $numer);
+            mysqli_stmt_execute($stmt);
+            $id = mysqli_insert_id($db);
+            header("Location: sala.php?id=" . $id, true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Taka sala już istnieje. Zmień oznaczenie i wyślij ponownie.";
+            } else {
+                $komunikat = "Nie udało się dodać sali.";
+            }
+        }
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Dodaj salę</title></head>
+<body>
+<h1>Dodaj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="e7.php" method="post">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Dodaj</button>
+</form>
+</body>
+</html>
 ```
 
-`1062` to błąd zduplikowanej wartości unikalnej.
-Nie czyścimy `$numer`, więc istniejące `value` odtwarza `32` przez `htmlspecialchars()`.
-Przekierowanie jest tylko po udanym `execute`, nigdy w obsłudze błędu.
-Po pierwszej próbie `COUNT(*)` dla `32` nadal wynosi `1`, a liczba wszystkich sal nie rośnie.
-Po poprawce `COUNT(*)` dla `LAB-C` wynosi `1`; karta ma ID nadane temu nowemu wierszowi.
-Dokładna treść własnego komunikatu może być inna, ale musi mówić, co poprawić.
+mysqli_insert_id odczytuje identyfikator zapisu z tego połączenia.
+Stałe ID nie mogłoby poprawnie obsłużyć obu nowych wierszy.
 
 </details>
 
-Zapisz, dlaczego dane mogą mieć poprawny format, a mimo to nie zostać dodane.
+## Zastosowanie - token z innej sesji
+
+Rozróżnisz poprawne dane od poprawnego kontekstu formularza, potrzebne przy ochronie operacji zapisu.
+Zacznij od `rozszerzenia/proba-token.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/proba-token.php`.
+W dwóch oddzielnych kontekstach przeglądarki otwórz gotowy podgląd tokenu.
+Przed próbą przewidź efekt wysłania w drugim kontekście tokenu skopiowanego z pierwszego; potem wyślij jego własny token.
+Obcy token daje 403 i zero nowych wierszy.
+Własny token i wolne LAB-T tworzą jeden wiersz; ten sam poprawny format numeru nie wystarczał do pierwszej próby.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Porównaj wartość w żądaniu z tą zapamiętaną przez sesję odbiorcy.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `rozszerzenia/dodaj.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+$numer = "";
+$komunikat = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } else {
+        try {
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+            mysqli_set_charset($db, "utf8mb4");
+            $stmt = mysqli_prepare($db, "INSERT INTO sale (numer_sali) VALUES (?)");
+            mysqli_stmt_bind_param($stmt, "s", $numer);
+            mysqli_stmt_execute($stmt);
+            $id = mysqli_insert_id($db);
+            header("Location: sala.php?id=" . $id, true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Taka sala już istnieje. Zmień oznaczenie i wyślij ponownie.";
+            } else {
+                $komunikat = "Nie udało się dodać sali.";
+            }
+        }
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Dodaj salę</title></head>
+<body>
+<h1>Dodaj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="dodaj.php" method="post">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Dodaj</button>
+</form>
+</body>
+</html>
+```
+
+Serwer porównuje token z własną sesją.
+Token innej sesji nie pasuje, mimo że wygląda jak poprawny długi napis.
+
+</details>
+
+## Zastosowanie - konflikt nie usuwa wpisanej wartości
+
+Obsłużysz błąd zapisu tak, aby użytkownik mógł poprawić dane bez zaczynania formularza od nowa.
+Zacznij od `rozszerzenia/dodaj.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/dodaj.php`.
+W kopii szkolnej istnieje już sala 32.
+Przewidź zachowanie po jej ponownym dodaniu, potem po poprawieniu oznaczenia na wolne LAB-D; dopracuj komunikat, jeśli nie wskazuje następnego kroku.
+Po 32: nadal jeden wiersz 32, brak przekierowania, wpis pozostaje w polu.
+Po LAB-D: jeden nowy wiersz i karta z jego ID.
+Zapisz oba stany, nie tylko dwa komunikaty.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Poprawny format i unikalność są rozstrzygane w różnych miejscach.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `rozszerzenia/dodaj.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+$numer = "";
+$komunikat = "";
+if ($_SERVER["REQUEST_METHOD"] === "POST") {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+    $pole = $_POST["numer_sali"] ?? "";
+    $numer = is_string($pole) ? trim($pole) : "";
+    if (preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+        $komunikat = "Podaj poprawne oznaczenie sali.";
+    } else {
+        try {
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+            $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+            mysqli_set_charset($db, "utf8mb4");
+            $stmt = mysqli_prepare($db, "INSERT INTO sale (numer_sali) VALUES (?)");
+            mysqli_stmt_bind_param($stmt, "s", $numer);
+            mysqli_stmt_execute($stmt);
+            $id = mysqli_insert_id($db);
+            header("Location: sala.php?id=" . $id, true, 303);
+            exit;
+        } catch (mysqli_sql_exception $blad) {
+            if ($blad->getCode() === 1062) {
+                $komunikat = "Taka sala już istnieje. Zmień oznaczenie i wyślij ponownie.";
+            } else {
+                $komunikat = "Nie udało się dodać sali.";
+            }
+        }
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Dodaj salę</title></head>
+<body>
+<h1>Dodaj salę</h1>
+<?php if ($komunikat !== ""): ?>
+    <p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<?php endif; ?>
+<form action="dodaj.php" method="post">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <label for="numer_sali">Numer sali</label>
+    <input id="numer_sali" name="numer_sali" maxlength="10" required
+           value="<?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>">
+    <button type="submit">Dodaj</button>
+</form>
+</body>
+</html>
+```
+
+Błąd 1062 wraca do formularza bez czyszczenia numeru.
+Dopiero udane wykonanie prowadzi na nową kartę.
+
+</details>

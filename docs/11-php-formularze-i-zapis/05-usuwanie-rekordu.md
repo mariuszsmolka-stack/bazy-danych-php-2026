@@ -10,6 +10,9 @@ Znasz już `GET`, `POST`, token i odczyt rekordu przez funkcję.
 Teraz dodasz kontrolowane usunięcie **wyłącznie własnej sali testowej**.
 Pracuj na kopii `uczniowie_ZS5_php`.
 
+<a id="ćwiczenie-2-wskaż-spotkanie-blokujące-kasowanie"></a>
+<a id="zadanie-czy-da-się-ominąć-regułę-lab-"></a>
+
 ## Dwie oddzielne czynności
 
 `GET usun.php?id=...` czyta salę i pokazuje potwierdzenie.
@@ -179,87 +182,304 @@ Zwykłą salę `205` nasz kod odrzuca wcześniej ze względu na brak prefiksu `L
 Odświeżenie, przypadkowy link albo automatyczne otwarcie adresu mogłoby wtedy zmienić bazę.
 Drugi błąd to ufanie dawnemu oznaczeniu z ukrytego pola; dlatego czytamy aktualny wiersz ponownie.
 
-## Ćwiczenie 1. Anulowanie ma niczego nie zmienić
 
-Wybierz istniejącą własną salę testową, zapisz jej ID, oznaczenie i liczbę wszystkich sal.
-Otwórz jej potwierdzenie usunięcia, a potem kliknij „Anuluj”.
-Celem jest wykazanie braku zmiany, nie tylko powrotu na stronę.
-Zaliczenie: porównanie `SELECT id_sali, numer_sali FROM sale ORDER BY id_sali;` przed otwarciem, na potwierdzeniu i po anulowaniu daje te same wiersze.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+<a id="ćwiczenie-1-anulowanie-ma-niczego-nie-zmienić"></a>
+
+## Pierwsza próba - anulowanie bez ukrytego zapisu
+
+Wykażesz brak zmiany danych po samym podglądzie, potrzebny w formularzu potwierdzenia usunięcia.
+Zacznij od `rozszerzenia/usun.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/usun.php`.
+Wybierz własną salę LAB-A2, zapisz jej rzeczywiste ID i stan listy sal.
+Otwórz potwierdzenie, porównaj stan, potem Anuluj i porównaj go ponownie.
+Wszystkie trzy listy z gotowego SELECT id_sali,numer_sali FROM sale ORDER BY id_sali są identyczne.
+Wskaż warunek PHP, który nie pozwolił wykonać DELETE.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Znajdź w kodzie warunek, bez którego blok DELETE nie zostanie wykonany.
+Kliknięcie linku GET nie jest wysłaniem potwierdzenia POST.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Wszystkie trzy odczyty są identyczne.
-Wejście na potwierdzenie oraz anulowanie to `GET`; `$czyZapis` ma wartość `false`.
-Blok `if ($czyZapis)` nie wykonuje `DELETE`.
-Karta po anulowaniu pokazuje to samo ID i oznaczenie.
+Pełny kod `rozszerzenia/usun.php`:
+
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+
+function pobierzNumerSali($db, $id)
+{
+    $stmt = mysqli_prepare($db, "SELECT numer_sali FROM sale WHERE id_sali = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $numer);
+    $wynik = null;
+    if (mysqli_stmt_fetch($stmt) === true) {
+        $wynik = $numer;
+    }
+    mysqli_stmt_close($stmt);
+    return $wynik;
+}
+
+$czyZapis = $_SERVER["REQUEST_METHOD"] === "POST";
+$wejscie = INPUT_GET;
+if ($czyZapis) {
+    $wejscie = INPUT_POST;
+}
+$id = filter_input($wejscie, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+if ($id === false || $id === null) {
+    http_response_code(400);
+    exit("Podaj poprawny identyfikator sali.");
+}
+if ($czyZapis) {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+}
+if ($czyZapis && ($_POST["potwierdz"] ?? "") !== "tak") {
+    http_response_code(403);
+    exit("Brak wymaganego potwierdzenia.");
+}
+$komunikat = "";
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $numer = pobierzNumerSali($db, $id);
+    if ($numer === null) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    if (preg_match('/\ALAB-[A-Za-z0-9-]{1,6}\z/i', $numer) !== 1) {
+        http_response_code(403);
+        exit("Usuwamy wyłącznie sale testowe LAB-." );
+    }
+    if ($czyZapis) {
+        $stmt = mysqli_prepare($db, "DELETE FROM sale WHERE id_sali = ? AND numer_sali LIKE 'LAB-%'");
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+        if (mysqli_stmt_affected_rows($stmt) !== 1) {
+            http_response_code(409);
+            exit("Nie usunięto sali. Otwórz potwierdzenie ponownie.");
+        }
+        header("Location: usunieto-sale.php", true, 303);
+        exit;
+    }
+} catch (mysqli_sql_exception $blad) {
+    if ($blad->getCode() === 1451) {
+        http_response_code(409);
+        $komunikat = "Nie można usunąć sali używanej w planie zajęć.";
+    } else {
+        http_response_code(500);
+        exit("Nie udało się obsłużyć usuwania sali.");
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Usuń salę testową</title></head>
+<body>
+<h1>Usuń salę testową</h1>
+<p>Czy usunąć salę <?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>?</p>
+<p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<form action="usun.php" method="post">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <button type="submit" name="potwierdz" value="tak">Tak, usuń</button>
+</form>
+<p><a href="sala.php?id=<?= $id ?>">Anuluj</a></p>
+</body>
+</html>
+```
+
+Podgląd i anulowanie nie wykonują gałęzi zapisu.
+Sama zmiana adresu nie jest dowodem braku usunięcia; dowodem jest niezmieniony wiersz.
 
 </details>
 
-## Ćwiczenie 2. Wskaż spotkanie blokujące kasowanie
+## Zastosowanie - komunikat o znanym błędzie
 
-To przykład do rozumowania, nie dane do importu.
-Tabela `sale` ma `(id_sali=40, numer_sali=LAB-P)` i `(id_sali=41, numer_sali=LAB-Q)`.
-Tabela `zajecia` ma `(id_zajec=8, id_sali=40)` oraz `(id_zajec=9, id_sali=32)`.
-Celem jest ustalenie, którą z dwóch sal testowych blokuje klucz obcy i jaki konkretny wiersz jest tego powodem.
-Zaliczenie: dla obu sal podajesz decyzję bazy, a dla blokady numer spotkania; nie proponujesz wyłączenia relacji.
+Rozróżnisz oczekiwaną odmowę bazy od innego błędu, żeby pokazać użytkownikowi właściwą informację.
+Zacznij od `rozszerzenia/e14.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/e14.php`.
+To autorski test samej funkcji obsługi błędu, bez kasowania sal ani zmieniania relacji.
+Dostajesz kody: 1451 oznacza salę używaną w planie, inny kod wymaga komunikatu ogólnego.
+Napraw funkcję wybierającą tekst.
+1451 daje Sala używana w planie zajęć.
+9999 daje Nie udało się usunąć sali.
+Funkcja nie może sugerować sukcesu dla żadnego błędu.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Porównuj wartości ID, a nie oznaczenia z drzwi. Szukasz wskazania do kasowanego wiersza.
+Sprawdź, który kod rozpoznaje warunek.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Salę `40` blokuje wiersz zajęć o ID `8`, bo ma `id_sali=40`.
-W przypadku `41` w podanych zajęciach nie ma odwołania, więc ta relacja nie blokuje kasowania.
-Wiersz zajęć o ID `9` dotyczy sali `32`, a nie żadnej z tych dwóch sal testowych.
-Zablokowany `DELETE` nie usuwa sali `40`.
+Pełny kod `rozszerzenia/e14.php`:
+
+```php
+<?php
+function opisBledu($kod) {
+    if ($kod === 1451) { return "Sala używana w planie zajęć."; }
+    return "Nie udało się usunąć sali.";
+}
+echo opisBledu(1451) . "
+";
+echo opisBledu(9999) . "
+";
+```
+
+Znana przyczyna ma osobny komunikat, inne błędy nie są udawane jako ta sama sytuacja.
+Nie wyłączamy relacji ani nie zmieniamy SQL.
 
 </details>
 
-## Zadanie. Czy da się ominąć regułę LAB-?
+## Zastosowanie - stary formularz nie jest aktualną zgodą
 
-Przygotuj trzy testy bez kasowania zwykłych sal.
-Do drugiej próby dodaj przez `dodaj.php` własną wolną salę `LAB-T`; jeśli takie oznaczenie już zajmują Twoje wcześniejsze dane, użyj innego wolnego oznaczenia `LAB-`.
-Pierwszy: otwórz bezpośrednio `usun.php` z rzeczywistym ID sali `205`.
-Drugi: dla własnej `LAB-T` otwórz potwierdzenie, w drugiej karcie zmień jej nazwę przez edycję na wolne `R18`, a dopiero potem wyślij stare potwierdzenie.
-Trzeci: wyślij żądanie dla własnej sali testowej bez pola potwierdzenia, np. usuń atrybut `name` przycisku w narzędziach przeglądarki przed kliknięciem.
-Celem jest sprawdzenie reguł serwera mimo starego lub zmienionego formularza.
-Zaliczenie: przed próbą zapisujesz oczekiwanie, po próbie komunikat i odczyt rzeczywistego stanu; żadna z trzech prób nie usuwa wiersza.
-Po drugim teście możesz przez edycję przywrócić swojej sali prefiks `LAB-`.
+Zweryfikujesz regułę na aktualnych danych, aby dawny podgląd nie pozwalał usunąć niewłaściwej sali.
+Zacznij od `rozszerzenia/usun.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/usun.php`.
+Przygotuj własną wolną LAB-T.
+Przewidź trzy próby: ID zwykłej 205, stare potwierdzenie po zmianie LAB-T na wolne R18 w drugiej karcie oraz POST bez decyzji potwierdz.
+Ostatnią próbę wykonaj gotowym formularzem proba-bez-potwierdzenia.php, bez zmieniania HTML.
+W każdej próbie ma być 403 i brak usunięcia wiersza.
+Dla starego potwierdzenia to samo ID ma nadal R18; po próbie możesz przywrócić prefiks przez edycję.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Jedno sprawdzenie dotyczy aktualnych danych w bazie, drugie obecności wymaganej decyzji w POST. Sam widok formularza nie rozstrzyga żadnego z nich.
+Porównaj stan przy otwarciu z ponownie odczytanym stanem podczas POST.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-| Próba | Wynik | Stan danych |
-| --- | --- | --- |
-| Bezpośrednie ID sali `205` | `403`, usuwamy wyłącznie sale testowe | `205` nadal istnieje. |
-| Stare potwierdzenie po zmianie `LAB-T` na `R18` | `403`, ta sama odmowa | Własne ID nadal ma `R18`. |
-| Brak `potwierdz=tak` | `403`, brak wymaganego potwierdzenia | Sala testowa nadal istnieje. |
+Pełny kod `rozszerzenia/usun.php`:
 
-Pierwszych dwóch prób pilnuje ponowny odczyt i sprawdzenie oznaczenia.
-Trzecią zatrzymuje warunek wymagający pola z przycisku.
-Nawet poprawny token nie pomija tych warunków.
+```php
+<?php
+session_start();
+header("Content-Type: text/html; charset=UTF-8");
+if (!isset($_SESSION["token_formularza"])) {
+    $_SESSION["token_formularza"] = bin2hex(random_bytes(32));
+}
+
+function pobierzNumerSali($db, $id)
+{
+    $stmt = mysqli_prepare($db, "SELECT numer_sali FROM sale WHERE id_sali = ?");
+    mysqli_stmt_bind_param($stmt, "i", $id);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $numer);
+    $wynik = null;
+    if (mysqli_stmt_fetch($stmt) === true) {
+        $wynik = $numer;
+    }
+    mysqli_stmt_close($stmt);
+    return $wynik;
+}
+
+$czyZapis = $_SERVER["REQUEST_METHOD"] === "POST";
+$wejscie = INPUT_GET;
+if ($czyZapis) {
+    $wejscie = INPUT_POST;
+}
+$id = filter_input($wejscie, "id", FILTER_VALIDATE_INT, [
+    "options" => ["min_range" => 1]
+]);
+if ($id === false || $id === null) {
+    http_response_code(400);
+    exit("Podaj poprawny identyfikator sali.");
+}
+if ($czyZapis) {
+    $token = $_POST["token"] ?? "";
+    if (!is_string($token) || !hash_equals($_SESSION["token_formularza"], $token)) {
+        http_response_code(403);
+        exit("Otwórz formularz ponownie i spróbuj jeszcze raz.");
+    }
+}
+if ($czyZapis && ($_POST["potwierdz"] ?? "") !== "tak") {
+    http_response_code(403);
+    exit("Brak wymaganego potwierdzenia.");
+}
+$komunikat = "";
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $numer = pobierzNumerSali($db, $id);
+    if ($numer === null) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    if (preg_match('/\ALAB-[A-Za-z0-9-]{1,6}\z/i', $numer) !== 1) {
+        http_response_code(403);
+        exit("Usuwamy wyłącznie sale testowe LAB-." );
+    }
+    if ($czyZapis) {
+        $stmt = mysqli_prepare($db, "DELETE FROM sale WHERE id_sali = ? AND numer_sali LIKE 'LAB-%'");
+        mysqli_stmt_bind_param($stmt, "i", $id);
+        mysqli_stmt_execute($stmt);
+        if (mysqli_stmt_affected_rows($stmt) !== 1) {
+            http_response_code(409);
+            exit("Nie usunięto sali. Otwórz potwierdzenie ponownie.");
+        }
+        header("Location: usunieto-sale.php", true, 303);
+        exit;
+    }
+} catch (mysqli_sql_exception $blad) {
+    if ($blad->getCode() === 1451) {
+        http_response_code(409);
+        $komunikat = "Nie można usunąć sali używanej w planie zajęć.";
+    } else {
+        http_response_code(500);
+        exit("Nie udało się obsłużyć usuwania sali.");
+    }
+}
+?>
+<!doctype html>
+<html lang="pl">
+<head><meta charset="UTF-8"><title>Usuń salę testową</title></head>
+<body>
+<h1>Usuń salę testową</h1>
+<p>Czy usunąć salę <?= htmlspecialchars($numer, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?>?</p>
+<p><?= htmlspecialchars($komunikat, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></p>
+<form action="usun.php" method="post">
+    <input type="hidden" name="id" value="<?= $id ?>">
+    <input type="hidden" name="token" value="<?= $_SESSION['token_formularza'] ?>">
+    <button type="submit" name="potwierdz" value="tak">Tak, usuń</button>
+</form>
+<p><a href="sala.php?id=<?= $id ?>">Anuluj</a></p>
+</body>
+</html>
+```
+
+Serwer ponownie czyta oznaczenie i sprawdza decyzję potwierdz.
+Stary ekran i poprawny token nie pomijają tych dwóch warunków.
 
 </details>
-
-Zapisz, co zabezpiecza przed usunięciem niewłaściwej sali: sprawdzenie w PHP czy sam wygląd listy?
-Wskaż też, jaka odrębna reguła bazy chroni plan zajęć.

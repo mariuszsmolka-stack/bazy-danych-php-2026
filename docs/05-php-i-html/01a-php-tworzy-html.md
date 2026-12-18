@@ -12,6 +12,8 @@ Pełna kolejność pracy jest w [ścieżce PHP do INF.03]({{ '/12-php-inf03/' | 
 
 Chcemy wyświetlić tekst na stronie, ale tworzyć go w programie PHP. Użyjemy znanej już instrukcji `echo`.
 
+<a id="7-ćwiczenia"></a>
+
 ## 1. Uruchom plik PHP
 
 Uruchom Apache w XAMPP. Utwórz plik `C:\xampp\htdocs\kurs-php\html_z_php.php` i otwórz adres:
@@ -81,6 +83,9 @@ Zmienna przechowuje nazwę. Kropka łączy fragment tekstu ze zmienną, a `echo`
 
 Zmień wartość `$nazwaObiektu` na `"Hekla"`. Po odświeżeniu zobaczysz **Obiekt: Hekla**. Układ wysyłanego akapitu pozostał taki sam.
 
+<a id="ćwiczenie-1---zmienna-i-echo"></a>
+<a id="ćwiczenie-2---lista-obiektów"></a>
+
 ## 5. Lista z kilku instrukcji echo
 
 Chcemy pokazać trzy obiekty jako listę. Każdy obiekt będzie osobnym elementem.
@@ -123,66 +128,15 @@ W pierwszym przykładzie PHP wysyła taki fragment HTML:
 
 Użyj w przeglądarce opcji „Pokaż źródło strony”. Zobaczysz znacznik `<p>` i tekst, ale nie zobaczysz instrukcji `echo`.
 
-## 7. Ćwiczenia
 
-Najpierw napisz kod samodzielnie. Potem uruchom plik przez `localhost` i sprawdź wynik.
+## Pierwsza samodzielna próba
 
-### Ćwiczenie 1 - zmienna i echo
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
 
-Utwórz zmienną `$panstwo` o wartości `"Islandia"`. Za pomocą `echo` wyświetl akapit z tekstem **Zwiedzamy: Islandia**.
+## Zastosuj w innym przypadku
 
-Potem zmień tylko wartość zmiennej na `"Polska"`. Sprawdź, jaki tekst zobaczysz po odświeżeniu strony.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Połącz początek akapitu, zmienną `$panstwo` i koniec akapitu za pomocą kropek.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-```php
-<?php
-$panstwo = "Islandia";
-
-echo "<p>Zwiedzamy: " . $panstwo . "</p>";
-?>
-```
-
-Wynik: **Zwiedzamy: Islandia**. Po zmianie wartości zmiennej na `"Polska"` wynik brzmi **Zwiedzamy: Polska**.
-
-</details>
-
-### Ćwiczenie 2 - lista obiektów
-
-Za pomocą `echo` utwórz listę z trzema elementami: **Strokkur**, **Skogafoss**, **Hekla**. Każdy obiekt ma być osobnym elementem listy.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Wyślij najpierw `<ul>`, potem trzy elementy `<li>`, a na końcu `</ul>`.
-
-</details>
-
-<details class="lesson-solution" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-```php
-<?php
-echo "<ul>";
-
-echo "<li>Strokkur</li>";
-echo "<li>Skogafoss</li>";
-echo "<li>Hekla</li>";
-
-echo "</ul>";
-?>
-```
-
-W przeglądarce zobaczysz trzy elementy listy: Strokkur, Skogafoss i Hekla.
-
-</details>
-
-`echo` może wysłać jeden fragment HTML lub kilka kolejnych fragmentów. W następnej lekcji wykorzystamy to do wyświetlania danych pobranych z bazy.
+[Wykonaj zadanie zastosowania]({{ '/01-podstawy-php/02-wlasne-funkcje.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

@@ -16,9 +16,22 @@ Tutaj znajdziesz dalsze przykłady wyświetlania danych z bazy.
 
 **Cel: wyświetlić tabelę turystów i ich punktów z bazy Islandia.** Zamiast wpisywać każdy wiersz ręcznie, polecimy PHP: pobierz rekord i utwórz dla niego wiersz HTML.
 
-## Część A - podstawowa, obowiązkowa
+<a id="część-a---podstawowa-obowiązkowa"></a>
+<a id="część-b---rozszerzenie-i-utrwalenie"></a>
+
+## Pokaz podstawowy
 
 Pracuj po kolei. Po kroku 3 możesz zrobić przerwę; przy powrocie przypomnij sobie, co kończy pętlę. Po części A powinieneś umieć wyjaśnić: **jedna iteracja pętli pobiera jednego turystę i tworzy jeden wiersz tabeli**.
+
+<a id="7-cztery-ćwiczenia-podstawowe"></a>
+<a id="ćwiczenie-1---akapit"></a>
+<a id="ćwiczenie-2---lista"></a>
+<a id="ćwiczenie-3---tabela"></a>
+<a id="ćwiczenie-4---ranking"></a>
+<a id="12-trzy-ćwiczenia-dodatkowe"></a>
+<a id="ćwiczenie-5---obiekty-islandii"></a>
+<a id="ćwiczenie-6---co-najmniej-20-punktów"></a>
+<a id="ćwiczenie-7---obiekt-i-rodzaj"></a>
 
 ### 1. Z czego składa się tabela?
 
@@ -250,115 +263,9 @@ mysqli_close($polaczenie);
 
 Uruchom stronę przez localhost. Powinieneś zobaczyć 13 wierszy danych. Kod czytamy od góry: połączenie => zapytanie => dokument HTML => pętla tworząca wiersze => zamknięcie połączenia. W źródle strony otrzymanym przez przeglądarkę są znaczniki HTML, a nie instrukcje PHP.
 
-### 7. Cztery ćwiczenia podstawowe
+### Samodzielna praktyka jest wskazana na końcu
 
-Ćwiczenie 1 wykonaj osobno. W ćwiczeniach 2-4 korzystaj z jednej kopii programu z kroku 6. Nie przepisuj połączenia ani obsługi błędów.
-
-#### Ćwiczenie 1 - akapit
-
-Napisz PHP, który wyświetli akapit „Moja wyprawa”.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Użyj `echo`, a tekst otocz znacznikami `p`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-
-```php
-<?php
-echo "<p>Moja wyprawa</p>";
-?>
-```
-
-
-</details>
-
-#### Ćwiczenie 2 - lista
-
-W programie z kroku 6 zastąp cały blok WIDOK listą nicków i punktów. Zostaw zapytanie bez zmian.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-Otwórz `ul` przed pętlą. Jedno `li` powstaje wewnątrz pętli.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-Wstaw zamiast zawartości bloku WIDOK:
-```php
-echo "<ul>";
-while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    $nick = htmlspecialchars($rekord["nick"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    echo "<li>" . $nick . " - " . (int)$rekord["punkty"] . "</li>";
-}
-echo "</ul>";
-```
-
-Wynik: 13 elementów, od Ewa - 23 do Adam - 11.
-
-</details>
-
-#### Ćwiczenie 3 - tabela
-
-Przerób listę z ćwiczenia 2 na tabelę z kolumnami Turysta i Punkty. Zmień tylko blok WIDOK.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Zastąp `ul` przez `table`. Przed pętlą dodaj nagłówki, a w pętli twórz `tr` z dwiema komórkami.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
-
-Wstaw zamiast zawartości bloku WIDOK:
-```php
-echo "<table>";
-echo "<tr><th>Turysta</th><th>Punkty</th></tr>";
-while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    $nick = htmlspecialchars($rekord["nick"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    echo "<tr><td>" . $nick . "</td><td>" . (int)$rekord["punkty"] . "</td></tr>";
-}
-echo "</table>";
-```
-
-Wynik: jeden nagłówek i 13 wierszy danych. Każdy rekord tworzy jeden wiersz.
-
-</details>
-
-#### Ćwiczenie 4 - ranking
-
-Zachowaj tabelę. Zmień tylko linię ZAPYTANIE, aby sortować malejąco po punktach, a przy remisie rosnąco po idTurysta.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 4</summary>
-
-Użyj `ORDER BY punkty DESC, idTurysta`. Pętla nie odpowiada za sortowanie.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 4</summary>
-
-
-```php
-$zapytanie = "SELECT nick, punkty FROM turysci ORDER BY punkty DESC, idTurysta;";
-```
-
-Początek wyniku: Ela - 51, Tomek - 46, Grzesiek - 45.
-
-</details>
-
-## Część B - rozszerzenie i utrwalenie
+## Rozwinięcie pokazu
 
 Najpierw samodzielnie wykonaj część A. Poniższe fragmenty rozwijają ten sam program; nie trzeba pisać od nowa obsługi połączenia.
 
@@ -416,100 +323,6 @@ if ($rekord === false) {
 
 `===` sprawdza wartość i typ. Odróżnia `false` (błąd odczytu) od `null` (koniec rekordów). Nie dodawaj tej kontroli zamiast sprawdzenia zapytania - dotyczy innego etapu. To gotowe rozszerzenie, nie warunek wykonania podstawowych ćwiczeń.
 
-### 12. Trzy ćwiczenia dodatkowe
-
-Każde rozpocznij od podstawowego programu z kroku 6. Zmieniaj tylko wskazane miejsca.
-
-#### Ćwiczenie 5 - obiekty Islandii
-
-Zmień ZAPYTANIE i WIDOK: pokaż listę nazw obiektów, których panstwo to Islandia, według idObiekt.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 5</summary>
-
-Pobierz `nazwa` z `obiekty`. W pętli czytaj klucz `nazwa` zamiast `nick`; nie wyświetlaj punktów.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 5</summary>
-
-Linia ZAPYTANIE:
-```php
-$zapytanie = "SELECT nazwa FROM obiekty WHERE panstwo = 'Islandia' ORDER BY idObiekt;";
-```
-Cały blok WIDOK:
-```php
-echo "<ul>";
-while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    $nazwa = htmlspecialchars($rekord["nazwa"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    echo "<li>" . $nazwa . "</li>";
-}
-echo "</ul>";
-```
-
-Wynik: 9 obiektów, od Strokkur do Dettifoss. Dopasuj też tytuł dokumentu i h1 do obiektów.
-
-</details>
-
-#### Ćwiczenie 6 - co najmniej 20 punktów
-
-W podstawowym programie tabeli zmień tylko ZAPYTANIE. Pokaż turystów z co najmniej 20 punktami, według idTurysta.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 6</summary>
-
-Warunek `WHERE punkty >= 20` umieść przed `ORDER BY`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 6</summary>
-
-
-```php
-$zapytanie = "SELECT nick, punkty FROM turysci WHERE punkty >= 20 ORDER BY idTurysta;";
-```
-
-Wynik: 7 turystów - Ewa, Paula, Ela, Piotrek, Tomek, Grzesiek, Ola.
-
-</details>
-
-#### Ćwiczenie 7 - obiekt i rodzaj
-
-Zmień ZAPYTANIE i WIDOK. Pokaż tabelę nazw obiektów Islandii oraz nazw ich rodzajów. Połącz tabele obiekty i rodzaje po idRodzaj, sortuj po idObiekt.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 7</summary>
-
-Pobierz `obiekty.nazwa` i `rodzaje.rodzaj`. Połączenie to `obiekty.idRodzaj = rodzaje.idRodzaj`. W PHP czytaj klucze `nazwa` oraz `rodzaj`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 7</summary>
-
-Linia ZAPYTANIE:
-```php
-$zapytanie = "SELECT obiekty.nazwa, rodzaje.rodzaj
-FROM obiekty JOIN rodzaje ON obiekty.idRodzaj = rodzaje.idRodzaj
-WHERE obiekty.panstwo = 'Islandia' ORDER BY obiekty.idObiekt;";
-```
-Cały blok WIDOK:
-```php
-echo "<table><tr><th>Obiekt</th><th>Rodzaj</th></tr>";
-while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
-    $nazwa = htmlspecialchars($rekord["nazwa"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    $rodzaj = htmlspecialchars($rekord["rodzaj"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    echo "<tr><td>" . $nazwa . "</td><td>" . $rodzaj . "</td></tr>";
-}
-echo "</table>";
-```
-
-Wynik: 9 wierszy. Początek: Strokkur - gorące źródło, Skogafoss - wodospad. Dopasuj tytuł dokumentu i h1 do obiektów.
-
-</details>
-
 ### 13. Podsumowanie i pomoc
 
 Jeden rekord trafia do `$rekord`. Jedno wykonanie ciała `while` tworzy jeden element listy lub jeden wiersz tabeli. HTML otaczający wszystkie rekordy powstaje poza pętlą.
@@ -519,3 +332,15 @@ Jeżeli pętla nie działa, sprawdź przypisanie `=` i pobieranie rekordu w waru
 Powtórka: [Podstawy PHP i pierwsze tablice]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}), [Odczytywanie danych z bazy Islandia]({{ '/02-php-i-mariadb/01-odczyt-danych.html' | relative_url }}) i [Wykonanie zapytań SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
 
 Dokumentacja: [mysqli_fetch_array()](https://www.php.net/manual/en/mysqli-result.fetch-array.php) oraz [htmlspecialchars()](https://www.php.net/manual/en/function.htmlspecialchars.php).
+
+## Pierwsza samodzielna próba
+
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
+
+## Zastosuj w innym przypadku
+
+[Wykonaj zadanie zastosowania]({{ '/05-php-i-html/01c-php-tabela-z-bazy.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

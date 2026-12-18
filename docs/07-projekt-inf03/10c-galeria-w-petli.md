@@ -75,45 +75,123 @@ W gotowym `#galeria` ma powstać dziewięć obrazów.
 <a id="ćwiczenie-3---odwrotna-kolejność-dodatkowe"></a>
 <a id="ćwiczenie-2---tylko-wodospady"></a>
 
-## Ćwiczenie. Dziewięć kopii jednego zdjęcia
 
-Wejście: ktoś zastąpił `h($rekord["plik"])` stałym napisem `Strokkur.jpg`.
-Napraw tylko źródło obrazu.
-Zaliczenie: dziewięć różnych wartości src, poprawne zdjęcia i nazwy.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+<a id="ćwiczenie-dziewięć-kopii-jednego-zdjęcia"></a>
+
+## Pierwsza próba - nazwy różne, zdjęcia te same
+
+Znajdziesz stałą wartość ukrytą w pętli, aby każdy obraz odpowiadał swojemu rekordowi.
+Zacznij od `g1.php` z paczki warsztatu, na kopii `Islandia`.
+Otwórz `http://localhost/warsztat-php/g1.php`.
+Plik generuje dziewięć elementów img, lecz każdy pokazuje Strokkur.
+Przywróć powiązanie pliku z bieżącym rekordem, bez zmian SQL i bez ręcznego wpisywania dziewięciu nazw.
+Sprawdź dziewięć różnych src oraz pary Strokkur/Strokkur.jpg i Hekla/hekla.jpg.
+Poprawne alt przy dziewięciu kopiach tego samego zdjęcia nie wystarcza.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Nazwa pliku ma zmieniać się wraz z bieżącym rekordem.
+Porównaj źródło obrazu z wartościami, które zmieniają się w kolejnych obiegach.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Przywróć `h($rekord["plik"])` w miejscu wartości `src`.
-Dla Hekli zobaczysz `hekla.jpg`, a dla Strokkur `Strokkur.jpg`; nie wystarczy zmienić samych alt.
+Pełny kod `g1.php`:
+
+```php
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+// Uzupełnij wyłącznie danymi swojego lokalnego stanowiska.
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
+if (!mysqli_set_charset($polaczenie, "utf8mb4")) {
+    mysqli_close($polaczenie);
+    exit("Błąd kodowania.");
+}
+function h($tekst) {
+    return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+$wynik = mysqli_query($polaczenie, "SELECT idObiekt, nazwa, plik FROM obiekty WHERE panstwo='Islandia' ORDER BY idObiekt");
+if ($wynik === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head>
+<body><h1>Warsztat PHP</h1>
+<section id="galeria"><?php
+while ($rekord = mysqli_fetch_array($wynik, MYSQLI_ASSOC)) {
+    echo '<img class="miniatury" src="' . h($rekord["plik"]) . '" alt="' . h($rekord["nazwa"]) . '" title="' . h($rekord["nazwa"]) . '">';
+}
+mysqli_close($polaczenie);
+?></section>
+</body></html>
+```
+
+Wartość plik jest odczytywana z bieżącego rekordu.
+Stały napis nie zmieniał się razem z nazwą obiektu.
 
 </details>
 
-## Ćwiczenie. Licznik nie może zużyć galerii
+W drugim wariancie gotowy odczyt zapisuje komplet wierszy przez `mysqli_fetch_all(..., MYSQLI_ASSOC)`.
+Otrzymana tablica może być użyta w kilku częściach strony.
+Indeks 0 oznacza pierwszy wpis, a foreach przechodzi po jej elementach.
 
-Wejście: ktoś policzył rekordy osobną pętlą fetch, zanim wykonał pętlę zdjęć.
-Napraw licznik bez ponownego wysłania SQL.
-Zaliczenie: napis 9 oraz dziewięć zdjęć.
+<a id="ćwiczenie-licznik-nie-może-zużyć-galerii"></a>
+
+## Zastosowanie - wyróżnienie nie może zużyć galerii
+
+Użyjesz tych samych danych w wyróżnieniu i galerii, bez gubienia pierwszego obiektu.
+Zacznij od `g2.php` z paczki warsztatu, na kopii `Islandia`.
+Otwórz `http://localhost/warsztat-php/g2.php`.
+Plik ma już aside polecany i miejsce na wszystkie obrazy.
+Dane z gotowego odczytu są w tablicy rekordy; wyróżnienie wybiera pierwszy wpis.
+Spraw, by galeria wciąż obejmowała komplet, bez drugiego zapytania.
+Aside pokazuje Strokkur, galeria ma dziewięć obrazów, w tym Strokkur.
+Pierwszy obraz nie może znikać dlatego, że był już użyty w aside.
 
 <details markdown="1" class="lesson-hint">
 <summary>Podpowiedź</summary>
 
-Liczba wierszy wyniku nie wymaga pobierania ich po kolei.
+Odczyt wyniku i przejście po gotowej tablicy to różne operacje.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
 <summary>Rozwiązanie</summary>
 
-Usuń pętlę liczącą.
-Przed pętlą galerii użyj `echo "Zdjęcia: " . mysqli_num_rows($wynik);`.
-Licznik nie przesuwa odczytu, więc galeria nadal pokaże wszystkie dziewięć obrazów.
+Pełny kod `g2.php`:
+
+```php
+<?php
+mysqli_report(MYSQLI_REPORT_OFF);
+$polaczenie = mysqli_connect("localhost", "WPISZ_UZYTKOWNIKA", "WPISZ_HASLO", "Islandia");
+if (!$polaczenie) { exit("Błąd połączenia."); }
+if (!mysqli_set_charset($polaczenie,"utf8mb4")) { mysqli_close($polaczenie); exit("Błąd kodowania."); }
+function h($tekst) { return htmlspecialchars((string)$tekst, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+$wynik = mysqli_query($polaczenie, "SELECT idObiekt,nazwa,plik FROM obiekty WHERE panstwo='Islandia' ORDER BY idObiekt");
+if ($wynik === false) { mysqli_close($polaczenie); exit("Błąd zapytania."); }
+$rekordy = mysqli_fetch_all($wynik, MYSQLI_ASSOC);
+mysqli_close($polaczenie);
+?>
+<!doctype html>
+<html lang="pl"><head><meta charset="UTF-8"><title>Warsztat PHP</title><link rel="stylesheet" href="styl.css"></head><body>
+<aside id="polecany"><?php $pierwszy = $rekordy[0]; echo h($pierwszy["nazwa"]); ?></aside><section id="galeria"><?php
+foreach ($rekordy as $rekord) { echo '<img src="' . h($rekord["plik"]) . '" alt="' . h($rekord["nazwa"]) . '">'; }
+?></section>
+</body></html>
+```
+
+fetch_all zapisuje wiersze jako tablicę.
+Odczyt jej pierwszego elementu nie usuwa go z późniejszego foreach; przesuwanie tablicy przez array_shift usuwało wyróżniony wpis.
 
 </details>

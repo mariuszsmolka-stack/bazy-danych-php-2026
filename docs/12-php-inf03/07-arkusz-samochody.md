@@ -37,6 +37,8 @@ Nie dopasowujesz programu do liczb widocznych na przykładowym zrzucie.
 | Pierwsza konfiguracja | Pierwszy rekord losowania | Wstawia markę, model i cenę przy a1.jpg | Cena i nazwy z jednego rekordu |
 | Druga konfiguracja | Drugi rekord tego samego losowania | Wstawia dane przy a2.jpg | Nie powtarza pierwszego przez błąd zmiennej |
 
+<a id="przenieś-mechanizm"></a>
+
 ## Dwa gotowe polecenia
 
 ```sql
@@ -135,24 +137,59 @@ Sprawdź, czy każda trójka marka/model/cena istnieje w bazie oraz czy oba miej
 Różne wiersze bazy mogą mieć takie same wartości widocznych pól.
 Dlatego identyczny tekst dwóch konfiguracji sam w sobie nie dowodzi błędu losowania.
 
-## Przenieś mechanizm
 
-Wejście: cena 72000, dopłata 0, potem dopłata 1000.
-Sprawdź funkcję bez bazy i wyjaśnij, dlaczego te wartości nie są narzucone środkowej tabeli.
-Zaliczenie: 72000 i 73000 oraz rozróżnienie obu wyników zapytań.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Autorskie zastosowanie po arkuszu
+
+Sprawdzisz własności losowego wyniku zamiast zgadywać konkretne liczby, potrzebne przy odświeżaniu konfiguratora.
+Zacznij od `test-losowania.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/test-losowania.php`.
+To autorski test PHP, nie dodatkowy skrypt wymagany przez arkusz.
+Masz demonstracyjną listę dozwolonych trójek i cztery próby.
+Funkcja ma przyjąć dokładnie dwie trójki istniejące na liście; te same widoczne dane mogą należeć do różnych wierszy bazy.
+Otrzymasz cztery OK, także dla dwóch jednakowych widocznych trójek.
+Jedna trójka oraz trójka wymyślona mają zostać odrzucone.
 
 <details markdown="1" class="lesson-hint">
-<summary>Podpowiedź do przeniesienia</summary>
+<summary>Podpowiedź</summary>
 
-Porównaj nazwy pól obu gotowych poleceń.
+Sprawdzaj liczbę i przynależność do danych, nie stałą cenę ze zrzutu.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Rozwiązanie testu przeniesienia</summary>
+<summary>Rozwiązanie</summary>
 
-`cenaCalkowita(72000,0)` zwraca 72000, a `cenaCalkowita(72000,1000)` zwraca 73000.
-Wywołujesz funkcję w lewej pętli.
-Losowanie nie zwraca dopłaty, więc w stałych miejscach prezentujesz jego pole cena.
+Pełny kod `test-losowania.php`:
+
+```php
+<?php
+function poprawneLosowanie($wybrane,$dopuszczalne) {
+    if (count($wybrane) !== 2) { return false; }
+    foreach ($wybrane as $wiersz) {
+        if (!in_array($wiersz,$dopuszczalne,true)) { return false; }
+    }
+    return true;
+}
+$a = ["marka"=>"BM","model"=>"alfa","cena"=>"70000"];
+$b = ["marka"=>"AM","model"=>"meta","cena"=>"97000"];
+$zly = ["marka"=>"X","model"=>"nieistniejący","cena"=>"1"];
+foreach ([[[$a,$b],true],[[$a,$a],true],[[$a],false],[[$a,$zly],false]] as $proba) {
+    echo poprawneLosowanie($proba[0],[$a,$b]) === $proba[1] ? "OK
+" : "BŁĄD
+";
+}
+```
+
+Test nie zakłada konkretnego losowania ani różnicy widocznych wartości.
+Odrzuca niepełny lub wymyślony wynik.
 
 </details>

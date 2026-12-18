@@ -10,6 +10,10 @@ Znasz już `GET`, walidację i odczyt przez `mysqli`.
 Teraz SQL będzie stały, a wartość z adresu przekażesz osobno, w miejsce `?`.
 To jest **zapytanie parametryzowane**.
 
+<a id="ćwiczenie-1-id-czy-napis-z-drzwi"></a>
+<a id="ćwiczenie-2-dlaczego-karty-nie-ma"></a>
+<a id="zadanie-z-oznaczenia-na-identyfikator"></a>
+
 ## Przygotuj bazę i konto
 
 Pracuj na lokalnym XAMPP z uruchomionymi Apache i MySQL/MariaDB.
@@ -128,82 +132,37 @@ Parametry oddzielają dane od składni SQL.
 `htmlspecialchars()` chroni znaczenie znaków dopiero podczas tworzenia HTML.
 Żaden z tych trzech kroków nie zastępuje pozostałych.
 
-## Ćwiczenie 1. ID czy napis z drzwi?
 
-Celem jest dopasowanie parametru do kolumny, nie do wyglądu jednego przykładu.
-Dane: `id_sali` ma typ `INT`, a `numer_sali` ma typ `VARCHAR(10)`; oznaczenie może być `32A`.
-W notatce uzupełnij `bind_param` dla wyszukania po ID oraz dla wyszukania po oznaczeniu.
-Zaliczenie: podajesz właściwe `i` lub `s` i wyjaśniasz, dlaczego nawet oznaczenie `205` nie zmienia typu całej kolumny.
+## Pliki do samodzielnej pracy
+
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - parametr do właściwego pola
+
+Dobierzesz typ wartości przekazywanej do gotowego odczytu, żeby oznaczenie z literą nie stało się innym numerem.
+Zacznij od `rozszerzenia/typ-parametru.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/typ-parametru.php`.
+Masz gotowy SELECT id_sali FROM sale WHERE numer_sali=? oraz kod szukający po oznaczeniu.
+Napraw wyłącznie powiązanie parametru PHP; zapytania nie piszesz.
+Dla numer=32A i numer=205 otrzymasz prawdziwe ID z Przeglądaj.
+Litera A nie może zostać odcięta.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Litera na końcu oznaczenia ma pozostać częścią wyszukiwanej wartości.
+Oceniasz typ wyszukiwanej wartości, nie typ otrzymanego wyniku.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-```php
-mysqli_stmt_bind_param($stmt, "i", $id);
-mysqli_stmt_bind_param($stmt, "s", $numer);
-```
-
-To dwa osobne przykłady, nie dwie instrukcje dla tego samego zapytania.
-ID jest liczbą całkowitą, oznaczenie napisem.
-Zastosowanie `i` do `32A` traci sens pełnego oznaczenia; parametr powinien mieć typ `s`, także dla napisu `205`.
-
-</details>
-
-## Ćwiczenie 2. Dlaczego karty nie ma?
-
-Wybierz z bazy jedno istniejące ID i jedno dodatnie ID, którego tam nie ma.
-Otwórz `sala.php` kolejno z `?id=abc`, bez parametru, z nieistniejącym ID i z istniejącym ID.
-Celem jest rozróżnienie błędnego wejścia od braku wiersza.
-Zaliczenie: cztery wpisy w notatce zawierają adres, komunikat oraz informację, czy wykonano odczyt SQL.
-
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
-
-Najpierw program sprawdza wejście. Dopiero później pyta bazę, czy taki wiersz istnieje.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
-
-| Próba | Efekt | Odczyt SQL |
-| --- | --- | --- |
-| `id=abc` | `400`, podaj poprawny identyfikator | Nie |
-| Brak `id` | `400`, podaj poprawny identyfikator | Nie |
-| Dodatnie ID bez wiersza | `404`, nie ma takiej sali | Tak |
-| ID istniejącej sali | Karta z oznaczeniem i ID | Tak |
-
-Brak wiersza nie jest błędem formatu identyfikatora.
-
-</details>
-
-## Zadanie. Z oznaczenia na identyfikator
-
-Dyżurny zna napis z drzwi, ale potrzebuje ID do linku.
-W `C:\xampp\htdocs\zs5-php\id-z-numeru.php` przygotuj odczyt pola `numer` z `GET`.
-Sprawdź poznany format 1-10 znaków, a potem wyszukaj tylko `id_sali` po `numer_sali`.
-Otwórz `http://localhost/zs5-php/id-z-numeru.php?numer=32A`.
-Zaliczenie: wynik zgadza się z phpMyAdmin, nie zakłada stałego ID, błędny format daje inny komunikat niż poprawne oznaczenie nieobecnej sali.
-Sprawdź także `?numer=32%20A` oraz wolne, poprawne oznaczenie znalezione przez porównanie z tabelą.
-
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
-
-Odwróć role kolumn w SELECT i WHERE. Dopasuj typ parametru do oznaczenia, a nie do wyniku.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
-
-**Plik `id-z-numeru.php` (pełny kod):**
+Pełny kod `rozszerzenia/typ-parametru.php`:
 
 ```php
 <?php
@@ -234,9 +193,109 @@ try {
 }
 ```
 
-Wstaw lokalne hasło i port jak w `sala.php`.
-Dla `32A` program podaje jej faktyczne ID.
-`32 A` daje `400`, a poprawne nieobecne oznaczenie `404`.
-Wynik rzutujemy na `int`, ponieważ wypisujemy liczbowy identyfikator.
+s przekazuje całe oznaczenie.
+Typ i dotyczyłby liczbowego id_sali, nie napisu z drzwi.
+
+</details>
+
+## Zastosowanie - kiedy parametr otrzymuje wartość?
+
+Prześledzisz moment wykonania gotowego polecenia, aby kolejne wyszukania nie używały poprzedniej wartości.
+Zacznij od `rozszerzenia/e2.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/e2.php`.
+W pliku jeden gotowy odczyt ma obsłużyć kolejno oznaczenia 205 i 32A.
+Napraw kolejność operacji PHP, nie twórz drugiego polecenia ani połączenia.
+Oba wiersze mają wskazać prawdziwe, różne ID z Przeglądaj.
+Pierwszy nie może pokazywać Brak, a drugi ID poprzedniej sali.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Sprawdź wartość związanej zmiennej dokładnie w chwili execute.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `rozszerzenia/e2.php`:
+
+```php
+<?php
+mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+$db = mysqli_connect("localhost","zs5_php","ZASTAP_WLASNYM_HASLEM","uczniowie_ZS5_php",3306);
+mysqli_set_charset($db,"utf8mb4");
+$stmt = mysqli_prepare($db,"SELECT id_sali FROM sale WHERE numer_sali=?");
+$numer = "";
+mysqli_stmt_bind_param($stmt,"s",$numer);
+foreach (["205","32A"] as $szukany) {
+    $numer = $szukany;
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt,$id);
+    if (mysqli_stmt_fetch($stmt) === true) { echo "<p>" . $szukany . ": ID " . (int)$id . "</p>"; }
+    else { echo "<p>Brak: " . $szukany . "</p>"; }
+    mysqli_stmt_free_result($stmt);
+}
+mysqli_stmt_close($stmt); mysqli_close($db);
+```
+
+Zmienna jest ustawiana przed wykonaniem.
+bind_param wiąże zmienną, a nie zamrożoną kopię pierwszego napisu.
+
+</details>
+
+## Zastosowanie - format i istnienie to dwie kontrole
+
+Oddzielisz poprawność oznaczenia od istnienia sali, potrzebne przy wyszukiwaniu po napisie z drzwi.
+Zacznij od `rozszerzenia/id-z-numeru.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/id-z-numeru.php`.
+Przed wyszukiwaniem przewidź odpowiedzi dla istniejącego 32A, błędnego 32 A i wolnego LAB-Z9.
+Użyj dostarczonego odczytu, bez projektowania SQL.
+32A daje rzeczywiste ID; 32 A kod 400; wolne LAB-Z9 kod 404.
+Uzasadnij, który test wymagał odczytu bazy.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Poprawny format nie gwarantuje obecności wiersza.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `rozszerzenia/id-z-numeru.php`:
+
+```php
+<?php
+header("Content-Type: text/html; charset=UTF-8");
+$numer = $_GET["numer"] ?? "";
+if (!is_string($numer) || preg_match('/\A[A-Za-z0-9-]{1,10}\z/', $numer) !== 1) {
+    http_response_code(400);
+    exit("Podaj poprawny numer sali.");
+}
+try {
+    mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+    $db = mysqli_connect("localhost", "zs5_php", "ZASTAP_WLASNYM_HASLEM", "uczniowie_ZS5_php", 3306);
+    mysqli_set_charset($db, "utf8mb4");
+    $stmt = mysqli_prepare($db, "SELECT id_sali FROM sale WHERE numer_sali = ?");
+    mysqli_stmt_bind_param($stmt, "s", $numer);
+    mysqli_stmt_execute($stmt);
+    mysqli_stmt_bind_result($stmt, $idSali);
+    if (mysqli_stmt_fetch($stmt) !== true) {
+        http_response_code(404);
+        exit("Nie ma takiej sali.");
+    }
+    echo "Identyfikator sali: " . (int) $idSali;
+    mysqli_stmt_close($stmt);
+    mysqli_close($db);
+} catch (mysqli_sql_exception $blad) {
+    http_response_code(500);
+    echo "Nie udało się odczytać sali.";
+}
+```
+
+Walidacja rozpoznaje 32 A przed SQL.
+Poprawne, lecz nieobecne LAB-Z9 rozpoznaje pusty odczyt.
 
 </details>

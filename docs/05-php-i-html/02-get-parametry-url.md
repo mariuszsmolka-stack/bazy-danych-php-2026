@@ -16,7 +16,13 @@ Jak sprawić, żeby ten sam plik pokazywał raz gejzer, a raz wodospad? Przekaż
 
 Korzystamy z bazy `Islandia` oraz umiejętności z materiału [Lista danych z MariaDB]({{ '/05-php-i-html/01b-php-lista-z-bazy.html' | relative_url }}). Najpierw wykonaj część A. Część B dodaje listę linków do tego samego programu.
 
-## Część A - podstawowa, obowiązkowa
+## Pokaz podstawowy
+
+<a id="4-ćwiczenie-2---wartość-albo-komunikat"></a>
+<a id="ćwiczenie-3---trzy-obiekty"></a>
+<a id="10-dwa-ćwiczenia-dodatkowe"></a>
+<a id="ćwiczenie-5---lista-linków"></a>
+<a id="ćwiczenie-6---lista--szczegóły--lista"></a>
 
 ### 1. Adres przekazuje informację
 
@@ -50,21 +56,8 @@ echo htmlspecialchars($_GET["id"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
 
 Przeglądarka pokaże `46`. Znana z materiału „PHP i HTML - pełne opracowanie” funkcja `htmlspecialchars()` zapewnia, że wartość wyświetlamy jako tekst, a nie kod HTML. Ten fragment pokazuje sam odczyt przy podanym parametrze. Za chwilę dodamy sprawdzenia, aby obsłużyć też inne adresy.
 
-**Ćwiczenie 1 - parametr w adresie.** Zapisz fragment jako `C:\xampp\htdocs\kurs-php\obiekt.php`. Włącz Apache w XAMPP. Otwórz kolejno `http://localhost/kurs-php/obiekt.php?id=46` oraz ten sam adres z `id=47`. Przewidź wynik przed odświeżeniem.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 1</summary>
-
-Nie zmieniaj pliku. Zmień tylko liczbę po `id=` w pasku adresu.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 1</summary>
-
-Dla `?id=46` otrzymasz `46`, dla `?id=47` otrzymasz `47`. Ten sam odczyt `$_GET["id"]` korzysta z wartości bieżącego żądania.
-
-</details>
+Przykład pokazowy: adres z id=46 daje 46, a z id=47 daje 47.
+Nie jest to osobne zadanie; wykorzystaj samodzielne próby z końca opracowania.
 
 ### 3. isset() - czy parametr został przekazany?
 
@@ -80,42 +73,6 @@ if (isset($_GET["id"])) {
 ```
 
 `isset()` sprawdza, czy wartość istnieje i jest różna od `null`. Dla `?id=46` wykona się pierwsza gałąź; bez parametru druga. **Obecność nie oznacza poprawności:** `?id=abc` i `?id=` również spełniają ten test. Nie wiemy jeszcze, czy otrzymaliśmy poprawny identyfikator.
-
-### 4. Ćwiczenie 2 - wartość albo komunikat
-
-W swoim `obiekt.php` połącz odczyt z kontrolą obecności. W rozwiązaniu znajdziesz również gotowy wzorzec techniczny `is_string()`, który sprawdza, czy otrzymaliśmy pojedynczy tekst; nie musisz go samodzielnie budować. Dla `?id=46` oraz `?id=47` pokaż wartość, a bez `id` komunikat. Nie używaj jeszcze bazy.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 2</summary>
-
-W gałęzi udanego `isset()` umieść odczyt z kroku 2. W `else` zostaw komunikat o braku parametru.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 2</summary>
-
-
-```php
-<?php
-if (isset($_GET["id"])) {
-    if (is_string($_GET["id"])) {
-        echo htmlspecialchars($_GET["id"], ENT_QUOTES | ENT_SUBSTITUTE, "UTF-8");
-    } else {
-        echo "Oczekiwano pojedynczej wartości id.";
-    }
-} else {
-    echo "Brakuje parametru id.";
-}
-?>
-```
-
-W tym rozwiązaniu `is_string()` jest gotową kontrolą: pozwala wyświetlić pojedynczy tekst. Skopiuj ją wraz z kodem. Na razie skup się na dwóch drogach: parametr jest obecny => pokazujemy wartość; parametru nie ma => pokazujemy komunikat. Szczegóły dodatkowej kontroli znajdują się w części B.
-
-
-</details>
-
-Po tym ćwiczeniu umiesz rozróżnić brak parametru od przekazanej wartości. Dopiero teraz użyjemy wartości do wyboru rekordu.
 
 ### 5. Parametr wskazuje rekord
 
@@ -251,48 +208,7 @@ Wszystkie kontrole są przed dokumentem HTML, więc zakończenie po błędzie ni
 
 **Poprawny identyfikator nie daje automatycznie prawa dostępu do rekordu.** W tej bazie ćwiczeniowej pokazujemy wyłącznie publiczne informacje turystyczne.
 
-#### Ćwiczenie 3 - trzy obiekty
-
-Korzystając z programu wyjściowego, otwórz adresy z `id=46`, `id=47` i `id=52`. Zapisz nazwę, państwo i sprawdź zmianę opisu. Nie zmieniaj programu.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 3</summary>
-
-Zmienia się tylko liczba w adresie. SQL korzysta ze zmiennej `$idObiekt`.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 3</summary>
-
-Otrzymasz kolejno Strokkur, Skogafoss i Heklę. Wszystkie trzy mają państwo Islandia, ale różne opisy: gejzeru, wodospadu i wulkanu. To ten sam plik i te same trzy instrukcje wyświetlania.
-
-</details>
-
-#### Ćwiczenie 4 - błędna wartość czy brak rekordu?
-
-Sprawdź samo `obiekt.php`, a potem `?id=abc`, `?id=-1` i `?id=999`. Przewidź, które adresy dotrą do zapytania SQL. Nie usuwaj żadnych danych z bazy.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 4</summary>
-
-Oddziel sprawdzenie liczby od szukania rekordu. `999` jest dodatnią liczbą, choć nie występuje w kursowej tabeli.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 4</summary>
-
-| Adres | Komunikat | Czy wykonano SELECT? |
-| --- | --- | --- |
-| Bez parametru | Brakuje parametru id. | Nie |
-| `?id=abc` | Niepoprawny identyfikator. | Nie |
-| `?id=-1` | Niepoprawny identyfikator. | Nie |
-| `?id=999` | Nie znaleziono obiektu. | Tak, jeśli połączenie i zapytanie się powiodły |
-
-Niepoprawna wartość jest odrzucana przed bazą. Poprawna liczba bez rekordu daje poprawny, ale pusty wynik SELECT.
-
-</details>
+<a id="część-a---podstawowa-obowiązkowa"></a>
 
 ## Część B - rozszerzenie
 
@@ -323,6 +239,8 @@ Przy odczycie wyniku `mysqli_fetch_array()` wartości te mają inne znaczenie: `
 `href` wskazuje adres docelowy, a tekst między znacznikami to widoczna nazwa linku. Kliknięcie wywołuje `obiekt.php` z parametrem `id=46`. Względny adres szuka pliku w tym samym katalogu.
 
 Oba pliki lokalne będą w `C:\xampp\htdocs\kurs-php`: `lista_obiektow.php` i `obiekt.php`. Otwieraj listę pod `http://localhost/kurs-php/lista_obiektow.php`.
+
+<a id="ćwiczenie-4---błędna-wartość-czy-brak-rekordu"></a>
 
 ### 9. PHP tworzy link dla każdego rekordu
 
@@ -400,48 +318,7 @@ mysqli_close($polaczenie);
 
 W porównaniu z lekcją 8 zmieniły się zapytanie i zawartość `li`. Połączenie oraz obsługa zapytania mają znany układ. Oryginalne dane dają 9 linków do obiektów Islandii.
 
-### 10. Dwa ćwiczenia dodatkowe
-
-#### Ćwiczenie 5 - lista linków
-
-Uruchom `lista_obiektow.php`. Sprawdź, czy lista zawiera wszystkie 9 obiektów Islandii i czy pierwsze dwa linki wskazują odpowiednie identyfikatory.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 5</summary>
-
-Sprawdź `href` w źródle strony lub najeżdżając na link. Numer pochodzi z rekordu, nie z pozycji na liście.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 5</summary>
-
-Lista powstaje z programu w kroku 9. Pierwsze linki to `obiekt.php?id=46` (Strokkur) i `obiekt.php?id=47` (Skogafoss). Nie trzeba przepisywać programu szczegółów.
-
-</details>
-
-#### Ćwiczenie 6 - lista => szczegóły => lista
-
-Kliknij Strokkur, potem sprawdź Skogafoss. Do pliku `obiekt.php` dodaj link powrotny do listy, bez zmieniania zapytania i kontroli parametru.
-
-<details class="lesson-hint" markdown="1">
-<summary>Podpowiedź - ćwiczenie 6</summary>
-
-Wstaw zwykły HTML po zamykającym `?>`, przed `</body>`. Link powinien wskazywać plik listy w tym samym katalogu.
-
-</details>
-
-<details class="lesson-hint" markdown="1">
-<summary>Rozwiązanie - ćwiczenie 6</summary>
-
-
-```html
-<p><a href="lista_obiektow.php">Powrót do listy obiektów</a></p>
-```
-
-Kliknięcie nazwy wysyła id do programu szczegółów, a link powrotny otwiera listę. Nie potrzebujemy formularza ani nowego zapytania w pliku szczegółów.
-
-</details>
+### Dalsza praktyka
 
 ### 11. Typowe błędy
 
@@ -463,3 +340,15 @@ Kliknięcie linku `id=46` uruchamia plik szczegółów. PHP odczytuje i sprawdza
 `isset()` znajduje się w [ściądze funkcji INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}). Przekazywanie GET opisano w analizowanym arkuszu osobno. Nie oznacza to, że cały program ani każdy wzorzec walidacji z tej lekcji został podany w arkuszu.
 
 Dokumentacja PHP: [$_GET](https://www.php.net/manual/en/reserved.variables.get.php), [isset()](https://www.php.net/manual/en/function.isset.php), [filter_input()](https://www.php.net/manual/en/function.filter-input.php).
+
+## Pierwsza samodzielna próba
+
+[Otwórz pierwszą próbę w lekcji podstawowej]({{ '/05-php-i-html/02b-get-rekord-z-bazy.html' | relative_url }}).
+Tam otrzymasz konkretny plik startowy, zachowanie do uzyskania i kontrolę wyniku.
+Wróć do tego opracowania, jeżeli potrzebujesz obejrzeć pokaz jeszcze raz.
+
+## Zastosuj w innym przypadku
+
+[Wykonaj zadanie zastosowania]({{ '/05-php-i-html/02c-get-linki-do-rekordow.html' | relative_url }}).
+To dalsza decyzja w tym samym mechanizmie, a nie nowy zestaw do zaliczenia przez zmianę nazw.
+Nie liczymy tych odwołań jako kolejnych ćwiczeń.

@@ -9,6 +9,8 @@ Gdy trzeba ją zmienić, poprawiasz dwa miejsca, tak jak dwa opisy turystów na 
 Teraz działająca aplikacja jest dobrym powodem, żeby wydzielić wspólny kod.
 Zachowasz listę, kartę, dodawanie, edycję i kontrolowane usuwanie, bez tworzenia nowej bazy ani zmiany tabel.
 
+<a id="ćwiczenie-2-reguła-bez-formularza-i-bez-bazy"></a>
+
 ## Co należy do którego pliku?
 
 | Plik | Odpowiedzialność |
@@ -126,64 +128,73 @@ Jeśli pojawi się „Cannot redeclare”, sprawdź punkt 3; ta sama definicja z
 PHP zgłosi „Call to undefined function”.
 Nie naprawiaj tego kolejną kopią funkcji; przywróć właściwe dołączenie.
 
-## Ćwiczenie 1. Dlaczego funkcji nie ma?
 
-Wspólny `funkcje.php` leży już w folderze aplikacji.
-Zapisz tam poniższy `brak-funkcji.php` i uruchom go w terminalu przez `C:\xampp\php\php.exe brak-funkcji.php`.
-Celem jest rozpoznanie błędu zależności, bez kopiowania definicji.
-Zaliczenie: zapisujesz przyczynę, dodajesz jedną instrukcję i po poprawce otrzymujesz `bool(true)`.
+## Pliki do samodzielnej pracy
 
-**Plik `brak-funkcji.php` (pełny kod):**
+[Pobierz warsztat ćwiczeń PHP]({{ '/12-php-inf03/pliki/cwiczenia-php.zip' | relative_url }}).
+Rozpakuj go do `C:\xampp\htdocs\warsztat-php`, zachowując podfoldery.
+To osobne pliki zadań; działający pokaz z początku lekcji pozostaw bez zmian.
+W plikach wymagających bazy ustaw swoje lokalne połączenie jak w pokazie i użyj wskazanej kopii danych.
+Wszystkie potrzebne sekcje, formularze i polecenia SQL są dostarczone.
+Zmieniasz PHP, nie układ strony.
+
+## Pierwsza próba - plik obok to jeszcze nie zależność
+
+Rozpoznasz brak dołączenia definicji, żeby nie naprawiać go kopiowaniem funkcji do każdej strony.
+Zacznij od `rozszerzenia/brak-funkcji.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/brak-funkcji.php`.
+funkcje.php leży już obok gotowej próby.
+Napraw jedną zależność PHP, nie przenoś definicji do pliku próby.
+Wynik dla 32A to bool(true).
+Zmień argument na 32 A: bool(false), bez połączenia z bazą.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+PHP nie przeszukuje automatycznie pozostałych plików folderu.
+
+</details>
+
+<details markdown="1" class="lesson-solution">
+<summary>Rozwiązanie</summary>
+
+Pełny kod `rozszerzenia/brak-funkcji.php`:
 
 ```php
 <?php
+require_once __DIR__ . "/funkcje.php";
 var_dump(poprawnyNumerSali("32A"));
 ```
 
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+require_once dołącza wspólną definicję.
+Dane do walidacji nie wymagają tworzenia połączenia z bazą.
 
-PHP nie szuka automatycznie funkcji w każdym pliku z tego samego folderu.
+</details>
+
+<a id="ćwiczenie-1-dlaczego-funkcji-nie-ma"></a>
+
+## Zastosowanie - test ma sam wykryć pomyłkę
+
+Zbudujesz test porównujący wynik z oczekiwaniem, żeby sześć wypisanych wartości nie wymagało ręcznego zgadywania.
+Zacznij od `rozszerzenia/test-walidacji.php` z paczki warsztatu, bez bazy.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/test-walidacji.php`.
+W pliku są sześć par danych i oczekiwań oraz gotowe miejsce komunikatu.
+Uzupełnij porównanie PHP; funkcji walidującej i danych nie zmieniaj.
+Zobacz sześć OK.
+Celowo odwróć jedno oczekiwanie: tylko ten przypadek ma dać BŁĄD.
+Tablica jako wejście nie może wywołać błędu typu.
+
+<details markdown="1" class="lesson-hint">
+<summary>Podpowiedź</summary>
+
+Otrzymany wynik i oczekiwanie nie są tym samym polem pary.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Przed wywołaniem dodaj:
-
-```php
-require_once __DIR__ . "/funkcje.php";
-```
-
-Bez niego kod kończy się błędem niezdefiniowanej funkcji.
-Po dołączeniu pliku funkcja jest znana i zwraca `true` dla `32A`.
-Nie potrzebuje połączenia z bazą, bo wywołujesz tylko walidację.
-
-</details>
-
-## Ćwiczenie 2. Reguła bez formularza i bez bazy
-
-W `test-walidacji.php` obok `funkcje.php` przygotuj automatyczny test `poprawnyNumerSali()`.
-Dane to `32A`, pusty napis, `32 A`, `ABCDEFGHIJ`, `ABCDEFGHIJK` i tablica `["32A"]`.
-Przed uruchomieniem zapisz oczekiwane wartości logiczne.
-Umieść dane i oczekiwany wynik w parach, przejdź po nich pętlą i dla każdej porównaj rzeczywisty wynik z oczekiwanym przez `===`.
-Program ma wypisać `OK` lub `BŁĄD`, a nie tylko pokazać wyniki do ręcznego odczytania.
-Celem jest sprawdzenie samej reguły, bez Apache, formularza i SQL.
-Uruchom `C:\xampp\php\php.exe test-walidacji.php` w folderze aplikacji.
-Zaliczenie: widzisz sześć `OK`, tablica nie wywołuje błędu typu, a po celowej zmianie jednego oczekiwania test wypisuje w tym miejscu `BŁĄD`.
-
-<details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
-
-Jeden przypadek ma niewłaściwy typ danych. Wspólna funkcja powinna poradzić sobie także z nim.
-
-</details>
-
-<details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
-
-**Plik `test-walidacji.php` (pełny kod):**
+Pełny kod `rozszerzenia/test-walidacji.php`:
 
 ```php
 <?php
@@ -202,59 +213,37 @@ foreach ($przypadki as $przypadek) {
 }
 ```
 
-Każda para zawiera dane pod indeksem `0` i oczekiwanie pod indeksem `1`.
-Oczekiwane wyniki w kolejności to `true`, `false`, `false`, `true`, `false`, `false`, więc program wypisuje sześć linii `OK`.
-Dziesięć znaków jest dopuszczalne, jedenaście już nie.
-Sprawdzenie `is_string()` zatrzymuje tablicę przed wyrażeniem regularnym.
-Gdy w pierwszej parze celowo zmienisz oczekiwanie na `false`, pierwsza linia staje się `BŁĄD`; przywróć potem poprawne oczekiwanie.
+Ścisłe porównanie sprawdza również typ wyniku.
+Test kontrolny z błędnym oczekiwaniem wykazuje, że program nie wypisuje OK bezwarunkowo.
 
 </details>
 
-## Zadanie. Rejestr sal od początku do końca
+<a id="zadanie-rejestr-sal-od-początku-do-końca"></a>
 
-Masz już cztery strony po wydzieleniu wspólnych funkcji i stronę po usunięciu.
-Celem jest połączenie ich w działający rejestr, nie dopisanie kolejnej odizolowanej strony.
-Utwórz `lista-sal.php` w tym samym folderze.
-Odczytaj `id_sali` i `numer_sali`, posortuj po oznaczeniu i pokaż dla każdej sali link do karty oraz edycji.
-Link do **potwierdzenia**, nie bezpośredniego kasowania, pokazuj tylko wtedy, gdy `czySalaTestowa()` zwraca `true`.
-Dodaj link do formularza nowej sali.
-Użyj wspólnego połączenia, funkcji oraz bezpiecznego wyświetlania oznaczeń.
-Nie zmieniaj praw konta ani tabel.
+## Zastosowanie - rejestr działa jako całość
 
-Dopiero gdy lista istnieje, dodaj powroty do `lista-sal.php` w karcie, dodawaniu, edycji i stronie po usunięciu.
-W `sala.php` dopisz po wypisaniu ID:
-
-```php
-echo '<p><a href="lista-sal.php">Lista sal</a></p>';
-```
-
-W `dodaj.php`, `edytuj.php` i `usunieto-sale.php` przed `</body>` dopisz:
-
-```html
-<p><a href="lista-sal.php">Lista sal</a></p>
-```
-
-Otwórz `http://localhost/zs5-php/lista-sal.php`.
-Wybierz wolne `LAB-K2`, dodaj je, wróć na listę, otwórz kartę, zmień na wolne `LAB-K3`, anuluj pierwsze usuwanie, a potem potwierdź drugie.
-Przed próbą zapisz, które ID ma być stałe i kiedy liczba sal się zmieni.
-Zaliczenie: lista i karta pokazują to samo oznaczenie, edycja zachowuje ID, anulowanie zachowuje wiersz, a końcowe usunięcie usuwa tylko własny wiersz.
-Sala `205` nadal istnieje i nie ma w liście linku usuwania.
-Zapisz wyniki odczytów z phpMyAdmin oraz jedną sytuację, której nie wyjaśnia sam komunikat na ekranie.
+Połączysz kontrolę interfejsu z kontrolą serwera, żeby brak linku nie był jedyną ochroną danych.
+Zacznij od `rozszerzenia/projekt/lista-sal.php` z paczki warsztatu, na kopii `uczniowie_ZS5_php`.
+Otwórz `http://localhost/warsztat-php/rozszerzenia/projekt/lista-sal.php`.
+Cały gotowy szkielet aplikacji jest w folderze projekt; połączenie ustaw tylko w db.php.
+SQL i widoki są gotowe.
+Napraw wybór sal, dla których PHP pokazuje link usuwania, a potem sam zaplanuj test przejścia przez dodanie, kartę, edycję, anulowanie i usunięcie własnego wiersza.
+205 nie ma linku usunięcia, LAB-K2 go ma.
+Dodaj LAB-K2, zmień na LAB-K3, anuluj pierwsze usuwanie i potwierdź drugie.
+ID pozostaje stałe do usunięcia, liczby sal to N+1, N+1, N+1, N.
+Ręczne wejście na usun.php z ID 205 nadal daje 403.
 
 <details markdown="1" class="lesson-hint">
-<summary>Pokaż podpowiedź</summary>
+<summary>Podpowiedź</summary>
 
-Lista nie potrzebuje parametru z adresu, więc może użyć zwykłego SELECT. Linki do konkretnych czynności muszą przenosić ID, nie numer z drzwi.
+Reguła widoczności linku powinna użyć tej samej wspólnej funkcji co reguła serwera.
 
 </details>
 
 <details markdown="1" class="lesson-solution">
-<summary>Pokaż rozwiązanie</summary>
+<summary>Rozwiązanie</summary>
 
-Pozostałe pliki składasz dokładnie według instrukcji wydzielenia kodu powyżej.
-Brakującą listę może realizować taki plik:
-
-**Plik `lista-sal.php` (pełny kod):**
+Pełny kod `rozszerzenia/projekt/lista-sal.php`:
 
 ```php
 <?php
@@ -294,24 +283,7 @@ mysqli_free_result($wynik);
 mysqli_close($db);
 ```
 
-Zapytanie listy nie zawiera danych użytkownika, więc nie potrzebuje miejsca `?`.
-`while (...):` i `endwhile;` obejmują powtarzany fragment HTML.
-`(int)` zapewnia liczbowe ID w linku; oznaczenie jest wyświetlane przez `htmlspecialchars()`.
-
-Przy początkowej liczbie sal `N` scenariusz daje:
-
-| Etap | Oznaczenie własnego ID | Liczba sal |
-| --- | --- | --- |
-| Po dodaniu | `LAB-K2` | `N + 1` |
-| Po edycji | `LAB-K3`, to samo ID | `N + 1` |
-| Po anulowaniu | Nadal `LAB-K3` | `N + 1` |
-| Po usunięciu | Brak tego ID | `N` |
-
-Brak linku usuwania przy `205` poprawia interfejs, ale odmowę nadal musi wymusić `usun.php`.
-Sam komunikat sukcesu nie dowodzi stanu całej tabeli; porównanie odczytów pokazuje, czy nie zmieniono innych wierszy.
+Lista korzysta z czySalaTestowa, a serwer sprawdza tę regułę ponownie.
+Pełna próba dowodzi zgodności stron oraz stanu danych, nie tylko obecności przycisków.
 
 </details>
-
-Nie publikujesz działającej aplikacji ani lokalnych haseł.
-Kończysz z lokalnym projektem w XAMPP, który umiesz uruchomić i sprawdzić.
-Zapisz własnymi słowami, dlaczego jedna reguła w `funkcje.php` jest łatwiejsza do utrzymania niż dwie kopie w formularzach.
