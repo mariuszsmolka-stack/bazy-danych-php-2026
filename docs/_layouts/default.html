@@ -1,6 +1,7 @@
 {% assign computed_title = page.title %}
 {% if computed_title == nil or computed_title == '' %}
-  {% for section in site.data.navigation.sections %}
+  {% assign navigation_sections = site.data.navigation.sections | concat: site.data.navigation.extras %}
+{% for section in navigation_sections %}
     {% if page.path == section.url %}
       {% assign computed_title = section.title %}
     {% endif %}

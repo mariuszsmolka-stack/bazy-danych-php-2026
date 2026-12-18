@@ -1,52 +1,50 @@
-{% assign previous_title = nil %}
-{% assign previous_url = nil %}
-{% assign next_title = nil %}
-{% assign next_url = nil %}
-{% assign found_current = false %}
-
+{% assign current_track = nil %}
+{% assign previous_lesson = nil %}
+{% assign next_lesson = nil %}
 {% for section in site.data.navigation.sections %}
   {% for item in section.lessons %}
-    {% if item.course_path %}
-      {% if found_current and next_url == nil %}
-        {% assign next_title = item.title %}
-        {% assign next_url = item.url %}
-      {% endif %}
-
-      {% if item.url == page.path %}
-        {% assign found_current = true %}
-      {% elsif found_current == false %}
-        {% assign previous_title = item.title %}
-        {% assign previous_url = item.url %}
-      {% endif %}
+    {% if item.url == page.path %}
+      {% assign current_track = section %}
+      {% assign previous_index = forloop.index0 | minus: 1 %}
+      {% assign next_index = forloop.index0 | plus: 1 %}
+      {% unless forloop.first %}{% assign previous_lesson = section.lessons[previous_index] %}{% endunless %}
+      {% unless forloop.last %}{% assign next_lesson = section.lessons[next_index] %}{% endunless %}
     {% endif %}
   {% endfor %}
 {% endfor %}
-
+{% if page.path != 'index.md' %}
+  {% if current_track %}
+    {% assign toc_url = current_track.url %}
+  {% else %}
+    {% assign toc_url = 'index.md#materialy-dodatkowe' %}
+  {% endif %}
+  {% assign toc_href = toc_url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
 <nav class="lesson-nav" aria-label="Nawigacja lekcji">
   <div class="lesson-nav__slot lesson-nav__slot--prev">
-    {% if found_current and previous_url %}
-      {% assign previous_href = previous_url | replace: 'index.md', '' | replace: 'README.md', '' | replace: '.md', '.html' | relative_url %}
+    {% if previous_lesson %}
+      {% assign previous_href = previous_lesson.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
       <a class="lesson-nav__button" href="{{ previous_href }}">
         <span class="lesson-nav__label">Poprzednia lekcja</span>
-        <span class="lesson-nav__title">{{ previous_title }}</span>
+        <span class="lesson-nav__title">{{ previous_lesson.title }}</span>
       </a>
     {% endif %}
   </div>
-
   <div class="lesson-nav__slot lesson-nav__slot--toc">
-    <a class="lesson-nav__button lesson-nav__button--toc" href="{{ '/' | relative_url }}">
-      <span class="lesson-nav__label">Spis treści</span>
-      <span class="lesson-nav__title">Strona główna kursu</span>
+    <a class="lesson-nav__button lesson-nav__button--toc" href="{{ toc_href }}">
+      <span class="lesson-nav__label">Powrót do spisu</span>
+      <span class="lesson-nav__title">{% if current_track %}{{ current_track.title }}{% else %}Materiały dodatkowe{% endif %}</span>
     </a>
   </div>
-
   <div class="lesson-nav__slot lesson-nav__slot--next">
-    {% if found_current and next_url %}
-      {% assign next_href = next_url | replace: 'index.md', '' | replace: 'README.md', '' | replace: '.md', '.html' | relative_url %}
+    {% if next_lesson %}
+      {% assign next_href = next_lesson.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
       <a class="lesson-nav__button" href="{{ next_href }}">
         <span class="lesson-nav__label">Następna lekcja</span>
-        <span class="lesson-nav__title">{{ next_title }}</span>
+        <span class="lesson-nav__title">{{ next_lesson.title }}</span>
       </a>
+    {% elsif current_track %}
+      <p>Koniec ścieżki. Wybierz kolejny moduł w spisie.</p>
     {% endif %}
   </div>
 </nav>
+{% endif %}

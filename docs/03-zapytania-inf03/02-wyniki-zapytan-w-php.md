@@ -4,11 +4,11 @@ title: Wykonanie zapytań SQL w PHP
 
 # Lekcja 4 - Wykonanie czterech zapytań SQL w PHP
 
-W poprzedniej lekcji uruchamialiśmy cztery zapytania w phpMyAdmin. Teraz wykonamy je w PHP i obejrzymy wyniki.
+W powiązanym materiale SQL uruchamialiśmy cztery zapytania w phpMyAdmin. Teraz wykonamy je w PHP i obejrzymy wyniki.
 
 Użyjemy bazy `Islandia`, XAMPP i VS Code. Nie zmieniamy bazy ani jej danych.
 
-Potrzebujesz czterech zapytań z [poprzedniej lekcji]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}). Jeśli nie pamiętasz składni funkcji, otwórz [ściągę INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}).
+Potrzebujesz czterech zapytań z [materiału „Cztery zapytania SQL” w ścieżce SQL]({{ '/03-zapytania-inf03/01-cztery-zapytania.html' | relative_url }}). Jeśli nie pamiętasz składni funkcji, otwórz [ściągę INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }}).
 
 ## 1. Co już znamy?
 
@@ -65,7 +65,7 @@ Zapytanie nie zawiera `ORDER BY`, więc `Strokkur` nie musi być pierwszy. Spraw
 
 ## 3. Ćwiczenia - zamieniaj tylko zapytanie
 
-1. Wstaw do `$zapytanie` SQL z zadania 2 poprzedniej lekcji. Uruchom program. Sprawdź, czy wynik zawiera `Strokkur` i `gorące źródło`.
+1. Wstaw do `$zapytanie` SQL z zadania 2 materiału „Cztery zapytania SQL”. Uruchom program. Sprawdź, czy wynik zawiera `Strokkur` i `gorące źródło`.
 2. Wstaw SQL z zadania 3 i uruchom program. Sprawdź, czy pobrano 4 wodospady z Islandii.
 3. Wstaw SQL z zadania 4 i uruchom program. Sprawdź, czy wynik ma 8 grup. Porównaj liczby obiektów z wynikiem w phpMyAdmin.
 

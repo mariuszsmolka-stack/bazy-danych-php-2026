@@ -1,27 +1,32 @@
+{% assign navigation_sections = site.data.navigation.sections | concat: site.data.navigation.extras %}
+{% assign main_section_count = site.data.navigation.sections | size %}
 <nav class="course-sidebar__nav" aria-label="Spis treści kursu">
-  {% for section in site.data.navigation.sections %}
+  {% for section in navigation_sections %}
+    {% if forloop.index0 == main_section_count %}<h2 class="course-sidebar__title">Materiały dodatkowe</h2>{% endif %}
     {% assign section_href = section.url | replace: 'index.md', '' | replace: 'README.md', '' | replace: '.md', '.html' | relative_url %}
     {% assign section_active = false %}
-    {% if page.path == section.url %}
-      {% assign section_active = true %}
-    {% endif %}
     {% for item in section.lessons %}
-      {% if page.path == item.url %}
-        {% assign section_active = true %}
-      {% endif %}
+      {% if page.path == item.url %}{% assign section_active = true %}{% endif %}
     {% endfor %}
-
     <section class="course-sidebar__section{% if section_active %} is-open{% endif %}">
-      <h2 class="course-sidebar__title">
-        <a href="{{ section_href }}">{{ section.title }}</a>
-      </h2>
-
+      <h2 class="course-sidebar__title"><a href="{{ section_href }}">{{ section.title }}</a></h2>
       <ul class="course-sidebar__list">
+        {% assign previous_part = nil %}
         {% for item in section.lessons %}
+          {% if item.part and item.part != previous_part %}
+          <li><strong>{{ item.part }}</strong></li>
+          {% assign previous_part = item.part %}
+          {% endif %}
           {% assign item_href = item.url | replace: 'index.md', '' | replace: 'README.md', '' | replace: '.md', '.html' | relative_url %}
-          <li>
-            <a class="course-sidebar__link{% if page.path == item.url %} is-active{% endif %}" href="{{ item_href }}">{{ item.title }}</a>
-          </li>
+          <li><a class="course-sidebar__link{% if page.path == item.url %} is-active{% endif %}" href="{{ item_href }}">{{ item.title }}</a></li>
+          {% for reference in item.related %}
+          {% assign reference_href = reference.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+          <li class="course-sidebar__reference"><a class="course-sidebar__link" href="{{ reference_href }}">Zobacz także: {{ reference.title }}</a></li>
+          {% endfor %}
+        {% endfor %}
+        {% for reference in section.related %}
+        {% assign reference_href = reference.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+        <li class="course-sidebar__reference"><a class="course-sidebar__link" href="{{ reference_href }}">Zobacz także: {{ reference.title }}</a></li>
         {% endfor %}
       </ul>
     </section>

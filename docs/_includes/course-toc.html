@@ -1,0 +1,75 @@
+<nav aria-label="Wybierz ścieżkę nauki">
+  <ul>
+    {% for section in site.data.navigation.sections %}
+    {% assign track_href = section.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+    <li><a href="{{ track_href }}">{{ section.title }}</a></li>
+    {% endfor %}
+  </ul>
+</nav>
+{% for section in site.data.navigation.sections %}
+<section id="{{ section.url | split: '#' | last }}" aria-labelledby="track-{{ section.id }}">
+  <h2 id="track-{{ section.id }}">{{ section.title }}</h2>
+  <p>{{ section.description }}</p>
+  {% assign first_lesson = section.lessons | first %}
+  {% assign first_href = first_lesson.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+  <p><strong>Zacznij tutaj:</strong> <a href="{{ first_href }}">{{ first_lesson.title }}</a>.</p>
+  <p><strong>Co trzeba już umieć:</strong> {{ section.prerequisites }}</p>
+  <p><strong>Baza:</strong> {{ section.database }}</p>
+  {% assign previous_part = nil %}
+  {% for item in section.lessons %}
+    {% if item.part != previous_part %}
+      {% unless forloop.first %}</ol>{% endunless %}
+      <h3>{{ item.part }}</h3>
+      <ol start="{{ forloop.index }}">
+      {% assign previous_part = item.part %}
+    {% endif %}
+    {% assign item_href = item.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+    <li>
+      <a href="{{ item_href }}">{{ item.title }}</a>
+      {% if item.notice %}<p><strong>Planowane:</strong> {{ item.notice }}</p>{% endif %}
+      {% if item.related %}
+      <ul>
+        {% for reference in item.related %}
+        {% assign reference_href = reference.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+        <li><a href="{{ reference_href }}">{{ reference.title }}</a></li>
+        {% endfor %}
+      </ul>
+      {% endif %}
+    </li>
+    {% if forloop.last %}</ol>{% endif %}
+  {% endfor %}
+  {% if section.related %}
+  <p><strong>Zobacz także - odsyłacze poza kolejnością lekcji:</strong></p>
+  <ul>
+    {% for reference in section.related %}
+    {% assign reference_href = reference.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+    <li><a href="{{ reference_href }}">{{ reference.title }}</a></li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if section.roadmap %}<p><strong>Planowane uzupełnienia:</strong> {{ section.roadmap }}</p>{% endif %}
+</section>
+{% endfor %}
+
+<h2 id="materialy-dodatkowe">Materiały dodatkowe</h2>
+<p>Pełne opracowania, rozwinięcia, przygotowanie danych i ściągi są dostępne osobno.
+Nie przerywają przejść poprzednia/następna w czterech ścieżkach.</p>
+{% for section in site.data.navigation.extras %}
+<h3>{{ section.title }}</h3>
+<ul>
+  {% for item in section.lessons %}
+  {% assign item_href = item.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+  <li><a href="{{ item_href }}">{{ item.title }}</a></li>
+  {% endfor %}
+</ul>
+{% endfor %}
+
+<h2 id="bazy-w-kursie">Której bazy użyć?</h2>
+<ul>
+  {% for database in site.data.navigation.databases %}
+  {% assign database_href = database.url | replace: 'index.md', '' | replace: '.md', '.html' | relative_url %}
+  <li><code>{{ database.name }}</code> - {{ database.purpose }} <a href="{{ database_href }}">Instrukcja przygotowania</a>.</li>
+  {% endfor %}
+</ul>
+<p>Wybieraj bazę wskazaną w bieżącym materiale.
+Nie importuj ponownie pliku do bazy, która zawiera już te tabele.</p>

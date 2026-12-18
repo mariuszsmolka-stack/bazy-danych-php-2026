@@ -35,7 +35,7 @@ W lewym panelu phpMyAdmin kliknij **`uczniowie_ZS5_lab`**.
 
 Sprawdź, czy ta sama nazwa jest widoczna nad otwartą tabelą.
 
-Korzystasz z [laboratorium przygotowanego w poprzedniej lekcji]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}).
+Korzystasz z [laboratorium przygotowanego w lekcji o ograniczeniach]({{ '/10-projekt-bazy/03-ograniczenia.html#przygotuj-osobne-laboratorium' | relative_url }}).
 
 Zestaw pochodzi z [lekcji INSERT]({{ '/10-projekt-bazy/02-uczniowie-zs5-insert.html' | relative_url }}).
 

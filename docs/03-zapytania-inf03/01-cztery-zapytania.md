@@ -142,8 +142,8 @@ Suma wynosi 25 obiektów. Kolejność grup bez `ORDER BY` nie jest gwarantowana.
 - Dlaczego `GROUP BY` jest potrzebne w zapytaniu 4?
 - Czym różni się `COUNT()` w SQL od `count()` w PHP?
 
-## Następna lekcja
+## Powiązany materiał w ścieżce PHP
 
-Wykonamy te same zapytania z poziomu PHP i sprawdzimy ich wyniki: [Lekcja 4 - Wyniki SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
+W ścieżce PHP możesz wykonać te same zapytania i sprawdzić ich wyniki: [Lekcja 4 - Wyniki SQL w PHP]({{ '/03-zapytania-inf03/02-wyniki-zapytan-w-php.html' | relative_url }}).
 
 [Ściąga funkcji PHP z arkusza INF.03]({{ '/00-organizacja/02-sciaga-php-inf03.html' | relative_url }})

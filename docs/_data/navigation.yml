@@ -1,206 +1,263 @@
 sections:
-  - title: "Organizacja kursu"
-    url: "index.md"
-    lessons:
-      - title: "Strona główna"
-        url: "index.md"
-      - title: "Baza Islandia"
-        url: "00-organizacja/01-baza-islandia.md"
-      - title: "Ściąga PHP INF.03"
-        url: "00-organizacja/02-sciaga-php-inf03.md"
-      - title: "Ściąga VS Code i Emmet"
-        url: "00-organizacja/03-sciaga-vscode-emmet.md"
-      - title: "Licencja"
-        url: "licencja.md"
-  - title: "SQL OD ZERA - DLA POCZĄTKUJĄCYCH"
-    url: "08-sql-od-zera/index.md"
-    lessons:
-      - title: "Wprowadzenie"
-        url: "08-sql-od-zera/index.md"
-      - title: "SQL 0A - Pierwsze zapytanie SELECT"
-        url: "08-sql-od-zera/01-select-podstawy.md"
-      - title: "SQL 0B - WHERE. Wybieramy rekordy"
-        url: "08-sql-od-zera/02-where-podstawy.md"
-      - title: "SQL 0C - Kilka warunków i LIKE"
-        url: "08-sql-od-zera/03-warunki-i-like.md"
-      - title: "SQL 0D - Sortowanie i ograniczanie wyników"
-        url: "08-sql-od-zera/04-sortowanie-limit.md"
-      - title: "SQL 0E - LIKE, NOT LIKE i znaki wzorca"
-        url: "08-sql-od-zera/05-like-maski.md"
-      - title: "SQL 0F - IN oraz NOT IN"
-        url: "08-sql-od-zera/06-in-not-in.md"
-      - title: "SQL 0G - Operatory porównania i NOT"
-        url: "08-sql-od-zera/07-not-i-nierownosci.md"
-      - title: "SQL 0H - BETWEEN i NOT BETWEEN"
-        url: "08-sql-od-zera/08-between.md"
-      - title: "SQL 0I - NULL, IS NULL i IS NOT NULL"
-        url: "08-sql-od-zera/09-null.md"
-      - title: "SQL 0J - AND, OR, NOT i kolejność warunków"
-        url: "08-sql-od-zera/10-warunki-logiczne.md"
-      - title: "SQL 0K - DISTINCT. Usuwamy powtórzenia"
-        url: "08-sql-od-zera/12-distinct.md"
-      - title: "ZBIÓR ZADAŃ 1 - SELECT. 20 zadań"
-        url: "08-sql-od-zera/11-zadania-select.md"
-  - title: "KLUCZE, RELACJE I ZŁĄCZENIA SQL"
-    url: "09-klucze-i-zlaczenia/index.md"
-    lessons:
-      - title: "Wprowadzenie"
-        url: "09-klucze-i-zlaczenia/index.md"
-      - title: "SQL 1A - Encja, atrybut i klucz główny"
-        url: "09-klucze-i-zlaczenia/01-encja-i-klucz-glowny.md"
-      - title: "SQL 1B - Klucz obcy i relacje"
-        url: "09-klucze-i-zlaczenia/02-klucz-obcy-i-relacje.md"
-      - title: "SQL 1C - INNER JOIN"
-        url: "09-klucze-i-zlaczenia/03-inner-join.md"
-      - title: "SQL 1D - LEFT JOIN"
-        url: "09-klucze-i-zlaczenia/04-left-join.md"
-      - title: "SQL 1E - RIGHT JOIN"
-        url: "09-klucze-i-zlaczenia/05-right-join.md"
-      - title: "SQL 1F - Pułapki złączeń SQL"
-        url: "09-klucze-i-zlaczenia/06-pulapki-zlaczen.md"
-      - title: "SQL 1G - Łączenie trzech tabel"
-        url: "09-klucze-i-zlaczenia/07-trzy-tabele.md"
-      - title: "ZBIÓR ZADAŃ 2 - Klucze i JOIN. 20 zadań"
-        url: "09-klucze-i-zlaczenia/08-zadania-klucze-i-join.md"
-  - title: "PROJEKT BAZY DANYCH"
-    url: "10-projekt-bazy/01-uczniowie-zs5.md"
-    lessons:
-      - title: "Budujemy bazę uczniowie_ZS5 - od projektu do tabel"
-        url: "10-projekt-bazy/01-uczniowie-zs5.md"
-      - title: "Wypełniamy bazę uczniowie_ZS5 - INSERT krok po kroku"
-        url: "10-projekt-bazy/02-uczniowie-zs5-insert.md"
-      - title: "Jak baza pilnuje poprawnych danych?"
-        url: "10-projekt-bazy/03-ograniczenia.md"
-      - title: "Łączymy ucznia z klasą w phpMyAdmin"
-        url: "10-projekt-bazy/04-alter-table-relacja.md"
-      - title: "Zmieniamy salę jednych zajęć - UPDATE krok po kroku"
-        url: "10-projekt-bazy/05-insert-czy-update.md"
-      - title: "Kto może czytać plan, a kto go zmieniać?"
-        url: "10-projekt-bazy/06-konta-mariadb.md"
-      - title: "Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5"
-        url: "10-projekt-bazy/07-zbior-zadan-select.md"
-      - title: "Dostęp do danych - użytkownicy i uprawnienia w XAMPP"
-        url: "10-projekt-bazy/08-dostep-do-danych.md"
-  - title: "01 - Podstawy PHP"
-    url: "01-podstawy-php/01-podstawy-php.md"
-    lessons:
-      - title: "Podstawy PHP i pierwsze tablice"
-        url: "01-podstawy-php/01-podstawy-php.md"
-        course_path: true
-  - title: "02 - PHP i MariaDB"
-    url: "02-php-i-mariadb/01-odczyt-danych.md"
-    lessons:
-      - title: "Odczytywanie danych z bazy Islandia"
-        url: "02-php-i-mariadb/01-odczyt-danych.md"
-        course_path: true
-  - title: "03 - Zapytania INF.03"
-    url: "03-zapytania-inf03/01-cztery-zapytania.md"
-    lessons:
-      - title: "Cztery zapytania SQL"
-        url: "03-zapytania-inf03/01-cztery-zapytania.md"
-        course_path: true
-      - title: "Wykonanie zapytań SQL w PHP"
-        url: "03-zapytania-inf03/02-wyniki-zapytan-w-php.md"
-        course_path: true
-  - title: "04 - Grupowanie danych"
-    url: "04-grupowanie-danych/01a-group-by-podstawy.md"
-    lessons:
-      - title: "Lekcja 5A - podstawy GROUP BY"
-        url: "04-grupowanie-danych/01a-group-by-podstawy.md"
-        course_path: true
-      - title: "Lekcja 5B - SUM, AVG, MIN i MAX"
-        url: "04-grupowanie-danych/01b-obliczenia-w-grupach.md"
-        course_path: true
-      - title: "Lekcja 5C - GROUP BY z dwiema kolumnami i JOIN"
-        url: "04-grupowanie-danych/01c-group-by-i-join.md"
-        course_path: true
-      - title: "Lekcja 6A - podstawy HAVING"
-        url: "04-grupowanie-danych/02a-having-podstawy.md"
-        course_path: true
-      - title: "Lekcja 6B - WHERE i HAVING"
-        url: "04-grupowanie-danych/02b-where-i-having.md"
-        course_path: true
-      - title: "Lekcja 6C - HAVING i JOIN"
-        url: "04-grupowanie-danych/02c-having-i-join.md"
-        course_path: true
-      - title: "ZBIÓR ZADAŃ 3 - GROUP BY I HAVING. 20 zadań"
-        url: "04-grupowanie-danych/04-zadania-group-by-having.md"
-      - title: "Lekcja 7A - podstawy DISTINCT"
-        url: "04-grupowanie-danych/03a-distinct-podstawy.md"
-        course_path: true
-      - title: "Lekcja 7B - DISTINCT i DISTINCTROW"
-        url: "04-grupowanie-danych/03b-distinct-wiele-kolumn.md"
-        course_path: true
-  - title: "05 - PHP i HTML"
-    url: "05-php-i-html/01a-php-tworzy-html.md"
-    lessons:
-      - title: "Lekcja 8A - PHP generuje HTML"
-        url: "05-php-i-html/01a-php-tworzy-html.md"
-        course_path: true
-      - title: "Lekcja 8B - lista danych z MariaDB"
-        url: "05-php-i-html/01b-php-lista-z-bazy.md"
-        course_path: true
-      - title: "Lekcja 8C - tabela danych z MariaDB"
-        url: "05-php-i-html/01c-php-tabela-z-bazy.md"
-        course_path: true
-      - title: "Lekcja 9A - podstawy GET"
-        url: "05-php-i-html/02a-get-podstawy.md"
-        course_path: true
-      - title: "Lekcja 9B - rekord z MariaDB"
-        url: "05-php-i-html/02b-get-rekord-z-bazy.md"
-        course_path: true
-      - title: "Lekcja 9C - linki do rekordów"
-        url: "05-php-i-html/02c-get-linki-do-rekordow.md"
-        course_path: true
-  - title: "07 - Projekt INF.03"
-    url: "07-projekt-inf03/01-jak-zaplanowac-zadanie.md"
-    lessons:
-      - title: "Od zadania do programu - plan pracy"
-        url: "07-projekt-inf03/01-jak-zaplanowac-zadanie.md"
-        course_path: true
-      - title: "Lekcja 10A - Od SELECT do nazw obiektów"
-        url: "07-projekt-inf03/10a-nazwy-z-bazy.md"
-        course_path: true
-      - title: "Lekcja 10B - Jedna nazwa pliku, jedno zdjęcie"
-        url: "07-projekt-inf03/10b-jedno-zdjecie.md"
-        course_path: true
-      - title: "Lekcja 10C - Galeria zdjęć z pętli"
-        url: "07-projekt-inf03/10c-galeria-w-petli.md"
-        course_path: true
-      - title: "Lekcja 10D - Zdjęcie jako link do obiektu"
-        url: "07-projekt-inf03/10d-zdjecia-jako-linki.md"
-        course_path: true
-      - title: "Lekcja 10E - Od zdjęcia do szczegółów obiektu"
-        url: "07-projekt-inf03/10e-strona-szczegolow.md"
-        course_path: true
-  - title: "SPRAWDZIAN SAMODZIELNOŚCI"
-    url: "07-projekt-inf03/sprawdzian-samodzielnosci.md"
-    lessons:
-      - title: "Sprawdzian samodzielności - Ranking turystów"
-        url: "07-projekt-inf03/sprawdzian-samodzielnosci.md"
-  - title: "Pełne opracowania - materiały uzupełniające"
-    url: "04-grupowanie-danych/01-group-by.md"
-    lessons:
-      - title: "GROUP BY - pełne opracowanie"
-        url: "04-grupowanie-danych/01-group-by.md"
-      - title: "HAVING - pełne opracowanie"
-        url: "04-grupowanie-danych/02-having.md"
-      - title: "DISTINCT i DISTINCTROW - pełne opracowanie"
-        url: "04-grupowanie-danych/03-distinct-i-distinctrow.md"
-      - title: "Lekcja 8 - pełne opracowanie"
-        url: "05-php-i-html/01-generowanie-html-z-bazy.md"
-      - title: "Lekcja 9 - pełne opracowanie"
-        url: "05-php-i-html/02-get-parametry-url.md"
-      - title: "Pełny przykład po etapach 10A-10D - Od SQL do galerii zdjęć"
-        url: "07-projekt-inf03/02-galeria-z-bazy.md"
-  - title: "06 - HTML i CSS (materiały dodatkowe)"
-    url: "06-html-css-dodatkowe/index.md"
-    lessons:
-      - title: "Wprowadzenie i gotowe przykłady"
-        url: "06-html-css-dodatkowe/index.md"
-      - title: "HTML - szkielet portalu Islandii"
-        url: "06-html-css-dodatkowe/01-html-portal-islandii.md"
-      - title: "CSS - wygląd portalu Islandii"
-        url: "06-html-css-dodatkowe/02-css-portal-islandii.md"
-      - title: "Ściąga HTML i CSS - INF.03"
-        url: "06-html-css-dodatkowe/03-sciaga-html-css-inf03.md"
+- title: SQL - odczyt danych
+  url: index.md#sql-odczyt-danych
+  lessons:
+  - title: Wprowadzenie do SQL
+    url: 08-sql-od-zera/index.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0A - Pierwsze zapytanie SELECT
+    url: 08-sql-od-zera/01-select-podstawy.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0B - WHERE. Wybieramy rekordy
+    url: 08-sql-od-zera/02-where-podstawy.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0C - Kilka warunków i LIKE
+    url: 08-sql-od-zera/03-warunki-i-like.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0D - Sortowanie i ograniczanie wyników
+    url: 08-sql-od-zera/04-sortowanie-limit.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0E - LIKE, NOT LIKE i znaki wzorca
+    url: 08-sql-od-zera/05-like-maski.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0F - IN oraz NOT IN
+    url: 08-sql-od-zera/06-in-not-in.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0G - Operatory porównania i NOT
+    url: 08-sql-od-zera/07-not-i-nierownosci.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0H - BETWEEN i NOT BETWEEN
+    url: 08-sql-od-zera/08-between.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0I - NULL, IS NULL i IS NOT NULL
+    url: 08-sql-od-zera/09-null.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0J - AND, OR, NOT i kolejność warunków
+    url: 08-sql-od-zera/10-warunki-logiczne.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: SQL 0K - DISTINCT. Usuwamy powtórzenia
+    url: 08-sql-od-zera/12-distinct.md
+    part: Pierwsze odczyty, warunki i DISTINCT
+  - title: Wprowadzenie do kluczy i złączeń
+    url: 09-klucze-i-zlaczenia/index.md
+    part: Klucze i JOIN
+  - title: SQL 1A - Encja, atrybut i klucz główny
+    url: 09-klucze-i-zlaczenia/01-encja-i-klucz-glowny.md
+    part: Klucze i JOIN
+  - title: SQL 1B - Klucz obcy i relacje
+    url: 09-klucze-i-zlaczenia/02-klucz-obcy-i-relacje.md
+    part: Klucze i JOIN
+  - title: SQL 1C - INNER JOIN
+    url: 09-klucze-i-zlaczenia/03-inner-join.md
+    part: Klucze i JOIN
+  - title: SQL 1D - LEFT JOIN
+    url: 09-klucze-i-zlaczenia/04-left-join.md
+    part: Klucze i JOIN
+  - title: SQL 1E - RIGHT JOIN
+    url: 09-klucze-i-zlaczenia/05-right-join.md
+    part: Klucze i JOIN
+  - title: SQL 1F - Pułapki złączeń SQL
+    url: 09-klucze-i-zlaczenia/06-pulapki-zlaczen.md
+    part: Klucze i JOIN
+  - title: SQL 1G - Łączenie trzech tabel
+    url: 09-klucze-i-zlaczenia/07-trzy-tabele.md
+    part: Klucze i JOIN
+  - title: podstawy GROUP BY
+    url: 04-grupowanie-danych/01a-group-by-podstawy.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: SUM, AVG, MIN i MAX
+    url: 04-grupowanie-danych/01b-obliczenia-w-grupach.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: GROUP BY z dwiema kolumnami i JOIN
+    url: 04-grupowanie-danych/01c-group-by-i-join.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: podstawy HAVING
+    url: 04-grupowanie-danych/02a-having-podstawy.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: WHERE i HAVING
+    url: 04-grupowanie-danych/02b-where-i-having.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: HAVING i JOIN
+    url: 04-grupowanie-danych/02c-having-i-join.md
+    part: Grupowanie, funkcje agregujące i HAVING
+  - title: Cztery zapytania SQL
+    url: 03-zapytania-inf03/01-cztery-zapytania.md
+    part: Zastosowanie i zadania
+  - title: ZBIÓR ZADAŃ 1 - SELECT. 20 zadań
+    url: 08-sql-od-zera/11-zadania-select.md
+    part: Zastosowanie i zadania
+  - title: ZBIÓR ZADAŃ 2 - Klucze i JOIN. 20 zadań
+    url: 09-klucze-i-zlaczenia/08-zadania-klucze-i-join.md
+    part: Zastosowanie i zadania
+  - title: ZBIÓR ZADAŃ 3 - GROUP BY I HAVING. 20 zadań
+    url: 04-grupowanie-danych/04-zadania-group-by-having.md
+    part: Zastosowanie i zadania
+  - title: Zbiór zadań 4 - 30 ćwiczeń SQL na bazie uczniowie_ZS5
+    url: 10-projekt-bazy/07-zbior-zadan-select.md
+    part: Zastosowanie i zadania
+  id: sql
+  prerequisites: Nie potrzebujesz PHP. Wystarczy uruchomić XAMPP i poznać tabelę oraz wiersz.
+  database: Islandia z pliku baza1.sql. Końcowy zbiór 30 zadań ma osobną bazę uczniowie_ZS5_cwiczenia.
+  description: Od pierwszego SELECT przez warunki, złączenia i grupowanie do samodzielnych zadań.
+  related:
+  - title: UNION i UNION ALL - blok 5 zbioru 30 zadań
+    url: 10-projekt-bazy/07-zbior-zadan-select.md#blok-5---union-i-union-all
+- title: MariaDB - budowa i obsługa bazy
+  url: index.md#mariadb-budowa-i-obsluga-bazy
+  lessons:
+  - title: Budujemy bazę uczniowie_ZS5 - od projektu do tabel
+    url: 10-projekt-bazy/01-uczniowie-zs5.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Wypełniamy bazę uczniowie_ZS5 - INSERT krok po kroku
+    url: 10-projekt-bazy/02-uczniowie-zs5-insert.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Jak baza pilnuje poprawnych danych?
+    url: 10-projekt-bazy/03-ograniczenia.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Łączymy ucznia z klasą w phpMyAdmin
+    url: 10-projekt-bazy/04-alter-table-relacja.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Zmieniamy salę jednych zajęć - UPDATE krok po kroku
+    url: 10-projekt-bazy/05-insert-czy-update.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Konta i uprawnienia - wprowadzenie w phpMyAdmin
+    url: 10-projekt-bazy/06-konta-mariadb.md
+    part: Projekt i obsługa szkolnej bazy
+  - title: Dostęp do danych - rozwinięcie w SQL dla XAMPP
+    url: 10-projekt-bazy/08-dostep-do-danych.md
+    part: Projekt i obsługa szkolnej bazy
+  id: mariadb
+  prerequisites: Przyda się prosty SELECT. Zaczynasz od opisu szkoły i tworzenia pustych tabel, bez PHP.
+  database: uczniowie_ZS5 do budowy i INSERT; od ograniczeń osobna kopia uczniowie_ZS5_lab.
+  description: Projekt szkolnej bazy => dane => reguły i relacje => zmiany => konta i uprawnienia.
+  related:
+  - title: 30 zadań z odczytu danych - materiał ścieżki SQL
+    url: 10-projekt-bazy/07-zbior-zadan-select.md
+- title: PHP - od pierwszego skryptu do aplikacji
+  url: index.md#php-od-pierwszego-skryptu-do-aplikacji
+  lessons:
+  - title: Podstawy PHP i pierwsze tablice
+    url: 01-podstawy-php/01-podstawy-php.md
+    part: Podstawy PHP
+    notice: 'Następny etap: własne funkcje PHP - function, parametry, return, wywołanie oraz różnica między echo a return. Dodamy je tutaj, przed połączeniem z MariaDB.'
+    related:
+    - title: 'Przed dalszą pracą: szkielet HTML potrzebny w przykładach (materiał dodatkowy)'
+      url: 06-html-css-dodatkowe/01-html-portal-islandii.md
+  - title: Odczytywanie danych z bazy Islandia
+    url: 02-php-i-mariadb/01-odczyt-danych.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: Wykonanie zapytań SQL w PHP
+    url: 03-zapytania-inf03/02-wyniki-zapytan-w-php.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: PHP generuje HTML
+    url: 05-php-i-html/01a-php-tworzy-html.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: lista danych z MariaDB
+    url: 05-php-i-html/01b-php-lista-z-bazy.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: tabela danych z MariaDB
+    url: 05-php-i-html/01c-php-tabela-z-bazy.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: podstawy GET
+    url: 05-php-i-html/02a-get-podstawy.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: rekord z MariaDB
+    url: 05-php-i-html/02b-get-rekord-z-bazy.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  - title: linki do rekordów
+    url: 05-php-i-html/02c-get-linki-do-rekordow.md
+    part: PHP i MariaDB oraz obsługa danych z przeglądarki
+  id: php
+  prerequisites: Na początku przyda się znajomość podstaw Pythona. Przed połączeniem z MariaDB poznaj SELECT i podstawowy szkielet HTML.
+  database: Pierwsza lekcja bez bazy. Połączenie i kolejne przykłady korzystają z Islandii.
+  description: Pierwszy skrypt => odczyt przez mysqli => dane w HTML => GET i szczegóły rekordu.
+  roadmap: 'Później: formularz HTML i POST => walidacja w PHP => zapytania parametryzowane mysqli => dodanie i edycja rekordu. Podział na pliki i require_once dopiero po pierwszej działającej aplikacji.'
+- title: Projekt i sprawdziany
+  url: index.md#projekt-i-sprawdziany
+  lessons:
+  - title: Od zadania do programu - plan pracy
+    url: 07-projekt-inf03/01-jak-zaplanowac-zadanie.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Od SELECT do nazw obiektów
+    url: 07-projekt-inf03/10a-nazwy-z-bazy.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Jedna nazwa pliku, jedno zdjęcie
+    url: 07-projekt-inf03/10b-jedno-zdjecie.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Galeria zdjęć z pętli
+    url: 07-projekt-inf03/10c-galeria-w-petli.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Zdjęcie jako link do obiektu
+    url: 07-projekt-inf03/10d-zdjecia-jako-linki.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Od zdjęcia do szczegółów obiektu
+    url: 07-projekt-inf03/10e-strona-szczegolow.md
+    part: Od planu do samodzielnego rozwiązania
+  - title: Sprawdzian samodzielności - Ranking turystów
+    url: 07-projekt-inf03/sprawdzian-samodzielnosci.md
+    part: Od planu do samodzielnego rozwiązania
+  id: projekt
+  prerequisites: Znasz SQL, połączenie mysqli, wyświetlanie danych w HTML i parametr GET.
+  database: Islandia - ten sam import co w ścieżce PHP, bez zmieniania danych z arkusza.
+  description: Plan pracy nad INF.03 => kolejne etapy portalu Islandii => sprawdzian samodzielności.
+extras:
+- title: Organizacja i przygotowanie danych
+  url: index.md#materialy-dodatkowe
+  lessons:
+  - title: Baza Islandia
+    url: 00-organizacja/01-baza-islandia.md
+- title: SQL - rozwinięcia i pełne opracowania
+  url: index.md#materialy-dodatkowe
+  lessons:
+  - title: DISTINCT - dodatkowe utrwalenie po głównym wprowadzeniu
+    url: 04-grupowanie-danych/03a-distinct-podstawy.md
+  - title: DISTINCT i DISTINCTROW - rozwinięcie
+    url: 04-grupowanie-danych/03b-distinct-wiele-kolumn.md
+  - title: GROUP BY - pełne opracowanie
+    url: 04-grupowanie-danych/01-group-by.md
+  - title: HAVING - pełne opracowanie
+    url: 04-grupowanie-danych/02-having.md
+  - title: DISTINCT i DISTINCTROW - pełne opracowanie
+    url: 04-grupowanie-danych/03-distinct-i-distinctrow.md
+- title: PHP i projekt - pełne wersje
+  url: index.md#materialy-dodatkowe
+  lessons:
+  - title: Lekcja 8 - pełne opracowanie
+    url: 05-php-i-html/01-generowanie-html-z-bazy.md
+  - title: Lekcja 9 - pełne opracowanie
+    url: 05-php-i-html/02-get-parametry-url.md
+  - title: Pełny przykład po etapach 10A-10D - Od SQL do galerii zdjęć
+    url: 07-projekt-inf03/02-galeria-z-bazy.md
+- title: HTML/CSS i ściągi
+  url: index.md#materialy-dodatkowe
+  lessons:
+  - title: Wprowadzenie i gotowe przykłady
+    url: 06-html-css-dodatkowe/index.md
+  - title: HTML - szkielet portalu Islandii
+    url: 06-html-css-dodatkowe/01-html-portal-islandii.md
+  - title: CSS - wygląd portalu Islandii
+    url: 06-html-css-dodatkowe/02-css-portal-islandii.md
+  - title: Ściąga HTML i CSS - INF.03
+    url: 06-html-css-dodatkowe/03-sciaga-html-css-inf03.md
+  - title: Ściąga PHP INF.03
+    url: 00-organizacja/02-sciaga-php-inf03.md
+  - title: Ściąga VS Code i Emmet
+    url: 00-organizacja/03-sciaga-vscode-emmet.md
+- title: Informacje o materiałach
+  url: index.md#materialy-dodatkowe
+  lessons:
+  - title: Licencja
+    url: licencja.md
+databases:
+- name: Islandia
+  purpose: Odczyty SQL, przykłady PHP i projekt portalu. Import baza1.sql do pustej bazy z regułą utf8_unicode_ci.
+  url: 00-organizacja/01-baza-islandia.md#import-w-phpmyadmin
+- name: uczniowie_ZS5
+  purpose: 'Projekt szkolnej bazy: tworzenie tabel i pierwsze INSERT. Struktura i dane z lekcji projektu; utf8mb4_polish_ci.'
+  url: 10-projekt-bazy/02-uczniowie-zs5-insert.md#dwa-alternatywne-pliki-do-pobrania
+- name: uczniowie_ZS5_lab
+  purpose: Osobna kopia do prób reguł, relacji, UPDATE oraz kont i uprawnień. Import kompletnego zestawu tylko do pustej kopii.
+  url: 10-projekt-bazy/03-ograniczenia.md#przygotuj-osobne-laboratorium
+- name: uczniowie_ZS5_cwiczenia
+  purpose: Osobny, rozszerzony zestaw do 30 zadań SELECT, JOIN, grupowania i UNION. Własny plik uczniowie_ZS5-cwiczenia-select.sql; nie łącz go z innymi importami.
+  url: 10-projekt-bazy/07-zbior-zadan-select.md#przygotuj-bazę-do-ćwiczeń

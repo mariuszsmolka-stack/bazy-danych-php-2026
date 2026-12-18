@@ -1,7 +1,8 @@
 {% assign current_section = nil %}
 {% assign current_item = nil %}
 
-{% for section in site.data.navigation.sections %}
+{% assign navigation_sections = site.data.navigation.sections | concat: site.data.navigation.extras %}
+{% for section in navigation_sections %}
   {% if page.path == section.url %}
     {% assign current_section = section %}
   {% endif %}
