@@ -9,7 +9,7 @@ Rozpakuj go do `C:\xampp\htdocs\funkcje`.
 Nie zmieniaj przygotowanego wyglądu.
 Otwieraj `http://localhost/funkcje/strona.php`.
 
-Do nowego `strona.php` skopiuj swój działający program z poprzedniej lekcji.
+Do nowego `strona.php` skopiuj `dwie-oferty.php` z [podsumowania lekcji o tablicach]({{ '/01-podstawy-php/01a-tablice.html#program-dwie-oferty' | relative_url }}).
 Masz już tablicę i pętlę.
 Opłata powstaje z dwóch pól, więc wydzielimy tę jedną decyzję do funkcji.
 Funkcja przyjmuje argumenty i zwraca wartość przez `return`.

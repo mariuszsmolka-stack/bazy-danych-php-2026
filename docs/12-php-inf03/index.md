@@ -21,6 +21,7 @@ Gotowe szkielety nie wymagają tworzenia HTML/CSS, a importy i polecenia dostaje
 | [Formularz zapisuje dane]({{ '/12-php-inf03/05-formularz-zapisuje.html' | relative_url }}) | Walidacja, parametry zapisu i potwierdzenie z bazy | Zero jest dopuszczone; błąd i odświeżenie nie tworzą wpisu |
 | [Kilka skryptów tworzy witrynę]({{ '/07-projekt-inf03/01-jak-zaplanowac-zadanie.html' | relative_url }}) | Plan, trzy przypadki i dwie autorskie próby | Składasz i sprawdzasz PHP bez zaglądania do rozwiązania |
 
+W pierwszym etapie idziesz kolejno: [pierwszy skrypt]({{ '/01-podstawy-php/01-podstawy-php.html' | relative_url }}), [tablice]({{ '/01-podstawy-php/01a-tablice.html' | relative_url }}), [własne funkcje]({{ '/01-podstawy-php/02-wlasne-funkcje.html' | relative_url }}).
 Korzystaj z przycisku „Następna lekcja”: prowadzi przez cały ten ciąg, także przez dawny projekt.
 Nie musisz szukać dalszego ciągu w oddzielnym menu.
 Po każdym etapie zapisz własny wniosek: co dostał skrypt, co zmienił i gdzie sprawdziłeś wynik.
@@ -51,7 +52,7 @@ Nie przedstawiamy ich jako osobnego kryterium każdego arkusza.
 Najpierw uruchom dostarczony pusty szkielet.
 Dodawaj jeden fragment PHP i po nim wykonuj test podany w lekcji.
 Przed podpowiedzią zapisz przewidywany wynik; po poprawce sprawdź go na localhost.
-W całym zakresie PHP pozostało 58 samodzielnych pozycji: 34 próby w sześciu etapach, 18 w rozszerzeniach, 3 autorskie zastosowania po arkuszach, ranking i 2 sprawdziany.
+Cały zakres PHP obejmuje teraz 63 samodzielne pozycje: 39 prób w sześciu etapach, 18 w rozszerzeniach, 3 autorskie zastosowania po arkuszach, ranking i 2 sprawdziany.
 Starsze opracowania odsyłają do tych prób; powtórzonych pokazów i czynności technicznych nie liczymy ponownie.
 Stary ranking pozostaje dodatkowym punktem kontrolnym, a nie pełnym sprawdzianem końcowym.
 Sesje, edycja, usuwanie oraz podział na pliki są dostępne w rozszerzeniach PHP.
